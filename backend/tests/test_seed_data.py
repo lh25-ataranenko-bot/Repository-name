@@ -77,6 +77,7 @@ def test_prune_removes_only_untouched_unreferenced_demo_rows():
         free, liked, edited = db.scalars(select(Modification).limit(3)).all()
         for m in (free, liked, edited):  # make them look like untouched demo rows (rolled back at the end)
             m.status, m.source = "unverified", "Довідник AutoWise: основні характеристики (не перевірено)"
+        free.status, free.source = "partial", "Каталог виробника, Euro NCAP (демо)"  # a described demo row goes too
         admin = db.scalar(select(User))
         db.add(Favorite(user_id=admin.id, modification_id=liked.id))
         db.flush()
@@ -84,4 +85,41 @@ def test_prune_removes_only_untouched_unreferenced_demo_rows():
         assert prune_demo_rows(db, keep, {edited.id}) == 1
         assert db.get(Modification, free.id) is None
         assert db.get(Modification, liked.id) is not None and db.get(Modification, edited.id) is not None
+        db.rollback()
+
+
+def test_renamed_generation_is_followed_unless_edited():
+    """A generation renamed in the demo data moves untouched entries over and leaves no empty generation behind;
+    an entry an editor changed stays where it is."""
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Generation, Modification
+    from app.seed.seed import move_to_generation, prune_empty_generations
+
+    with SessionLocal() as db:
+        mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
+        old = mod.generation
+        row = {"brand": "BMW", "model": "3 Series", "generation": "F30 (тест)"}
+        assert not move_to_generation(db, mod, row, {mod.id})  # edited: stays
+        assert move_to_generation(db, mod, row, set())
+        assert mod.generation.name == "F30 (тест)" and mod.generation.model_id == old.model_id
+        for m in list(old.modifications):  # empty the old generation completely
+            m.generation = mod.generation
+        db.flush()
+        assert prune_empty_generations(db) >= 1
+        assert db.scalar(select(Generation).where(Generation.id == old.id)) is None
+        db.rollback()
+
+
+def test_renamed_modification_is_followed():
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Modification
+    from app.seed.seed import move_to_generation
+
+    with SessionLocal() as db:
+        mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
+        row = {"brand": "BMW", "model": "3 Series", "generation": mod.generation.name, "name": "320i (тест)"}
+        assert move_to_generation(db, mod, row, set()) and mod.name == "320i (тест)"
+        assert not move_to_generation(db, mod, row, set())  # already in place
         db.rollback()

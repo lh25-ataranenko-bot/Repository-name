@@ -38,6 +38,7 @@ def seed(db: Session, demo_catalogue: bool = True) -> int:
         existing = db.scalar(select(Modification).where(Modification.slug == row["slug"]))
         if existing is not None:
             refresh_demo_row(existing, row, edited)
+            move_to_generation(db, existing, row, edited)
             continue
         row = dict(row)
         issues = row.pop("issues")
@@ -52,6 +53,7 @@ def seed(db: Session, demo_catalogue: bool = True) -> int:
 
     if demo_catalogue:
         prune_demo_rows(db, {row["slug"] for row in json.loads(DATA.read_text(encoding="utf-8"))}, edited)
+        prune_empty_generations(db)
     seed_directory(db)
     s = get_settings()
     if not db.scalar(select(User).where(User.email == s.admin_email)):
@@ -80,16 +82,47 @@ def refresh_demo_row(mod: Modification, row: dict, edited: set[int]) -> bool:
     return True
 
 
+def move_to_generation(db: Session, mod: Modification, row: dict, edited: set[int]) -> bool:
+    """Follows a generation or modification renamed in the demo data (e.g. «QL» became «IV (QL)»). Only for
+    entries no editor touched, and only when the target generation has no other modification of that name."""
+    gen = mod.generation
+    name = row.get("name", mod.name)
+    if mod.id in edited or gen.model.name != row["model"] or gen.model.brand.name != row["brand"]:
+        return False
+    if gen.name == row["generation"] and mod.name == name:
+        return False
+    target = gen if gen.name == row["generation"] else get_or_create(db, Generation, model_id=gen.model_id, name=row["generation"])
+    if db.scalar(select(Modification.id).where(Modification.generation_id == target.id, Modification.name == name,
+                                              Modification.id != mod.id)):
+        return False
+    mod.generation, mod.name = target, name
+    db.flush()
+    return True
+
+
+def prune_empty_generations(db: Session) -> int:
+    """Removes generations left without modifications after a rename."""
+    empty = db.scalars(select(Generation).where(~Generation.modifications.any())).all()
+    for g in empty:
+        db.delete(g)
+    db.flush()
+    return len(empty)
+
+
+def is_demo_source(source: str | None) -> bool:
+    return (source or "").startswith(REFRESHABLE_SOURCE) or (source or "").endswith("(демо)")
+
+
 def prune_demo_rows(db: Session, slugs: set[str], edited: set[int]) -> int:
     """Removes demo entries that were dropped from the catalogue (e.g. near-duplicates), but only those nobody
-    touched: still unverified, with the demo source, never edited. One that something else refers to (a
+    touched: not verified, with a demo source (the basic one or a described «… (демо)» one), never edited. One that something else refers to (a
     review, a favourite, a listing) is kept. Returns how many were removed."""
     # Foreign keys to modifications mostly cascade, so a delete would silently take users' data with it:
     # anything referenced by these tables stays.
     users_data = (Favorite, GarageCar, Review, Notification, CarPhoto, CarViewDay)
     removed = 0
-    for mod in db.scalars(select(Modification).where(Modification.status == "unverified")).all():
-        if mod.slug in slugs or mod.id in edited or not (mod.source or "").startswith(REFRESHABLE_SOURCE):
+    for mod in db.scalars(select(Modification).where(Modification.status.in_(("unverified", "partial")))).all():
+        if mod.slug in slugs or mod.id in edited or not is_demo_source(mod.source):
             continue
         if any(db.scalar(select(t.modification_id).where(t.modification_id == mod.id).limit(1)) for t in users_data):
             continue
