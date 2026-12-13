@@ -25,6 +25,8 @@ Toyota,Camry,XV70,2.5 АКП-8,2018–2021,petrol,181,221,auto,FWD,sedan,9.0,9.3
 Ford,Focus,Mk4,1.0 EcoBoost МКП-6,2018–2022,petrol,125,170,manual,FWD,hatch,10.0,32,13500
 Mazda,3,BP,2.0 Skyactiv-G АКП-6,2019–2023,petrol,,213,auto,FWD,hatch,,7.1,`;
 
+const PAGE = 50;
+
 export default function Admin() {
   const { user, ready, toast } = useStore();
   const [q, setQ] = useState<Quality | null>(null);
@@ -36,6 +38,8 @@ export default function Admin() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [find, setFind] = useState("");
   const [statusF, setStatusF] = useState("all");
+  const [sort, setSort] = useState<"completeness" | "updated" | "name">("completeness");
+  const [shown, setShown] = useState(PAGE);
 
   const load = useCallback(() => {
     api<Quality>("/api/admin/quality").then(setQ).catch((e) => setError(e.message));
@@ -78,7 +82,14 @@ export default function Admin() {
       load();
     }
   };
-  const rows = (q?.items ?? []).filter((c) => (statusF === "all" || c.status === statusF) && c.name.toLowerCase().includes(find.toLowerCase()));
+  // The whole catalogue is filtered and sorted, but only `shown` rows are drawn: 6 000+ rows at once made the page
+  // hundreds of thousands of pixels long and hid the import, users and change log sections below the table.
+  const words = find.toLowerCase().split(/\s+/).filter(Boolean); // every word must match: "golf mk4", "камрі 2.5"
+  const matched = (q?.items ?? [])
+    .filter((c) => (statusF === "all" || c.status === statusF) && words.every((w) => `${c.name} ${c.generation}`.toLowerCase().includes(w)))
+    .sort((a, b) => sort === "completeness" ? a.completeness - b.completeness || a.name.localeCompare(b.name, "uk")
+      : sort === "updated" ? (b.updated_at ?? "").localeCompare(a.updated_at ?? "") : a.name.localeCompare(b.name, "uk"));
+  const rows = matched.slice(0, shown);
   const okN = report?.rows.filter((r) => !r.errors.length).length ?? 0;
 
   return (
@@ -96,11 +107,16 @@ export default function Admin() {
           </div>
           <div className="spread">
             <div className="row">
-              <input aria-label="Пошук модифікації" placeholder="Пошук: марка, модель, двигун" value={find} onChange={(e) => setFind(e.target.value)} style={{ width: 260 }} />
-              <select aria-label="Статус" value={statusF} onChange={(e) => setStatusF(e.target.value)} style={{ width: "auto" }}>
+              <input aria-label="Пошук модифікації" placeholder="Пошук: марка, модель, двигун" value={find} onChange={(e) => { setFind(e.target.value); setShown(PAGE); }} style={{ width: 260 }} />
+              <select aria-label="Статус" value={statusF} onChange={(e) => { setStatusF(e.target.value); setShown(PAGE); }} style={{ width: "auto" }}>
                 <option value="all">Усі статуси</option>{Object.entries(STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
               </select>
-              <span className="small muted">Показано: {rows.length}</span>
+              <select aria-label="Сортування" value={sort} onChange={(e) => { setSort(e.target.value as typeof sort); setShown(PAGE); }} style={{ width: "auto" }}>
+                <option value="completeness">Спершу найменш заповнені</option>
+                <option value="updated">Спершу нещодавно оновлені</option>
+                <option value="name">За назвою</option>
+              </select>
+              <span className="small muted">Показано: {rows.length} з {matched.length}</span>
             </div>
             <Link className="btn btn-primary" href="/admin/cars/new">+ Додати модифікацію</Link>
           </div>
@@ -122,6 +138,9 @@ export default function Admin() {
               );
             })}</tbody>
           </table></div>
+          {matched.length > rows.length && (
+            <button className="btn-ghost" onClick={() => setShown(shown + PAGE)}>Показати ще {Math.min(PAGE, matched.length - rows.length)} (усього {matched.length})</button>
+          )}
         </section>
       )}
       <section className="split" style={{ marginTop: 32 }}>

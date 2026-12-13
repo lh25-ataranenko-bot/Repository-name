@@ -7,7 +7,7 @@ import type { Car } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = ["", "/catalog", "/compare", "/tco", "/rating", "/check"].map((p) => ({
+  const pages: MetadataRoute.Sitemap = ["", "/catalog", "/models", "/compare", "/tco", "/customs", "/rating", "/check"].map((p) => ({
     url: SITE_URL + p, changeFrequency: "weekly", priority: p === "" ? 1 : 0.6,
   }));
   try {
