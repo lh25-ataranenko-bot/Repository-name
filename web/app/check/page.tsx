@@ -57,7 +57,7 @@ function Check() {
     <>
       <div className="page-head"><p className="eyebrow">Аналіз автомобіля перед купівлею</p><h1>Перевірте оголошення</h1>
         <p>Оберіть модифікацію з оголошення й вкажіть рік, пробіг і ціну. Сервіс зіставить ціну з аналогами, покаже типові проблеми й складе чекліст огляду.</p></div>
-      <div className="split" style={{ gridTemplateColumns: "minmax(0,.9fr) minmax(0,1.1fr)" }}>
+      <div className="split split-result">
         <form className="panel stack" onSubmit={(e) => e.preventDefault()}>
           <div className="field"><label htmlFor="c-id">Модифікація</label><CarPicker id="c-id" value={form.slug} onChange={(s) => pick(s)} /></div>
           <div className="fields">

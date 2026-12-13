@@ -63,7 +63,7 @@ function Customs() {
     <>
       <div className="page-head"><p className="eyebrow">Калькулятор розмитнення</p><h1>Скільки коштує розмитнити авто</h1>
         <p>Орієнтовний розрахунок для легкового авто, ввезеного зі США чи Європи: мито, акциз, ПДВ і збір до Пенсійного фонду при першій реєстрації.</p></div>
-      <div className="split" style={{ gridTemplateColumns: "minmax(0,.9fr) minmax(0,1.1fr)" }}>
+      <div className="split split-result">
         <form className="panel stack" onSubmit={(e) => e.preventDefault()}>
           <div className="field"><label htmlFor="cu-car">Модифікація з каталогу (необов’язково)</label>
             <CarPicker id="cu-car" value={slug} onChange={setSlug} placeholder="Пошук: марка, модель, двигун" /></div>
