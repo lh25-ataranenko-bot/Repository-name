@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { CompareTray } from "@/components/CompareTray";
 import { Header } from "@/components/Header";
 import { StoreProvider } from "@/lib/store";
+import "@/lib/forward.server";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { api } from "@/lib/api";
+import "@/lib/forward.server";
 import { SITE_URL } from "@/lib/site";
 import type { Car } from "@/lib/types";
 
