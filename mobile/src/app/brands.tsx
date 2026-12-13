@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
-import { Field, Loading, T } from "@/components/ui";
+import { Chip, Field, Loading, Row, T } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
@@ -12,6 +12,7 @@ interface ModelRow { brand: string; model: string; alias?: string | null; modifi
 export default function Brands() {
   const t = useTheme();
   const [q, setQ] = useState("");
+  const [specsOnly, setSpecsOnly] = useState(false);
   const brands = useApi<BrandRow[]>("/api/brands");
   // brands and models in any spelling: "камри", "octvia", "бмв х5"
   const hits = useApi<{ type: "brand" | "model"; brand: string; model?: string; alias?: string | null; modifications?: number }[]>(
@@ -21,6 +22,7 @@ export default function Brands() {
     ? hits.data.map((h) => h.type === "model"
         ? { brand: h.brand, model: h.model!, alias: h.alias, modifications: h.modifications ?? 0 }
         : brands.data?.find((b) => b.brand === h.brand) ?? { brand: h.brand, country: null, alias: null, models: 0, models_in_production: 0, models_with_specs: 0 })
+      .filter((x) => !specsOnly || ("model" in x && x.modifications > 0))
     : null;
   if (!brands.data) return <Loading error={brands.error} />;
   const row = { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, gap: 2 } as const;
@@ -31,6 +33,7 @@ export default function Brands() {
       ListHeaderComponent={<View style={{ gap: 8, marginBottom: 8 }}>
         <T v="muted">Усі марки й моделі з 1990 року. Для частини моделей уже є характеристики, ціни й надійність.</T>
         <Field label="Знайти модель" value={q} onChangeText={setQ} placeholder="Octavia, RAV4, Optima…" autoCorrect={false} />
+        {q.trim().length >= 2 && <Row><Chip label="Лише з характеристиками" on={specsOnly} onPress={() => setSpecsOnly(!specsOnly)} /></Row>}
       </View>}
       data={(found ?? brands.data) as Item[]}
       keyExtractor={(x) => ("model" in x ? `${x.brand}|${x.model}` : x.brand)}

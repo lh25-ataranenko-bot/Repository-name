@@ -6,7 +6,7 @@ import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, Silhouette, 
 import { ASSIST, BODY, DRIVE, FUEL, STATUS, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
-import type { Car } from "@/lib/types";
+import type { Car, CarPhoto } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { Reviews } from "@/components/Reviews";
 
@@ -18,6 +18,7 @@ export default function CarScreen() {
   const { compare, toggleCompare, favs, toggleFav } = useStore();
   const { data: c, error } = useApi<Car>(`/api/cars/${encodeURIComponent(slug)}`);
   useEffect(() => { api(`/api/cars/${encodeURIComponent(slug)}/view`, { method: "POST" }).catch(() => null); }, [slug]);
+  const photos = useApi<CarPhoto[]>(`/api/cars/${encodeURIComponent(slug)}/photos`).data ?? [];
   const family = useApi<{ generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[] }[] }>(
     c ? `/api/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}` : null).data;
   const similar = useApi<{ items: (Car & { diff: { price: number | null; tco_5y: number | null } })[] }>(`/api/cars/${encodeURIComponent(slug)}/similar`).data;
@@ -48,6 +49,17 @@ export default function CarScreen() {
         <View style={{ gap: 4 }}>
           <Image source={{ uri: API_BASE + c.photo.url }} style={{ width: "100%", aspectRatio: c.photo.width / c.photo.height, borderRadius: 10 }} accessibilityLabel={nameOf(c)} />
           <T v="muted">Фото: {c.photo.author} · {c.photo.license}</T>
+          {photos.length > 1 && (
+            // the other photos of this modification, each with its author and licence (the main one is above)
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+              {photos.filter((p) => p.url !== c.photo!.url).map((p) => (
+                <View key={p.id} style={{ width: 200, gap: 2 }}>
+                  <Image source={{ uri: API_BASE + p.url }} style={{ width: 200, aspectRatio: p.width / p.height, borderRadius: 8 }} accessibilityLabel={nameOf(c)} />
+                  <T v="small" numberOfLines={2}>Фото: {p.author} · {p.license_label}</T>
+                </View>
+              ))}
+            </ScrollView>
+          )}
         </View>
       ) : <View style={{ alignItems: "center" }}><Silhouette body={c.body} width={260} /></View>}
       <Row><Pill text={st[0]} tone={st[1] as "good"} /><T v="muted">{c.source ?? "—"} · {c.updated_at ?? "—"}</T></Row>

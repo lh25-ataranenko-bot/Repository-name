@@ -1,8 +1,10 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Button, Card, Chip, Field, Row, Screen, T } from "@/components/ui";
+import { CarRow } from "@/components/CarRow";
 import { api } from "@/lib/api";
 import { PRESETS } from "@/lib/format";
+import type { Car } from "@/lib/types";
 
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
 
@@ -13,6 +15,14 @@ export default function Home() {
     const t = setTimeout(() => api<Parsed>("/api/search/parse", { method: "POST", json: { q } }).then(setParsed).catch(() => setParsed(null)), 300);
     return () => clearTimeout(t);
   }, [q]);
+  // most viewed modifications of the last 30 days, the same block as on the site's home page
+  const [popular, setPopular] = useState<Car[]>([]);
+  useEffect(() => {
+    api<{ slug: string; views: number }[]>("/api/popular?days=30&limit=4")
+      .then((rows) => Promise.all(rows.map((r) => api<Car>(`/api/cars/${encodeURIComponent(r.slug)}`).catch(() => null))))
+      .then((cars) => setPopular(cars.filter(Boolean) as Car[]))
+      .catch(() => setPopular([]));
+  }, []);
 
   const go = (filters: Record<string, string | number>, preset: string, tags: string[] = []) =>
     router.push({ pathname: "/rating", params: { ...Object.fromEntries(Object.entries(filters).map(([k, v]) => [k, String(v)])), preset, tags: tags.join("|") } });
@@ -30,6 +40,15 @@ export default function Home() {
         </Row>
         <Button kind="primary" title="Підібрати" disabled={!parsed} onPress={() => parsed && go(parsed.filters, parsed.preset ?? "balanced", parsed.tags)} />
       </Card>
+      {popular.length > 0 && (
+        <>
+          <Row style={{ justifyContent: "space-between" }}>
+            <T v="h2">Популярне зараз</T>
+            <Button kind="ghost" small title="Весь каталог" onPress={() => router.push("/catalog")} />
+          </Row>
+          {popular.map((c) => <CarRow key={c.slug} car={c} />)}
+        </>
+      )}
       <Card>
         <T v="h3">AI-помічник</T>
         <T v="muted">Поставте запитання своїми словами: порівняння, витрати, типові несправності. Відповідь — лише за даними каталогу.</T>
