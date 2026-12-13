@@ -41,7 +41,9 @@ export function CarCard({ car: c }: { car: Car }) {
       )}
       <div className="car-actions">
         <Link className="btn" href={c.for_year ? `/cars/${c.slug}?year=${c.for_year}` : `/cars/${c.slug}`}>Детальніше</Link>
-        <button className={inCmp ? "btn-primary" : ""} onClick={() => toggleCompare(c.slug)}>{inCmp ? "✓ У порівнянні" : "+ Порівняти"}</button>
+        {/* short labels: two buttons share a narrow card, a longer one would wrap onto two lines */}
+        <button className={inCmp ? "btn-primary" : ""} aria-pressed={inCmp} title={inCmp ? "Прибрати з порівняння" : undefined}
+          onClick={() => toggleCompare(c.slug)}>{inCmp ? "✓ Додано" : "+ Порівняти"}</button>
       </div>
     </article>
   );

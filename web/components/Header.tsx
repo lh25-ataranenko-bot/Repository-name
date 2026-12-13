@@ -7,16 +7,16 @@ import { Bell } from "./Bell";
 
 const LINKS = [
   ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Моделі"], ["/compare", "Порівняння"], ["/tco", "Калькулятор"], ["/customs", "Розмитнення"],
-  ["/rating", "Рейтинг"], ["/assistant", "AI-помічник"], ["/check", "Аналіз оголошення"], ["/account", "Кабінет"],
+  ["/rating", "Рейтинг"], ["/assistant", "AI-помічник"], ["/check", "Аналіз оголошення"],
 ];
+// The account page is reached from the button on the right («Увійти» or the user's name), not from the menu.
 
 export function Header() {
   const path = usePathname();
   const { compare, user } = useStore();
-  const links = user && user.role !== "user" ? [...LINKS, ["/admin", "Адмінпанель"]] : LINKS;
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
-    <header className="top">
+    <header className={user ? "top signed" : "top"}>
       <div className="wrap">
         <Link className="logo" href="/" aria-label="AutoWise — головна">
           <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -27,7 +27,7 @@ export function Header() {
           AutoWise
         </Link>
         <nav className="tabs" aria-label="Розділи">
-          {links.map(([href, label]) => (
+          {LINKS.map(([href, label]) => (
             <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}>
               {label}
               {href === "/compare" && compare.length > 0 && <span className="badge">{compare.length}</span>}
@@ -36,6 +36,9 @@ export function Header() {
         </nav>
         <div className="acct">
           <Bell />
+          {user && user.role !== "user" && (
+            <Link className="btn btn-sm btn-ghost" href="/admin" aria-current={active("/admin") ? "page" : undefined}>Адмінпанель</Link>
+          )}
           {user ? <Link className="btn btn-sm btn-ghost" href="/account">{user.name || user.email}</Link>
                 : <Link className="btn btn-sm" href="/account">Увійти</Link>}
         </div>

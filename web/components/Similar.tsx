@@ -28,16 +28,16 @@ export async function Similar({ slug }: { slug: string }) {
     <section className="stack" aria-labelledby="similar-h">
       <h3 id="similar-h">Схожі авто за класом і ціною</h3>
       <p className="small muted">Інші моделі того ж типу кузова з ціною в межах ±30 %. Різниця — відносно цього авто: зелене вигідніше.</p>
-      <div className="tbl-wrap"><table>
+      <div className="tbl-wrap"><table className="tbl-stack">
         <thead><tr><th>Модифікація</th><th className="n">Ціна</th><th className="n">Володіння 5 р.</th><th className="n">Надійність</th><th className="n">Потужність</th><th /></tr></thead>
         <tbody>{data.items.map((c) => (
           <tr key={c.slug}>
             <td><Link href={`/cars/${c.slug}`}><b>{c.brand} {c.model}</b> {c.name}</Link><div className="small muted">{c.generation} · {years(c)} · {FUEL[c.fuel]}</div></td>
-            <td className="n">{usd(c.price)}<div><Delta v={c.diff.price} money /></div></td>
-            <td className="n">{usd(c.tco_5y)}<div><Delta v={c.diff.tco_5y} money /></div></td>
-            <td className="n">{c.reliability ?? "—"}<div><Delta v={c.diff.reliability} higherIsBetter /></div></td>
-            <td className="n">{c.hp != null ? `${nf(c.hp)} к.с.` : "—"}<div><Delta v={c.diff.hp} unit=" к.с." higherIsBetter /></div></td>
-            <td><Link className="btn btn-sm" href={`/compare?add=${slug},${c.slug}`}>Порівняти</Link></td>
+            <td className="n" data-label="Ціна">{usd(c.price)}<div><Delta v={c.diff.price} money /></div></td>
+            <td className="n" data-label="Володіння 5 р.">{usd(c.tco_5y)}<div><Delta v={c.diff.tco_5y} money /></div></td>
+            <td className="n" data-label="Надійність">{c.reliability ?? "—"}<div><Delta v={c.diff.reliability} higherIsBetter /></div></td>
+            <td className="n" data-label="Потужність">{c.hp != null ? `${nf(c.hp)} к.с.` : "—"}<div><Delta v={c.diff.hp} unit=" к.с." higherIsBetter /></div></td>
+            <td className="stack-action"><Link className="btn btn-sm" href={`/compare?add=${slug},${c.slug}`}>Порівняти</Link></td>
           </tr>
         ))}</tbody>
       </table></div>

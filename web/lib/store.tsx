@@ -68,11 +68,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setToken(s.token);
       setUser(s.user);
       api<User>("/api/me").then((u) => { setUser(u); write({ user: u }); }).catch(() => null);
-      api<string[]>("/api/me/favorites").then(setFavs).catch(() => {
-        setToken(null);
-        setUser(null);
-        write({ token: undefined, user: undefined });
-      });
+      // A rejected session (401) signs out through the unauthorized handler above; any other failure (server
+      // busy, rate limit, no connection) keeps the user signed in with the favourites saved on this device.
+      api<string[]>("/api/me/favorites").then(setFavs).catch(() => null);
     }
     setReady(true);
   }, []);
