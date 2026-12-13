@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { CarPicker } from "@/components/CarPicker";
 import { CarRow } from "@/components/CarRow";
-import { Button, Card, Chip, Field, Loading, Notice, Row, Screen, T, useToast } from "@/components/ui";
+import { Button, Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T, useToast } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useGarage } from "@/lib/garage";
 import { scheduleServiceReminders } from "@/lib/serviceReminders";
@@ -165,8 +165,8 @@ function Garage() {
       <Card>
         <CarPicker value={slug} onChange={(c) => setSlug(c.slug)} />
         <Row style={{ alignItems: "flex-start" }}>
-          <Field label="Назва" placeholder="Робоча Октавія" value={name} onChangeText={setName} />
-          <Field label="Пробіг, км" keyboardType="numeric" value={km} onChangeText={setKm} />
+          <Field style={inRow} label="Назва" placeholder="Робоча Октавія" value={name} onChangeText={setName} />
+          <Field style={inRow} label="Пробіг, км" keyboardType="numeric" value={km} onChangeText={setKm} />
         </Row>
         <Button kind="primary" title="Додати в гараж" onPress={add} />
       </Card>
@@ -194,8 +194,8 @@ function Garage() {
             )}
             <Row>{Object.entries(TYPES).map(([k, l]) => <Chip key={k} label={l} on={e.type === k} onPress={() => set({ type: k })} />)}</Row>
             <Row style={{ alignItems: "flex-start" }}>
-              <Field label="Сума, грн" keyboardType="decimal-pad" value={e.cost} onChangeText={(cost) => set({ cost })} />
-              <Field label="Пробіг, км" keyboardType="numeric" placeholder={String(g.current_km)} value={e.km} onChangeText={(v) => set({ km: v })} />
+              <Field style={inRow} label="Сума, грн" keyboardType="decimal-pad" value={e.cost} onChangeText={(cost) => set({ cost })} />
+              <Field style={inRow} label="Пробіг, км" keyboardType="numeric" placeholder={String(g.current_km)} value={e.km} onChangeText={(v) => set({ km: v })} />
             </Row>
             <Field label="Примітка" placeholder="45 л, А-95" value={e.note} onChangeText={(note) => set({ note })} />
             <Button title="Додати запис" onPress={() => addEntry(g)} />

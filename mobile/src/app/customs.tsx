@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
-import { Card, Chip, Field, Loading, Notice, Row, Screen, T } from "@/components/ui";
+import { Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nf } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
@@ -42,15 +42,15 @@ export default function Customs() {
     <Screen>
       <T v="muted">Орієнтовне розмитнення авто зі США чи Європи: мито, акциз, ПДВ і збір до Пенсійного фонду.</T>
       <Row style={{ alignItems: "flex-start" }}>
-        <Field label={`Ціна, ${form.currency === "EUR" ? "€" : "$"}`} keyboardType="numeric" value={form.price} onChangeText={set("price")} />
-        <Field label="Доставка до кордону" keyboardType="numeric" value={form.delivery} onChangeText={set("delivery")} />
+        <Field style={inRow} label={`Ціна, ${form.currency === "EUR" ? "€" : "$"}`} keyboardType="numeric" value={form.price} onChangeText={set("price")} />
+        <Field style={inRow} label="Доставка до кордону" keyboardType="numeric" value={form.delivery} onChangeText={set("delivery")} />
       </Row>
       <Row><Chip label="Долар США" on={form.currency === "USD"} onPress={() => set("currency")("USD")} /><Chip label="Євро" on={form.currency === "EUR"} onPress={() => set("currency")("EUR")} /></Row>
       <Row>{[["petrol", "Бензин"], ["diesel", "Дизель"], ["hybrid", "Гібрид"], ["electric", "Електро"], ["hydrogen", "Водень"]].map(([k, l]) => <Chip key={k} label={l} on={form.fuel === k} onPress={() => set("fuel")(k)} />)}</Row>
       <Row style={{ alignItems: "flex-start" }}>
-        <Field label="Рік випуску" keyboardType="numeric" value={form.year} onChangeText={set("year")} />
-        {(form.fuel === "petrol" || form.fuel === "diesel") && <Field label="Об’єм, см³" keyboardType="numeric" value={form.cc} onChangeText={set("cc")} />}
-        {form.fuel === "electric" && <Field label="Батарея, кВт·год" keyboardType="decimal-pad" value={form.kwh} onChangeText={set("kwh")} />}
+        <Field style={inRow} label="Рік випуску" keyboardType="numeric" value={form.year} onChangeText={set("year")} />
+        {(form.fuel === "petrol" || form.fuel === "diesel") && <Field style={inRow} label="Об’єм, см³" keyboardType="numeric" value={form.cc} onChangeText={set("cc")} />}
+        {form.fuel === "electric" && <Field style={inRow} label="Батарея, кВт·год" keyboardType="decimal-pad" value={form.kwh} onChangeText={set("kwh")} />}
       </Row>
       <Row><Chip label="Виготовлено в ЄС, є EUR.1 (мито 0 %)" on={form.eu} onPress={() => setForm({ ...form, eu: !form.eu })} /></Row>
       {error ? <Notice>{error}</Notice> : !data ? <Loading /> : (

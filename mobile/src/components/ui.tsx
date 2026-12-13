@@ -77,6 +77,9 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
   );
 }
 
+/** Style for a Field placed in a Row next to others: without a basis each input takes the whole line. */
+export const inRow = { flexBasis: "40%" } as const;
+
 export function Field({ label, style, ...p }: TextInputProps & { label: string }) {
   const t = useTheme();
   return (

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { CarPicker } from "@/components/CarPicker";
-import { Card, Chip, Field, Loading, Notice, Pill, Row, Screen, T } from "@/components/ui";
+import { Card, Chip, Field, inRow, Loading, Notice, Pill, Row, Screen, T } from "@/components/ui";
 import { api } from "@/lib/api";
 import { nf, thisYear, usd } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
@@ -49,9 +49,9 @@ export default function Check() {
         setDone({});
       }} />
       <Row style={{ alignItems: "flex-start" }}>
-        <Field label="Рік випуску" keyboardType="numeric" value={String(form.year)} onChangeText={num("year")} />
-        <Field label="Пробіг, км" keyboardType="numeric" value={String(form.km)} onChangeText={num("km")} />
-        <Field label="Ціна, $" keyboardType="numeric" value={String(form.price)} onChangeText={num("price")} />
+        <Field style={inRow} label="Рік випуску" keyboardType="numeric" value={String(form.year)} onChangeText={num("year")} />
+        <Field style={inRow} label="Пробіг, км" keyboardType="numeric" value={String(form.km)} onChangeText={num("km")} />
+        <Field style={inRow} label="Ціна, $" keyboardType="numeric" value={String(form.price)} onChangeText={num("price")} />
       </Row>
       <Row>{[["excellent", "Відмінний"], ["good", "Добрий"], ["needs", "Потребує вкладень"]].map(([k, l]) => <Chip key={k} label={l} on={form.condition === k} onPress={() => setForm({ ...form, condition: k })} />)}</Row>
       <Field label="VIN (необов’язково)" autoCapitalize="characters" autoCorrect={false} maxLength={20} value={form.vin} onChangeText={(vin) => setForm({ ...form, vin })} />

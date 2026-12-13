@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Card, Chip, Field, Loading, Notice, Row, Screen, T } from "@/components/ui";
+import { Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
 import { YearChooser } from "@/components/YearChooser";
 import { nf, usd, yearsWord } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -32,13 +32,13 @@ export default function Tco() {
       <Card style={{ backgroundColor: t.surface2 }}><T v="small" style={{ fontFamily: "monospace" }}>TCO = P + F + M + R + I + O − S{"\n"}F = (D × C / 100) × Q</T></Card>
       <Row>{[1, 3, 5, 10].map((y) => <Chip key={y} label={`${y} ${yearsWord(y)}`} on={env.years === y} onPress={() => setEnv({ ...env, years: y })} />)}</Row>
       <Row style={{ alignItems: "flex-start" }}>
-        <Field label="Пробіг за рік, км" keyboardType="numeric" defaultValue={String(env.km)} onChangeText={num("km")} />
-        <Field label="Бензин, грн/л" keyboardType="decimal-pad" defaultValue={String(env.petrol)} onChangeText={num("petrol")} />
-        <Field label="Дизель, грн/л" keyboardType="decimal-pad" defaultValue={String(env.diesel)} onChangeText={num("diesel")} />
-        <Field label="Електро, грн/кВт·год" keyboardType="decimal-pad" defaultValue={String(env.kwh)} onChangeText={num("kwh")} />
-        <Field label="Водень, грн/кг" keyboardType="decimal-pad" defaultValue={String(env.h2)} onChangeText={num("h2")} />
-        <Field label="Курс, грн за $" keyboardType="decimal-pad" defaultValue={String(env.rate)} onChangeText={num("rate")} />
-        <Field label="Інші витрати, $/рік" keyboardType="numeric" defaultValue={String(env.other)} onChangeText={num("other")} />
+        <Field style={inRow} label="Пробіг за рік, км" keyboardType="numeric" defaultValue={String(env.km)} onChangeText={num("km")} />
+        <Field style={inRow} label="Бензин, грн/л" keyboardType="decimal-pad" defaultValue={String(env.petrol)} onChangeText={num("petrol")} />
+        <Field style={inRow} label="Дизель, грн/л" keyboardType="decimal-pad" defaultValue={String(env.diesel)} onChangeText={num("diesel")} />
+        <Field style={inRow} label="Електро, грн/кВт·год" keyboardType="decimal-pad" defaultValue={String(env.kwh)} onChangeText={num("kwh")} />
+        <Field style={inRow} label="Водень, грн/кг" keyboardType="decimal-pad" defaultValue={String(env.h2)} onChangeText={num("h2")} />
+        <Field style={inRow} label="Курс, грн за $" keyboardType="decimal-pad" defaultValue={String(env.rate)} onChangeText={num("rate")} />
+        <Field style={inRow} label="Інші витрати, $/рік" keyboardType="numeric" defaultValue={String(env.other)} onChangeText={num("other")} />
       </Row>
       {!compare.length ? <T v="muted">Додайте автомобілі до порівняння, щоб порахувати витрати.</T> : !data ? <Loading error={error} /> : (
         <>
