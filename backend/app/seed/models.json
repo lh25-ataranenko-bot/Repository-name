@@ -11875,6 +11875,16 @@
   },
   {
    "brand": "Renault",
+   "name": "4 E-Tech",
+   "alias": "Renault 4",
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Renault",
    "name": "5",
    "alias": null,
    "year_from": 2024,
