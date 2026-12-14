@@ -34,7 +34,7 @@ def parse(x):
     r = norm(rest); bn = norm(b)
     for pref in (bn, norm(b.replace('MERCEDES BENZ','mercedes')), 'mercedes benz', 'mercedes amg'):
         if r.startswith(pref + ' '): r = r[len(pref)+1:]; break
-    return b, r, yf, yt
+    return b, r, yf, yt, rest
 def model_match(brand, r):
     cands = []
     for m in ours.get(brand.lower(), []):
@@ -42,6 +42,10 @@ def model_match(brand, r):
             for alias in {norm(nm), norm(re.sub(r'-?class$', '', nm, flags=re.I)), norm(nm.replace('Series',''))}:
                 if alias and (r == alias or r.startswith(alias + ' ')):
                     cands.append((len(alias), m))
+                elif alias:
+                    t = r.split()
+                    if any(''.join(t[:k]) == alias.replace(' ', '') for k in (1, 2, 3)):
+                        cands.append((len(alias), m))
     if brand == 'Mazda':
         mm = re.match(r'(?:mazda\s*)?(\d)\b', r)
     return max(cands, key=lambda t: t[0])[1] if cands else None
@@ -64,25 +68,62 @@ RW = [('Audi', r'^(?:s|rs ?)(\d)\b', r'a\1'), ('Audi', r'^(?:sq|rs q)(\d)\b', r'
  ('Lexus', r'^([a-z]{2})\s?\d+', r'\1'), ('Lexus', r'^([a-z]{2})[ -]?f\b', r'\1'),
  ('Porsche', r'^(911|cayenne|panamera|macan|boxster|cayman|taycan)', r'\1'),
  ('Toyota', r'^supra', 'supra'), ('Toyota', r'^land cruiser (\d+) prado|^land cruiser prado', 'land cruiser prado'), ('Toyota', r'^aurion', 'camry'),
+ ('Audi', r'^a4l\b', 'a4'), ('Audi', r'^q5l\b', 'q5'), ('Audi', r'^allroad', 'a6 allroad'), ('Audi', r'^q4 sportback e tron', 'q4 e tron'),
+ ('BMW', r'^i3s', 'i3'), ('BMW', r'^l7', '7 series'), ('BMW', r'^m (coupe|roadster)', 'z3'), ('BMW', r'^x(\d)m', r'x\1'),
+ ('Chevrolet', r'^matiz spark', 'spark'), ('Chevrolet', r'^nubira lacetti', 'lacetti'), ('Chevrolet', r'^silverad', 'silverado'), ('Chevrolet', r'^bolt', 'bolt ev'),
+ ('Chrysler', r'^300c', '300'), ('Citroen', r'^ds 3', 'ds3'), ('DS', r'^(?:citroen )?ds ?(\d)', r'ds \1'), ('Daewoo', r'^cielo nexia', 'nexia'),
+ ('Dodge', r'^srt viper', 'viper'), ('Ferrari', r'^f355', '355'), ('Ferrari', r'^f149 california', 'california'), ('Ferrari', r'^f12\S*', 'f12berlinetta'), ('Ferrari', r'^aperta', 'laferrari'),
+ ('Ferrari', r'^430 scuderia|^scuderia spider', 'f430'), ('Ferrari', r'^575 m', '575m maranello'), ('Ferrari', r'^550 barchetta', '550 maranello'),
+ ('Ferrari', r'^sf90', 'sf90 stradale'), ('Fiat', r'^f595', '500'), ('Ford', r'^bullitt', 'mustang'), ('Ford', r'^raptor ranger', 'ranger'),
+ ('Ford', r'^grand c max', 'c max'), ('Ford', r'^s(port|treet)ka', 'ka'), ('Ford', r'^turneo custom', 'tourneo custom'),
+ ('Hyundai', r'^grand i10', 'i10'), ('Hyundai', r'^grandeur azera|^azera', 'azera'), ('Hyundai', r'^i800 h 1', 'h 1'),
+ ('Infiniti', r'^i30 i35|^i3\d', 'i'), ('Infiniti', r'^ipl g', 'g'), ('Infiniti', r'^q40', 'g'), ('Infiniti', r'^qx$', 'qx56'),
+ ('Kia', r'^e niro', 'niro ev'), ('Kia', r'^k9 k900', 'k900'), ('Mazda', r'^mazda speed mx 5', 'mx 5'),
+ ('McLaren', r'^5[47]0gt|^620r', '540c'), ('McLaren', r'^675lt', '650s'), ('McLaren', r'^765lt', '720s'), ('McLaren', r'^mp4 12c', '12c'), ('McLaren', r'^gts', 'gt'),
+ ('Mercedes-Benz', r'^500 e w124', 'w124'), ('Mercedes-Benz', r'^ml\d+', 'm class'), ('Mercedes-Benz', r'^amg s 63|^maybach s', 's class'),
+ ('Mercedes-Benz', r'^cle\d+', 'cle'), ('Mercedes-Benz', r'^gt\d+', 'amg gt'), ('Mercedes-Benz', r'^meredes benz sls|^sls', 'sls amg'),
+ ('Mercedes-Benz', r'^maybach eqs 680 suv', 'eqs suv'), ('Mercedes-Benz', r'^maybach eqs', 'eqs suv'), ('Mercedes-Benz', r'^eqt', 't class'),
+ ('Mini', r'^(mini )?(copper|cooper|f55|john cooper)', 'hatch'), ('Mini', r'^clubvan', 'clubman'),
+ ('Mitsubishi', r'^l 200', 'l200'), ('Mitsubishi', r'^3000$', '3000gt'), ('Nissan', r'^np300', 'navara'),
+ ('Peugeot', r'^508 rxh', '508'), ('Peugeot', r'^tepee (bipper|expert|partner)', r'\1'),
+ ('Porsche', r'^718 (boxster|spyder)', 'boxster'), ('Porsche', r'^(718|917) cayman', 'cayman'), ('Porsche', r'^ccayenne', 'cayenne'), ('Porsche', r'^gt3', '911'),
+ ('Porsche', r'^gts sport turismo', 'panamera'), ('Ram', r'^3500', '2500'), ('Lamborghini', r'^lm 002', 'lm002'), ('Lamborghini', r'^lp780', 'aventador'),
+ ('Lamborghini', r'^lamborgini huracan', 'huracan'), ('Lada', r'^11[12]\b', '110'), ('MG', r'^(\d)\b', r'mg\1'), ('MG', r'^mg (\d)', r'mg\1'), ('MG', r'^f$', 'mgf'),
+ ('Land Rover', r'^lr4', 'discovery'), ('Maserati', r'^gransport', 'coupe'), ('Maserati', r'^grescale', 'grecale'), ('Jaguar', r'^xjr\d+', 'xj'),
+ ('Toyota', r'^gr supra|^supra', 'gr supra'),
+ ('Mazda', r'^speed mx 5', 'mx 5'), ('Renault', r'^m gane', 'megane'), ('Renault', r'^grand (kangoo|modus)', r'\1'), ('Saab', r'^9 3x', '9 3'),
+ ('Smart', r'^eq (fortwo|forfour)', r'\1'), ('Smart', r'^city (coupe|cabrio)|^electric drive', 'fortwo'), ('Suzuki', r'^aerio liana', 'liana'),
+ ('Suzuki', r'^s cross', 'sx4 s cross'), ('Toyota', r'^estima previa', 'previa'), ('Toyota', r'^gr corolla', 'corolla'),
+ ('Toyota', r'^solara', 'camry solara'), ('Toyota', r'^prado', 'land cruiser prado'), ('Volkswagen', r'^atlass', 'atlas'), ('Volkswagen', r'^vw e up', 'up'),
+ ('Subaru', r'^tribeca', 'b9 tribeca'), ('Subaru', r'^g3x justy', 'justy'), ('Subaru', r'^liberty', 'legacy'), ('DS', r'^(\d)', r'ds \1'),
 ]
 gens = collections.defaultdict(list)
 for c in cars: gens[(c['brand'], c['model'], c['generation'])].append(c)
 gyears = {k: (min(c['year_from'] for c in v), max((c['year_to'] or 2026) for c in v)) for k, v in gens.items()}
-st = collections.Counter(); unm = collections.Counter(); out = {}
+miss = []; st = collections.Counter(); unm = collections.Counter(); out = {}
 for x in a:
     p = parse(x)
     if not p: st['noparse'] += 1; continue
-    b, r, yf, yt = p
+    b, r, yf, yt, raw = p
     br = brand_of(b)
     if not br: st['nobrand'] += 1; continue
     if (yt or 2026) < 1990: st['old'] += 1; continue
-    m = model_match(br, r)
-    if not m:
-        for bb, pat, rep in RW:
-            if bb == br and re.match(pat, r):
-                m = model_match(br, re.sub(pat, rep, r, count=1))
-                if m: break
-    if not m: st['nomodel'] += 1; unm[br + ' | ' + r] += 1; continue
+    import difflib
+    tries = [r]
+    t = r.split()
+    if len(t) > 1 and difflib.SequenceMatcher(None, t[0], norm(br).split()[0]).ratio() >= 0.7:
+        tries.append(' '.join(t[1:]))
+    if br == 'Mercedes-Benz' and t[:1] == ['benz']: tries.append(' '.join(t[1:]))
+    m = None
+    for rr in tries:
+        m = model_match(br, rr)
+        if not m:
+            for bb, pat, rep in RW:
+                if bb == br and re.match(pat, rr):
+                    m = model_match(br, re.sub(pat, rep, rr, count=1))
+                    if m: break
+        if m: r = rr; break
+    if not m: miss.append(dict(id=x['id'], brand=br, model=None, raw=raw, r=r, yf=yf, yt=yt)); st['nomodel'] += 1; unm[br + ' | ' + r] += 1; continue
     best = None
     for (gb, gm, gg), (f, t) in gyears.items():
         if gb == br and gm == m['name']:
@@ -90,8 +131,15 @@ for x in a:
             # most years in common; on a tie the generation that had already started when the page's years begin
             sc = (ov, f <= yf, f)
             if ov >= 0 and (best is None or sc > best[0]): best = (sc, gg)
-    if not best: st['nogen'] += 1; unm['GEN ' + br + ' ' + m['name'] + f' {yf}-{yt}'] += 1; continue
+    if not best:
+        for (gb, gm, gg), (f, t) in gyears.items():
+            if gb == br and gm == m['name']:
+                gap = max(f - (yt or 2026), yf - t)
+                if gap <= 1 and (best is None or gap < best[0]): best = (gap, gg)
+    if not best: st['nogen'] += 1; miss.append(dict(id=x['id'], brand=br, model=m['name'], raw=raw, r=r, yf=yf, yt=yt)); continue
+    if False: unm['GEN ' + br + ' ' + m['name'] + f' {yf}-{yt}'] += 1; continue
     st['ok'] += 1; out[x['id']] = (br, m['name'], best[1], yf, yt, r)
 print(st)
 json.dump(out, open(sys.argv[4], 'w'))
+json.dump(miss, open(sys.argv[4].replace('.json', '.miss.json'), 'w'), ensure_ascii=False)
 for k, v in unm.most_common(int(sys.argv[5]) if len(sys.argv) > 5 else 80): print(v, k)
