@@ -47,10 +47,10 @@ for e in E:
     tr, tt = gb
     hp = num(r'([\d,]+)\s*Hp', es.get('Total Maximum Power:') or '', int) if fuel in 'he' else None
     hp = hp or num(r'([\d,]+)\s*Hp', es.get('Power:'), int) or (num(r'([\d,]+)\s*Hp', es.get('Electrical Motor Power:'), int) if fuel == 'e' else None)
-    if not hp or not 30 <= hp <= 2100: stats['hp?'] += 1; continue
+    if not hp or not 30 <= hp <= 2500: stats['hp?'] += 1; continue
     nm = num(r'([\d,]+)\s*Nm', es.get('Total Maximum Torque:') or '', int) if fuel in 'he' else None
     nm = nm or num(r'([\d,]+)\s*Nm', es.get('Torque:') or es.get('Electrical Motor Torque:'), int)
-    if nm and not 50 <= nm <= 1500: nm = None
+    if nm and not 50 <= nm <= 3600: nm = None
     cc = None if fuel == 'e' else num(r'([\d,]+)\s*Cm3', es.get('Displacement:'), int)
     if fuel != 'e' and (not cc or not 500 <= cc <= 9000): stats['cc?'] += 1; continue
     batt = None
@@ -62,7 +62,7 @@ for e in E:
     acc = num(r'([\d.]+)\s*S\b', ps.get('Acceleration 0-62 Mph (0-100 Kph):'))
     if acc is not None and not 1.8 <= acc <= 30: acc = None
     vmax = num(r'\(([\d.]+)\s*Km/H\)', ps.get('Top Speed:'), lambda x: int(float(x)))
-    if vmax is not None and not 80 <= vmax <= 450: vmax = None
+    if vmax is not None and not 80 <= vmax <= 500: vmax = None
     fe = s.get('Fuel Economy (Wltp)', {}).get('Combined:') or s.get('Fuel Economy (Nedc)', {}).get('Combined:')
     cons = None if fuel == 'e' else num(r'\(([\d.]+)\s*L/100Km\)', fe)
     if cons is not None:

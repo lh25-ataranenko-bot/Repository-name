@@ -266,7 +266,7 @@ def price(brand, yr, hp, fuel):
     cand = pool[brand] if len(pool[brand]) >= 5 else allc
     near = sorted(cand, key=lambda c: abs(c['year_ref'] - yr) / 4 + abs(math.log(c['hp'] / hp)) * 3 + (0 if (c['fuel'] == 'electric') == (fuel == 'e') else 2))[:5]
     p = statistics.median(c['price'] * (hp / c['hp']) ** 0.5 for c in near)
-    return min(1_000_000, max(500, int(round(p / 100) * 100)))
+    return min(5_000_000, max(500, int(round(p / 100) * 100)))
 dep = {b: statistics.median([c['depreciation'] for c in v if c['depreciation'] is not None] or [0.1]) for b, v in pool.items()}
 brel = {b: statistics.median([c['reliability'] for c in v if c['reliability'] is not None] or [70]) for b, v in pool.items()}
 bcomf = {b: statistics.median([c['comfort'] for c in v if c['comfort'] is not None] or [6]) for b, v in pool.items()}
@@ -307,7 +307,7 @@ for (brand, model), pages in sorted(targets.items()):
                 tr, tt = gb
                 hp = (num(r'([\d,]+)\s*Hp', es.get('Total Maximum Power:') or '', int) if fuel in 'he' else None) or num(r'([\d,]+)\s*Hp', es.get('Power:'), int) \
                      or (num(r'([\d,]+)\s*Hp', es.get('Electrical Motor Power:'), int) if fuel == 'e' else None)
-                if not rng(hp, 30, 1500): continue
+                if not rng(hp, 30, 2500): continue
                 cc = None if fuel == 'e' else rng(num(r'([\d,]+)\s*Cm3', es.get('Displacement:'), int), 500, 9000)
                 if fuel != 'e' and not cc: continue
                 pw = s.get('Power System Specs', {})
@@ -316,9 +316,9 @@ for (brand, model), pages in sorted(targets.items()):
                 if any(f == fuel and t2 == tt and d2 == drive and abs(h - hp) <= max(4, hp * .04) for f, t2, d2, h in seen): continue
                 if old_gen and any(c['generation'] == gname and c['fuel'][0] == {'p': 'p', 'd': 'd', 'h': 'h', 'e': 'e'}[fuel] and c['drive'][0] == drive and c['hp'] and abs(c['hp'] - hp) <= max(4, hp * .04) and c['trans_type'] == TTN[tt] for c in gens[(brand, model)]): continue
                 seen.append((fuel, tt, drive, hp))
-                nm = rng(num(r'([\d,]+)\s*Nm', (es.get('Total Maximum Torque:') if fuel in 'he' else None) or es.get('Torque:') or es.get('Electrical Motor Torque:'), int), 50, 1500)
+                nm = rng(num(r'([\d,]+)\s*Nm', (es.get('Total Maximum Torque:') if fuel in 'he' else None) or es.get('Torque:') or es.get('Electrical Motor Torque:'), int), 50, 3600)
                 acc = rng(num(r'([\d.]+)\s*S\b', ps.get('Acceleration 0-62 Mph (0-100 Kph):')), 1.8, 30)
-                vmax = rng(num(r'\(([\d.]+)\s*Km/H\)', ps.get('Top Speed:'), lambda v: int(float(v))), 80, 420)
+                vmax = rng(num(r'\(([\d.]+)\s*Km/H\)', ps.get('Top Speed:'), lambda v: int(float(v))), 80, 500)
                 fe = s.get('Fuel Economy (Wltp)', {}).get('Combined:') or s.get('Fuel Economy (Nedc)', {}).get('Combined:')
                 cons = None if fuel == 'e' else num(r'\(([\d.]+)\s*L/100Km\)', fe)
                 if cons is not None: cons = rng(max(cons, 1.0) if fuel == 'h' else cons, 1, 25)

@@ -492,6 +492,11 @@
    "alias": ""
   },
   {
+   "name": "Pininfarina",
+   "country": "Італія",
+   "alias": ""
+  },
+  {
    "name": "Plymouth",
    "country": "США",
    "alias": ""
@@ -534,6 +539,11 @@
   {
    "name": "Renault Samsung",
    "country": "Південна Корея",
+   "alias": ""
+  },
+  {
+   "name": "Rimac",
+   "country": "Хорватія",
    "alias": ""
   },
   {
@@ -2229,6 +2239,16 @@
    "alias": null,
    "year_from": 2005,
    "year_to": 2015,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Bugatti",
+   "name": "Bolide",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": 2022,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -10274,6 +10294,16 @@
    "wikidata": null
   },
   {
+   "brand": "Lotus",
+   "name": "Evija",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Lynk & Co",
    "name": "01",
    "alias": null,
@@ -13784,6 +13814,26 @@
    "wikidata": null
   },
   {
+   "brand": "Pininfarina",
+   "name": "B95",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": 2025,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Pininfarina",
+   "name": "Battista",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": 2019,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Plymouth",
    "name": "Breeze",
    "alias": null,
@@ -14900,6 +14950,16 @@
    "year_from": 2005,
    "year_to": 2011,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Rimac",
+   "name": "Nevera",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },

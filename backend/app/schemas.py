@@ -185,13 +185,13 @@ class CarFields(BaseModel):
     fuel: FuelT | None = None
     engine_code: str | None = Field(None, max_length=80)
     displacement: int | None = Field(None, ge=500, le=9000)
-    hp: int | None = Field(None, ge=30, le=1500)
-    torque: int | None = Field(None, ge=50, le=1500)
+    hp: int | None = Field(None, ge=30, le=2500)  # electric hypercars reach ~2000 hp
+    torque: int | None = Field(None, ge=50, le=3600)
     transmission: str | None = Field(None, max_length=80)
     trans_type: TransT | None = None
     drive: DriveT | None = None
-    acc: float | None = Field(None, ge=2, le=30)
-    vmax: int | None = Field(None, ge=80, le=420)
+    acc: float | None = Field(None, ge=1.8, le=30)
+    vmax: int | None = Field(None, ge=80, le=500)
     # l/100 km (kWh/100 km for EVs, kg/100 km for hydrogen); tank in litres (kg for hydrogen): see per_fuel_units
     cons_pass: float | None = Field(None, ge=0.3, le=40)
     cons_real: float | None = Field(None, ge=0.3, le=40)
@@ -214,7 +214,7 @@ class CarFields(BaseModel):
     repair_per_year: float | None = Field(None, ge=0, le=20000)
     depreciation: float | None = Field(None, ge=0, le=0.6)
     liquidity: Literal["висока", "середня", "низька"] | None = None
-    price: float | None = Field(None, ge=500, le=1_000_000)
+    price: float | None = Field(None, ge=500, le=5_000_000)
     source: str | None = Field(None, max_length=200)
 
     @model_validator(mode="after")

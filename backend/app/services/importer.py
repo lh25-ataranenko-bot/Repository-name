@@ -19,8 +19,8 @@ from .catalog import BODY, DRIVE, FUEL, TRANS
 
 REQUIRED = ["brand", "model", "generation", "modification", "fuel"]
 RANGES = {
-    "hp": (30, 1500, "потужність"), "torque": (50, 1500, "момент"), "acc": (2, 30, "розгін 0–100"),
-    "cons": (1, 25, "витрата"), "price": (500, 500000, "ціна"),
+    "hp": (30, 2500, "потужність"), "torque": (50, 3600, "момент"), "acc": (1.8, 30, "розгін 0–100"),
+    "cons": (1, 25, "витрата"), "price": (500, 5_000_000, "ціна"),
 }
 
 

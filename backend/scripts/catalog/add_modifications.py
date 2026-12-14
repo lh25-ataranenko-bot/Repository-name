@@ -18,9 +18,9 @@ directory = {(m["brand"], m["name"]): m for m in json.load(open(models_path, enc
 FUEL = {"p": "petrol", "d": "diesel", "h": "hybrid", "e": "electric", "y": "hydrogen"}
 TT = {"a": "auto", "r": "robot", "c": "cvt", "m": "manual", "e": "reducer"}
 DRIVE = {"F": "FWD", "R": "RWD", "A": "AWD"}
-RNG = dict(displacement=(500, 9000), hp=(30, 2100), torque=(50, 2500), acc=(1.8, 30), vmax=(80, 450), cons_pass=(1, 40), tank=(10, 200),
+RNG = dict(displacement=(500, 9000), hp=(30, 2500), torque=(50, 3600), acc=(1.8, 30), vmax=(80, 500), cons_pass=(1, 40), tank=(10, 200),
            battery=(5, 250), length=(2000, 7000), width=(1200, 2600), height=(1000, 2500), wheelbase=(1500, 4500), clearance=(80, 400),
-           trunk=(0, 20000), price=(500, 4_000_000), depreciation=(0, 0.6))
+           trunk=(0, 20000), price=(500, 5_000_000), depreciation=(0, 0.6))
 TR = dict(zip("абвгґдеєжзиіїйклмнопрстуфхцчшщьюя", ["a","b","v","h","g","d","e","ie","zh","z","y","i","i","i","k","l","m","n","o","p","r","s","t","u","f","kh","ts","ch","sh","shch","","iu","ia"]))
 
 

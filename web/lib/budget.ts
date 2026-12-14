@@ -7,6 +7,7 @@ export const BUDGET_STEPS: number[] = (() => {
   for (let v = 50000; v < 100000; v += 5000) s.push(v);
   for (let v = 100000; v < 300000; v += 25000) s.push(v);
   for (let v = 300000; v <= 1000000; v += 100000) s.push(v);
+  s.push(1500000, 2000000, 3000000, 5000000);  // hypercars
   s.push(0);
   return s;
 })();
