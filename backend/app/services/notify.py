@@ -30,3 +30,14 @@ def notify_favoriters(db: Session, m: Modification, kind: str, text: str, exclud
             except Exception:  # a mail failure must not break the editor's action
                 log.warning("Не вдалося надіслати лист %s", u.email, exc_info=True)
     return n
+
+
+def notify_author(db: Session, user: User, m: Modification, text: str) -> None:
+    """Tells a review's author what moderation decided (published, or rejected with the reason). The caller commits."""
+    db.add(Notification(user_id=user.id, modification_id=m.id, kind="review", text=text))
+    if user.email_verified and user.email_notifications:
+        try:
+            mailer.send(user.email, f"AutoWise: {text}", f"{text}\n\nСторінка авто: {get_settings().app_url}/cars/{m.slug}\n\n"
+                        f"Ваші відгуки й листи — в кабінеті: {get_settings().app_url}/account")
+        except Exception:  # a mail failure must not break the moderator's action
+            log.warning("Не вдалося надіслати лист %s", user.email, exc_info=True)

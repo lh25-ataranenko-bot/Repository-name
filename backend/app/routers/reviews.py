@@ -110,9 +110,12 @@ def moderate(rid: int, body: ReviewModerationIn, db: Session = Depends(get_db), 
     was_published = r.status == "published"
     r.status = body.status
     r.reject_reason = body.reason.strip() if body.status == "rejected" and body.reason else None
+    m = r.modification
+    car = f"{m.brand_name} {m.model_name} {m.name}"
     if body.status == "published" and not was_published:
-        m = r.modification
-        notify.notify_favoriters(db, m, "review", f"Новий відгук про {m.brand_name} {m.model_name} {m.name}: {r.rating} з 5",
-                                 exclude_user_id=r.user_id)
+        notify.notify_favoriters(db, m, "review", f"Новий відгук про {car}: {r.rating} з 5", exclude_user_id=r.user_id)
+        notify.notify_author(db, r.user, m, f"Ваш відгук про {car} опубліковано")
+    elif body.status == "rejected":
+        notify.notify_author(db, r.user, m, f"Ваш відгук про {car} не опубліковано: {r.reject_reason}")
     db.commit()
     return {"id": r.id, "status": r.status}

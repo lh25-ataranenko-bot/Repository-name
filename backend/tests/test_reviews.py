@@ -61,9 +61,24 @@ def test_favourite_notifications(client, admin_token):
     rid = client.put(f"/api/cars/{slug}/reviews/mine", headers=author, json=GOOD).json()["id"]
     client.patch(f"/api/admin/reviews/{rid}", headers=admin, json={"status": "published"})
     assert client.get("/api/me/notifications", headers=fan).json()["unread"] == 2
-    assert all(x["kind"] != "review" for x in client.get("/api/me/notifications", headers=author).json()["items"])
+    # the author is told about the decision, not sent the «new review» notice meant for the fans
+    own = [x["text"] for x in client.get("/api/me/notifications", headers=author).json()["items"] if x["kind"] == "review"]
+    assert len(own) == 1 and own[0].startswith("Ваш відгук про") and own[0].endswith("опубліковано")
     # unverified addresses get no email
     assert not any(m["To"] == "fan@example.com" and "Superb" in m["Subject"] for m in mailer.sent)
     assert client.post("/api/me/notifications/read", headers=fan).status_code == 204
     assert client.get("/api/me/notifications", headers=fan).json()["unread"] == 0
     assert client.patch("/api/me", headers=fan, json={"email_notifications": False}).json()["email_notifications"] is False
+
+
+def test_rejected_review_tells_the_author_why(client, admin_token):
+    admin = {"Authorization": f"Bearer {admin_token}"}
+    author = register(client, "rejected@example.com", "Ігор")
+    slug = "vw-passat-b8-20tdi"
+    rid = client.put(f"/api/cars/{slug}/reviews/mine", headers=author, json=GOOD).json()["id"]
+    reason = "У тексті є посилання на сторонній магазин"
+    assert client.patch(f"/api/admin/reviews/{rid}", headers=admin, json={"status": "rejected", "reason": reason}).status_code == 200
+    n = client.get("/api/me/notifications", headers=author).json()
+    assert n["unread"] == 1 and n["items"][0]["kind"] == "review" and n["items"][0]["text"].endswith(reason)
+    assert n["items"][0]["slug"] == slug
+    assert client.get("/api/me/reviews", headers=author).json()[0]["reject_reason"] == reason
