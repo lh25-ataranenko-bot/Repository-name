@@ -3,7 +3,7 @@
 Використання:
     python3 port_prototype.py ../../app/seed/cars.json ../../app/seed/models.json IN.html OUT.html
 
-Замінює масив модифікацій і `const DIR_MODELS = [...]`, решту сторінки не чіпає. Модифікації пишуться
+Замінює масив модифікацій, `const DIR_MODELS = [...]` і рядок `const DIR_BRANDS = {...};`, решту сторінки не чіпає. Модифікації пишуться
 компактно — рядок значень на модифікацію в порядку CAR_KEYS, а сторінка сама збирає з них об'єкти
 (`const CARS = fromRows([...]);`), щоб 17+ тис. модифікацій вмістились у ліміт розміру сторінки.
 Розуміє і старий вигляд `const CARS = [...]` (по об'єкту на рядок) і замінює його на компактний.
@@ -66,6 +66,9 @@ def main(cars_path, models_path, src, dst):
     model_rows = [dump(model_row(m)) + "," for m in models]
     model_rows[-1] = model_rows[-1].rstrip(",")
     lines = replace_block(lines, ("const DIR_MODELS = [",), model_rows)
+    brands = json.load(open(models_path, encoding="utf-8"))["brands"]
+    i = next(i for i, l in enumerate(lines) if l.startswith("const DIR_BRANDS = {"))
+    lines[i] = "const DIR_BRANDS = " + dump({b["name"]: [b["country"], b.get("alias") or ""] for b in brands}) + ";"
     open(dst, "w", encoding="utf-8").write("\n".join(lines))
     print(f"cars {len(cars)} models {len(models)}")
 
