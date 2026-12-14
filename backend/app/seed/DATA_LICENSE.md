@@ -17,3 +17,10 @@ https://opendatacommons.org/licenses/dbcl/1-0/ .
 Модифікації з цього джерела позначені в полі `source` текстом «Характеристики: vehicle-makes-models (ODbL)…».
 Оцінки (надійність, комфорт, ліквідність), ціни й витрати на утримання — демонстраційні розрахунки AutoWise.
 Змінені версії бази, поширені публічно, мають бути доступні під тією ж ліцензією (share-alike).
+
+## OpenEV Data
+
+Модифікації з позначкою «Характеристики: OpenEV Data…» у полі `source` взято з
+[OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset) (специфікації виробників),
+поширюваного під Community Data License Agreement – Permissive 2.0 (CDLA-Permissive-2.0):
+https://cdla.dev/permissive-2-0/ . Ця ліцензія дозволяє використання й поширення даних без обмежень share-alike.

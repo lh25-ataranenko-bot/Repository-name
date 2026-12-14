@@ -3029,6 +3029,26 @@
    "wikidata": "Q108328772"
   },
   {
+   "brand": "Changan",
+   "name": "Deepal SL03",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "Deepal S7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Chery",
    "name": "Amulet",
    "alias": null,
@@ -3247,6 +3267,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q117455406"
+  },
+  {
+   "brand": "Chery",
+   "name": "eQ7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Chevrolet",
@@ -3765,6 +3795,16 @@
    "year_from": 2003,
    "year_to": 2006,
    "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chevrolet",
+   "name": "Spark EUV",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -5135,6 +5175,26 @@
    "year_from": 2011,
    "year_to": 2017,
    "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dongfeng",
+   "name": "eπ 007",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dongfeng",
+   "name": "eπ 008",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -6809,6 +6869,16 @@
    "wikidata": null
   },
   {
+   "brand": "Geely",
+   "name": "EX2",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Genesis",
    "name": "G70",
    "alias": null,
@@ -7729,6 +7799,26 @@
    "wikidata": null
   },
   {
+   "brand": "Honda",
+   "name": "e:NP2",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Honda",
+   "name": "e:NS2",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Hongqi",
    "name": "E-HS9",
    "alias": null,
@@ -7767,6 +7857,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q96373142"
+  },
+  {
+   "brand": "Hongqi",
+   "name": "E-QM5",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Hummer",
@@ -10037,6 +10137,26 @@
    "body": "hatch",
    "years_note": null,
    "wikidata": "Q99511491"
+  },
+  {
+   "brand": "Leapmotor",
+   "name": "B01",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Leapmotor",
+   "name": "Lafa 5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Lexus",
@@ -12737,6 +12857,36 @@
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q104804897"
+  },
+  {
+   "brand": "Nio",
+   "name": "EC7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nio",
+   "name": "ET9",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nio",
+   "name": "Firefly",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Nissan",
@@ -16999,6 +17149,36 @@
    "wikidata": null
   },
   {
+   "brand": "Tata",
+   "name": "Punch",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Tata",
+   "name": "Tiago",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Tata",
+   "name": "Tigor",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Tesla",
    "name": "Cybertruck",
    "alias": null,
@@ -17759,6 +17939,26 @@
    "wikidata": null
   },
   {
+   "brand": "Toyota",
+   "name": "bZ3X",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "bZ5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "TVR",
    "name": "Cerbera",
    "alias": null,
@@ -17883,6 +18083,56 @@
    "name": "VF 9",
    "alias": null,
    "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "VinFast",
+   "name": "VF 3",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "VinFast",
+   "name": "VF 5",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "VinFast",
+   "name": "VF 6",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "VinFast",
+   "name": "VF 7",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "VinFast",
+   "name": "VF e34",
+   "alias": null,
+   "year_from": 2021,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -18689,6 +18939,16 @@
    "wikidata": "Q115739620"
   },
   {
+   "brand": "Voyah",
+   "name": "Courage",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Wiesmann",
    "name": "MF4",
    "alias": null,
@@ -18777,6 +19037,16 @@
    "body": "minivan",
    "years_note": null,
    "wikidata": "Q123498159"
+  },
+  {
+   "brand": "Xpeng",
+   "name": "G7",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
