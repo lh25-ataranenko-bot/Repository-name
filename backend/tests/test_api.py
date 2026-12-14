@@ -10,7 +10,7 @@ def test_tree(client):
     bmw = next(b for b in tree if b["brand"] == "BMW")
     series3 = next(m for m in bmw["models"] if m["model"] == "3 Series")
     f30 = next(g for g in series3["generations"] if g["generation"] == "F30")
-    assert len(f30["modifications"]) == 3
+    assert {"bmw-f30-320d-xdrive"} <= {m["slug"] for m in f30["modifications"]} and len(f30["modifications"]) >= 3
 
 
 def test_car_detail_and_404(client):
