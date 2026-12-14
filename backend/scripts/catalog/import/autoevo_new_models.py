@@ -3,8 +3,12 @@ Usage: python autoevo_new_models.py DATASET_DIR cars.json models.json map.miss.j
 With the brands table, pages of brands the catalogue lacks are imported instead of the matcher's misses (pass [] as map.miss.json).
 (map.miss.json is written by autoevo_match.py). Then add_modifications.py rows.txt, describe_generations.py describe.txt
 and propagate.py. New generations without a chassis code are named by their years; their scores are the brand medians
-with low confidence."""
-import json, re, sys, collections, statistics, unicodedata
+with low confidence.
+A miss entry may carry "force": [brand, model, generation, body] to place the page explicitly
+(body null = an existing model; a new generation of it).
+"""
+import json, os, re, sys, collections, statistics, unicodedata
+sys.path.insert(0, sys.argv[7]) if len(sys.argv) > 7 else None
 DS, CARS, MODELS, MISS, ROWS, DESC = sys.argv[1:7]
 E = collections.defaultdict(list)
 for e in json.load(open(DS + '/engines.json')): E[e['automobile_id']].append(e)
@@ -234,6 +238,11 @@ targets = collections.defaultdict(list)   # (brand, model) -> pages
 newbody = {}
 for x in miss:
     raw = x['raw'].lower()
+    if x.get('force'):
+        b, model, gen, body = x['force']
+        targets[(b, model)].append(x)
+        if body: newbody[(b, model)] = body
+        continue
     if x['model']:
         mname = REDIRECT.get((x['brand'], x['model']), x['model'])
         if (x['brand'], x['model']) not in GEN_OK and mname == x['model']: continue
@@ -253,7 +262,6 @@ TTN = {'a': 'auto', 'r': 'robot', 'c': 'cvt', 'm': 'manual', 'e': 'reducer'}
 def num(pat, s, t=float):
     m = re.search(pat, s or '', re.I)
     return t(m.group(1).replace(',', '')) if m else None
-import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autoevo_gearbox.py')).read())
 def rng(v, lo, hi): return v if v is not None and lo <= v <= hi else None
 # price from the nearest catalogue rows (same brand first) by year and power
@@ -290,9 +298,11 @@ for (brand, model), pages in sorted(targets.items()):
         yf, yt = max(cl['yf'], 1990), cl['yt']
         if yt is not None and yt < 1990: continue
         gname = cl['code'] or (f"{yf}–{yt}" if yt else f"{yf}–")
+        forced = next((p['force'][2] for p in cl['pages'] if p.get('force')), None)
         # years shared with a generation the catalogue already has: the pages belong to it
         best = max(((min(t, yt or 2026) - max(f, yf), g) for g, (f, t) in existing.items() if min(t, yt or 2026) - max(f, yf) >= 0), default=None)
         if model in ('GR Supra', 'Ka+'): best = (0, next(iter(existing)))
+        if forced: best = (0, forced) if forced in existing else None; gname = forced
         old_gen = best is not None
         if old_gen: gname = best[1]
         seen = []
@@ -339,8 +349,8 @@ for (brand, model), pages in sorted(targets.items()):
                                  v(tank), v(batt), v(L), v(W), v(H), v(wb), v(clr), v(trunk), str(price(brand, f, hp, fuel)), f"{dep.get(brand, 0.1):.2f}"]))
         if not seen: continue
         if not old_gen and gname not in {d.split('|')[2] for d in desc if d.startswith(f'{brand}|{model}|')}:
-            bags = 2 if yf < 1998 else 4 if yf < 2005 else 6
-            ass = 'AEB LKA' if yf >= 2020 else '-'
+            bags = 2 if yf < 1998 else 4 if yf < 2005 else 6 if yf < 2020 else 7
+            ass = 'AEB LKA ACC BSM' if yf >= 2022 else 'AEB LKA' if yf >= 2020 else '-'
             desc.append(f"{brand}|{model}|{gname}|-|-|{bags}|{ass}|{bcomf.get(brand, 6):g}|{int(brel.get(brand, 70))}|н|н|")
         if (brand, model) not in dirm and (brand, model) not in {(m['brand'], m['name']) for m in newmodels}:
             newmodels.append(dict(brand=brand, name=model, alias=None, year_from=None, year_to=0, body=newbody[(brand, model)], years_note=None, wikidata=None))

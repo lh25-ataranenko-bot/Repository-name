@@ -1,5 +1,6 @@
 """Matches the pages of the autoevolution.com dataset (github.com/ilyasozkurt/automobile-models-and-specs,
-automobiles.json.zip unpacked) to the catalogue's models and generations.
+automobiles.json.zip unpacked, or the vehicle-makes-models
+SQLite converted by adapt_gor3a.py) to the catalogue's models and generations.
 
 Usage: python autoevo_match.py DATASET_DIR cars.json models.json map.json [N]  (prints the N most common misses)
 Then: python autoevo_rows.py DATASET_DIR cars.json map.json rows.txt, and feed rows.txt to add_variants.py and propagate.py."""
@@ -12,8 +13,12 @@ BMAP = {'MERCEDES BENZ':'Mercedes-Benz','Mercedes-AMG':'Mercedes-Benz','DS AUTOM
         'MARUTI SUZUKI':None,'SSANGYONG':'SsangYong','VAUXHALL':None}
 ours = {}
 for m in models: ours.setdefault(m['brand'].lower(), []).append(m)
+import unicodedata
+fold = lambda s: unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
+BMAP['KGM'] = 'SsangYong'
 def brand_of(n):
     if n in BMAP: return BMAP[n]
+    n = fold(n)
     for b in {m['brand'] for m in models}:
         if b.lower() == n.lower(): return b
 norm = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
@@ -31,8 +36,8 @@ def parse(x):
             m = re.search(r'\s(\d{4})$', n)
             if not m: return None
             yf = yt = int(m.group(1)); rest = n[:m.start()]
-    r = norm(rest); bn = norm(b)
-    for pref in (bn, norm(b.replace('MERCEDES BENZ','mercedes')), 'mercedes benz', 'mercedes amg'):
+    r = norm(fold(rest)); bn = norm(fold(b))
+    for pref in (bn, bn.split()[0], norm(b.replace('MERCEDES BENZ','mercedes')), 'mercedes benz', 'mercedes amg'):
         if r.startswith(pref + ' '): r = r[len(pref)+1:]; break
     return b, r, yf, yt, rest
 def model_match(brand, r):
@@ -49,7 +54,11 @@ def model_match(brand, r):
     if brand == 'Mazda':
         mm = re.match(r'(?:mazda\s*)?(\d)\b', r)
     return max(cands, key=lambda t: t[0])[1] if cands else None
-RW = [('Audi', r'^(?:s|rs ?)(\d)\b', r'a\1'), ('Audi', r'^(?:sq|rs q)(\d)\b', r'q\1'), ('Audi', r'^tts\b', 'tt'), ('Audi', r'^rs e tron gt', 'e tron gt'),
+RW = [('Ram', r'^trucks ', ''), ('Audi', r'^s?q6\b', 'q6 e tron'), ('Ferrari', r'^daytona$', 'daytona sp3'), ('Ferrari', r'^monza\b', 'monza sp'),
+ ('Ford', r'^e tourneo', 'tourneo custom'), ('Jaecoo', r'^(?:jaecoo ?)?7\b', 'j7'), ('Maserati', r'^(?:mcpura|gt2 stradale)', 'mc20'),
+ ('Mercedes-Benz', r'^(?:amg )?one$', 'amg one'), ('Morgan', r'^plus 4\b', 'plus four'), ('Porsche', r'^918$', '918 spyder'),
+ ('Renault', r'^city k ze', 'k ze'), ('Toyota', r'^bz us', 'bz4x'), ('Zeekr', r'^7gt', '007'), ('Alpine', r'^a110s', 'a110'),
+('Audi', r'^(?:s|rs ?)(\d)\b', r'a\1'), ('Audi', r'^(?:sq|rs q)(\d)\b', r'q\1'), ('Audi', r'^tts\b', 'tt'), ('Audi', r'^rs e tron gt', 'e tron gt'),
  ('BMW', r'^m(\d)\b', r'\1 series'), ('BMW', r'^(\d) series', r'\1 series'), ('BMW', r'^(\d)\d\d[a-z]*\b', r'\1 series'),
  ('Mercedes-Benz', r'^ml\b', 'm class'), ('Mercedes-Benz', r'^ce\b', 'e class'), ('Mercedes-Benz', r'^gt\b', 'amg gt'), ('Mercedes-Benz', r'^amg gt', 'amg gt'),
  ('Mercedes-Benz', r'^(cla|cls|clk|cl|glk|gla|glb|glc|gle|gls|gl|sl|slk|slc|[abcegmrsv])\s?\d+\b', r'\1 class'), ('Mercedes-Benz', r'^(slk|slc)\b', 'slc'),
@@ -78,7 +87,7 @@ RW = [('Audi', r'^(?:s|rs ?)(\d)\b', r'a\1'), ('Audi', r'^(?:sq|rs q)(\d)\b', r'
  ('Ford', r'^grand c max', 'c max'), ('Ford', r'^s(port|treet)ka', 'ka'), ('Ford', r'^turneo custom', 'tourneo custom'),
  ('Hyundai', r'^grand i10', 'i10'), ('Hyundai', r'^grandeur azera|^azera', 'azera'), ('Hyundai', r'^i800 h 1', 'h 1'),
  ('Infiniti', r'^i30 i35|^i3\d', 'i'), ('Infiniti', r'^ipl g', 'g'), ('Infiniti', r'^q40', 'g'), ('Infiniti', r'^qx$', 'qx56'),
- ('Kia', r'^e niro', 'niro ev'), ('Kia', r'^k9 k900', 'k900'), ('Mazda', r'^mazda speed mx 5', 'mx 5'),
+ ('Kia', r'^e niro', 'niro ev'), ('Kia', r'^k9 k900', 'k900'), ('Kia', r'^k9\b', 'k900'), ('Mazda', r'^6e\b', 'mazda6e'), ('Audi', r'^q4 sportback', 'q4 e tron'), ('Mazda', r'^mazda speed mx 5', 'mx 5'),
  ('McLaren', r'^5[47]0gt|^620r', '540c'), ('McLaren', r'^675lt', '650s'), ('McLaren', r'^765lt', '720s'), ('McLaren', r'^mp4 12c', '12c'), ('McLaren', r'^gts', 'gt'),
  ('Mercedes-Benz', r'^500 e w124', 'w124'), ('Mercedes-Benz', r'^ml\d+', 'm class'), ('Mercedes-Benz', r'^amg s 63|^maybach s', 's class'),
  ('Mercedes-Benz', r'^cle\d+', 'cle'), ('Mercedes-Benz', r'^gt\d+', 'amg gt'), ('Mercedes-Benz', r'^meredes benz sls|^sls', 'sls amg'),
@@ -97,6 +106,8 @@ RW = [('Audi', r'^(?:s|rs ?)(\d)\b', r'a\1'), ('Audi', r'^(?:sq|rs q)(\d)\b', r'
  ('Toyota', r'^solara', 'camry solara'), ('Toyota', r'^prado', 'land cruiser prado'), ('Volkswagen', r'^atlass', 'atlas'), ('Volkswagen', r'^vw e up', 'up'),
  ('Subaru', r'^tribeca', 'b9 tribeca'), ('Subaru', r'^g3x justy', 'justy'), ('Subaru', r'^liberty', 'legacy'), ('DS', r'^(\d)', r'ds \1'),
 ]
+EBY = collections.defaultdict(list)
+for e in json.load(open(DS + '/engines.json')): EBY[e['automobile_id']].append(e)
 gens = collections.defaultdict(list)
 for c in cars: gens[(c['brand'], c['model'], c['generation'])].append(c)
 gyears = {k: (min(c['year_from'] for c in v), max((c['year_to'] or 2026) for c in v)) for k, v in gens.items()}
@@ -109,6 +120,7 @@ for x in a:
     if not br: st['nobrand'] += 1; continue
     if (yt or 2026) < 1990: st['old'] += 1; continue
     import difflib
+    if br == 'Mercedes-Benz': r = re.sub(r'\bklasse\b', 'class', r)
     tries = [r]
     t = r.split()
     if len(t) > 1 and difflib.SequenceMatcher(None, t[0], norm(br).split()[0]).ratio() >= 0.7:
@@ -131,6 +143,14 @@ for x in a:
             # most years in common; on a tie the generation that had already started when the page's years begin
             sc = (ov, f <= yf, f)
             if ov >= 0 and (best is None or sc > best[0]): best = (sc, gg)
+    if best and yf >= 2022 and best[0][0] <= 1:
+        # a page starting at the end of an ongoing generation: a new generation if the wheelbase changed
+        f0 = gyears[(br, m['name'], best[1])][0]
+        wbs = [c['wheelbase'] for c in gens[(br, m['name'], best[1])] if c['wheelbase']]
+        pw = [int(v) for e in EBY.get(x['id'], []) for v in re.findall(r'\(([\d,]+) Mm\)', (e['specs'] or {}).get('Dimensions', {}).get('Wheelbase:', ''), re.I)]
+        if yf > f0 + 2 and wbs and pw and abs(sorted(wbs)[len(wbs) // 2] - pw[0]) > 30:
+            best = None; st['newgen'] += 1
+            miss.append(dict(id=x['id'], brand=br, model=m['name'], raw=raw, r=r, yf=yf, yt=yt)); continue
     if not best:
         for (gb, gm, gg), (f, t) in gyears.items():
             if gb == br and gm == m['name']:

@@ -909,6 +909,16 @@
    "wikidata": null
   },
   {
+   "brand": "Acura",
+   "name": "ADX",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Alfa Romeo",
    "name": "145",
    "alias": null,
@@ -1135,6 +1145,26 @@
    "year_from": 2017,
    "year_to": null,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpine",
+   "name": "A290",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpine",
+   "name": "A390",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -1689,6 +1719,16 @@
    "wikidata": null
   },
   {
+   "brand": "Audi",
+   "name": "Q9",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Aurus",
    "name": "Senat",
    "alias": null,
@@ -1913,7 +1953,7 @@
    "name": "i3",
    "alias": null,
    "year_from": 2013,
-   "year_to": 2022,
+   "year_to": null,
    "body": "hatch",
    "years_note": null,
    "wikidata": "Q796785"
@@ -2599,6 +2639,16 @@
    "wikidata": "Q21233121"
   },
   {
+   "brand": "BYD",
+   "name": "Shark",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Cadillac",
    "name": "ATS",
    "alias": null,
@@ -2845,6 +2895,26 @@
    "year_from": 2013,
    "year_to": null,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Cadillac",
+   "name": "Escalade IQ",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Cadillac",
+   "name": "Vistiq",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -3253,7 +3323,7 @@
    "name": "Bolt EV",
    "alias": null,
    "year_from": 2016,
-   "year_to": 2023,
+   "year_to": null,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -4319,6 +4389,16 @@
    "wikidata": "Q112665753"
   },
   {
+   "brand": "Cupra",
+   "name": "Raval",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Dacia",
    "name": "1310",
    "alias": null,
@@ -5159,6 +5239,16 @@
    "wikidata": null
   },
   {
+   "brand": "DS",
+   "name": "N8",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Eagle",
    "name": "Premier",
    "alias": null,
@@ -5525,6 +5615,26 @@
    "year_from": 2018,
    "year_to": null,
    "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ferrari",
+   "name": "849 Testarossa",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ferrari",
+   "name": "Amalfi",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },
@@ -8129,6 +8239,16 @@
    "wikidata": "Q20967108"
   },
   {
+   "brand": "Hyundai",
+   "name": "Ioniq 3",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Ineos",
    "name": "Grenadier",
    "alias": null,
@@ -8337,6 +8457,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q19888560"
+  },
+  {
+   "brand": "Infiniti",
+   "name": "QX65",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Isuzu",
@@ -8819,6 +8949,16 @@
    "wikidata": "Q1353305"
   },
   {
+   "brand": "Jeep",
+   "name": "Recon",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Jetour",
    "name": "Dashing",
    "alias": null,
@@ -9237,6 +9377,46 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q65145805"
+  },
+  {
+   "brand": "Kia",
+   "name": "EV4",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Kia",
+   "name": "EV5",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Kia",
+   "name": "PV5",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "van",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Kia",
+   "name": "Syros",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Koenigsegg",
@@ -10047,6 +10227,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q50379353"
+  },
+  {
+   "brand": "Lexus",
+   "name": "TZ",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Li Auto",
@@ -11069,6 +11259,16 @@
    "wikidata": null
   },
   {
+   "brand": "Mazda",
+   "name": "CX-6e",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "McLaren",
    "name": "12C",
    "alias": null,
@@ -11194,6 +11394,16 @@
    "alias": null,
    "year_from": 2018,
    "year_to": 2018,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "McLaren",
+   "name": "W1",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -11689,6 +11899,16 @@
    "wikidata": null
   },
   {
+   "brand": "Mercedes-Benz",
+   "name": "VLE",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Mercury",
    "name": "Cougar",
    "alias": null,
@@ -11975,6 +12195,26 @@
    "year_from": 2004,
    "year_to": 2005,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "MG",
+   "name": "IM5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "MG",
+   "name": "U9",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "pickup",
    "years_note": null,
    "wikidata": null
   },
@@ -13009,6 +13249,16 @@
    "wikidata": null
   },
   {
+   "brand": "Nissan",
+   "name": "N7",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Oldsmobile",
    "name": "Alero",
    "alias": null,
@@ -14017,6 +14267,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q117672376"
+  },
+  {
+   "brand": "Polestar",
+   "name": "5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "liftback",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Pontiac",
@@ -15029,6 +15289,26 @@
    "wikidata": null
   },
   {
+   "brand": "Renault",
+   "name": "Boreal",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Renault",
+   "name": "Filante",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Renault Samsung",
    "name": "SM3",
    "alias": null,
@@ -15085,6 +15365,16 @@
    "year_from": 2021,
    "year_to": null,
    "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Rivian",
+   "name": "R2",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -15869,6 +16159,56 @@
    "wikidata": "Q392105"
   },
   {
+   "brand": "Skoda",
+   "name": "Epiq",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Skoda",
+   "name": "Kushaq",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Skoda",
+   "name": "Kylaq",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Skoda",
+   "name": "Peaq",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Skoda",
+   "name": "Slavia",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Smart",
    "name": "#1",
    "alias": null,
@@ -15953,7 +16293,7 @@
    "name": "Actyon",
    "alias": null,
    "year_from": 2005,
-   "year_to": 2018,
+   "year_to": null,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q116644"
@@ -16265,6 +16605,26 @@
    "year_from": 1992,
    "year_to": 2000,
    "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Subaru",
+   "name": "Trailseeker",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Subaru",
+   "name": "Uncharted",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -18019,6 +18379,16 @@
    "wikidata": null
   },
   {
+   "brand": "Volkswagen",
+   "name": "ID.Cross",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Volvo",
    "name": "240",
    "alias": null,
@@ -18277,6 +18647,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q933275"
+  },
+  {
+   "brand": "Volvo",
+   "name": "EX60",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Voyah",
