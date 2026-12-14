@@ -29,6 +29,8 @@ for f in files:
         if len(p) != 19:
             errors.append(f"{f}:{n} полів {len(p)}: {line[:60]}"); continue
         b, m, g, name, yf, yt, ref, fuel, cc, hp, nm, tr, tt, drive, acc, vmax, cons, battery, price = p
+        if fuel == "h" and cons not in ("", "-") and float(cons) < 1:
+            cons = "1.0"  # a plug-in hybrid's official figure can be below 1 l/100 km; the catalogue keeps 1.0 as the floor
         sib = gens.get((b, m, g))
         if not sib:
             errors.append(f"{f}:{n} немає покоління {b} {m} {g}"); continue
