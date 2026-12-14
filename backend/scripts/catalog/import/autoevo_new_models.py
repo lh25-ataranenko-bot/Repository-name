@@ -1,5 +1,6 @@
 """Adds models and generations the catalogue lacks, from autoevolution pages the matcher could not place.
-Usage: python autoevo_new_models.py DATASET_DIR cars.json models.json map.miss.json rows.txt describe.txt
+Usage: python autoevo_new_models.py DATASET_DIR cars.json models.json map.miss.json rows.txt describe.txt [autoevo_brands_table.py]
+With the brands table, pages of brands the catalogue lacks are imported instead of the matcher's misses (pass [] as map.miss.json).
 (map.miss.json is written by autoevo_match.py). Then add_modifications.py rows.txt, describe_generations.py describe.txt
 and propagate.py. New generations without a chassis code are named by their years; their scores are the brand medians
 with low confidence."""
@@ -201,6 +202,23 @@ Volkswagen|nivus|Nivus|crossover
 Volkswagen|pointer|Pointer|hatch
 Volkswagen|routan|Routan|minivan
 Volvo|em90|EM90|minivan"""
+NEWB = {}
+if len(sys.argv) > 7:   # a table of brands the catalogue lacks: their pages replace the matcher's misses
+    exec(open(sys.argv[7]).read())
+    import html as _h
+    a = json.load(open(DS + '/automobiles.json')); BN = {x['id']: x['name'] for x in json.load(open(DS + '/brands.json'))}
+    miss = []
+    for x in a:
+        if BN[x['brand_id']] not in BRANDS: continue
+        br, country = BRANDS[BN[x['brand_id']]]; NEWB[br] = country
+        n = _h.unescape(x['name']).replace('Photos, engines & full specs', '').strip()
+        m = re.match(r'^(\d{4})\s+(.*)$', n)
+        if m: yf = yt = int(m.group(1)); rest = m.group(2)
+        else:
+            m = re.search(r'\s(\d{4})-(\d{4}|Present)$', n)
+            if not m: continue
+            yf = int(m.group(1)); yt = None if m.group(2) == 'Present' else int(m.group(2)); rest = n[:m.start()]
+        miss.append(dict(id=x['id'], brand=br, model=None, raw=rest, r='', yf=yf, yt=yt))
 RULES = [l.split('|') for l in T.split('\n')]
 # generations missing from existing models (pages the matcher placed under the model but no generation fits)
 GEN_OK = {('Alfa Romeo', 'Spider'), ('Aston Martin', 'Vantage'), ('Daewoo', 'Gentra'), ('Fiat', '500e'), ('Fiat', '600'), ('Ford', 'Bronco'),
@@ -248,7 +266,7 @@ def price(brand, yr, hp, fuel):
     cand = pool[brand] if len(pool[brand]) >= 5 else allc
     near = sorted(cand, key=lambda c: abs(c['year_ref'] - yr) / 4 + abs(math.log(c['hp'] / hp)) * 3 + (0 if (c['fuel'] == 'electric') == (fuel == 'e') else 2))[:5]
     p = statistics.median(c['price'] * (hp / c['hp']) ** 0.5 for c in near)
-    return max(500, int(round(p / 100) * 100))
+    return min(1_000_000, max(500, int(round(p / 100) * 100)))
 dep = {b: statistics.median([c['depreciation'] for c in v if c['depreciation'] is not None] or [0.1]) for b, v in pool.items()}
 brel = {b: statistics.median([c['reliability'] for c in v if c['reliability'] is not None] or [70]) for b, v in pool.items()}
 bcomf = {b: statistics.median([c['comfort'] for c in v if c['comfort'] is not None] or [6]) for b, v in pool.items()}
@@ -258,12 +276,12 @@ for (brand, model), pages in sorted(targets.items()):
     # generations: a chassis code in brackets, otherwise pages whose years overlap
     clusters = []
     for x in sorted(pages, key=lambda x: (x['yf'], x['yt'] or 9999)):
-        code = re.search(r'\(([A-Z]{1,3}\d{2,3}[A-Z]?)\)', x['raw'])
+        code = re.search(r'\(([A-Z]{1,3}\d{2,3}[A-Z]?)\)', x['raw']) or (re.search(r'\b(V[TXYZEF]|W[HKML])\b', x['raw']) if brand == 'Holden' else None)
         code = code.group(1) if code else None
         for cl in clusters:
             single = x['yf'] == x['yt'] or cl['yf'] == cl['yt']
             ov = min(x['yt'] or 9999, cl['yt'] or 9999) - max(x['yf'], cl['yf'])
-            if (code and cl['code'] == code) or (not code and not cl['code'] and (ov > 0 or (ov == 0 and single))):
+            if (code and cl['code'] == code) or (not code and not cl['code'] and (ov > 0 or (ov == 0 and single) or (ov == -1 and x['yf'] == x['yt'] and cl['yt'] is not None and cl['yt'] - cl['yf'] <= 1 and len({p['yf'] for p in cl['pages']}) == len(cl['pages'])))):
                 cl['pages'].append(x); cl['yf'] = min(cl['yf'], x['yf']); cl['yt'] = None if (cl['yt'] is None or x['yt'] is None) else max(cl['yt'], x['yt']); break
         else:
             clusters.append(dict(code=code, pages=[x], yf=x['yf'], yt=x['yt']))
@@ -289,7 +307,7 @@ for (brand, model), pages in sorted(targets.items()):
                 tr, tt = gb
                 hp = (num(r'([\d,]+)\s*Hp', es.get('Total Maximum Power:') or '', int) if fuel in 'he' else None) or num(r'([\d,]+)\s*Hp', es.get('Power:'), int) \
                      or (num(r'([\d,]+)\s*Hp', es.get('Electrical Motor Power:'), int) if fuel == 'e' else None)
-                if not rng(hp, 30, 2100): continue
+                if not rng(hp, 30, 1500): continue
                 cc = None if fuel == 'e' else rng(num(r'([\d,]+)\s*Cm3', es.get('Displacement:'), int), 500, 9000)
                 if fuel != 'e' and not cc: continue
                 pw = s.get('Power System Specs', {})
@@ -300,7 +318,7 @@ for (brand, model), pages in sorted(targets.items()):
                 seen.append((fuel, tt, drive, hp))
                 nm = rng(num(r'([\d,]+)\s*Nm', (es.get('Total Maximum Torque:') if fuel in 'he' else None) or es.get('Torque:') or es.get('Electrical Motor Torque:'), int), 50, 1500)
                 acc = rng(num(r'([\d.]+)\s*S\b', ps.get('Acceleration 0-62 Mph (0-100 Kph):')), 1.8, 30)
-                vmax = rng(num(r'\(([\d.]+)\s*Km/H\)', ps.get('Top Speed:'), lambda v: int(float(v))), 80, 450)
+                vmax = rng(num(r'\(([\d.]+)\s*Km/H\)', ps.get('Top Speed:'), lambda v: int(float(v))), 80, 420)
                 fe = s.get('Fuel Economy (Wltp)', {}).get('Combined:') or s.get('Fuel Economy (Nedc)', {}).get('Combined:')
                 cons = None if fuel == 'e' else num(r'\(([\d.]+)\s*L/100Km\)', fe)
                 if cons is not None: cons = rng(max(cons, 1.0) if fuel == 'h' else cons, 1, 25)
@@ -338,6 +356,10 @@ for r in rows:
     g = taken[r['key']]
     for cand in (r['name'], f"{r['name']} {r['hp']}", f"{r['name']} {r['hp']} {'4x4' if r['drive'] == 'A' else r['drive'] + 'WD'}"):
         if cand.lower() not in g: g.add(cand.lower()); out.append('|'.join(list(r['key']) + [cand] + r['cols'])); break
+for b, country in sorted(NEWB.items()):
+    if b not in {x['name'] for x in D['brands']} and any(m['brand'] == b for m in newmodels):
+        D['brands'].append(dict(name=b, country=country, alias=''))
+D['brands'].sort(key=lambda b: b['name'].lower())
 D['models'] += newmodels
 D['models'].sort(key=lambda m: (m['brand'].lower(), m['name'].lower()))
 json.dump(D, open(MODELS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
