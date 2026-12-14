@@ -187,6 +187,11 @@
    "alias": ""
   },
   {
+   "name": "Fisker",
+   "country": "США",
+   "alias": ""
+  },
+  {
    "name": "Ford",
    "country": "США",
    "alias": ""
@@ -292,6 +297,11 @@
    "alias": ""
   },
   {
+   "name": "Jaecoo",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Jaguar",
    "country": "Велика Британія",
    "alias": ""
@@ -374,6 +384,11 @@
   {
    "name": "Lotus",
    "country": "Велика Британія",
+   "alias": ""
+  },
+  {
+   "name": "Lucid",
+   "country": "США",
    "alias": ""
   },
   {
@@ -2254,6 +2269,16 @@
    "wikidata": null
   },
   {
+   "brand": "Bugatti",
+   "name": "Tourbillon",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Buick",
    "name": "Century",
    "alias": null,
@@ -2420,6 +2445,16 @@
    "year_from": 2005,
    "year_to": 2007,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Atto 2",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -5904,6 +5939,26 @@
    "wikidata": null
   },
   {
+   "brand": "Fisker",
+   "name": "Karma",
+   "alias": null,
+   "year_from": 2011,
+   "year_to": 2012,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Fisker",
+   "name": "Ocean",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": 2024,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Ford",
    "name": "B-Max",
    "alias": null,
@@ -8504,6 +8559,16 @@
    "wikidata": null
   },
   {
+   "brand": "Jaecoo",
+   "name": "J7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Jaguar",
    "name": "E-Pace",
    "alias": null,
@@ -8638,7 +8703,7 @@
    "name": "Cherokee",
    "alias": null,
    "year_from": 1974,
-   "year_to": 2023,
+   "year_to": null,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q2298934"
@@ -9219,6 +9284,26 @@
    "alias": null,
    "year_from": 2014,
    "year_to": 2015,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Koenigsegg",
+   "name": "Jesko",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Koenigsegg",
+   "name": "Gemera",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -10300,6 +10385,26 @@
    "year_from": 2020,
    "year_to": null,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lucid",
+   "name": "Air",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lucid",
+   "name": "Gravity",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
