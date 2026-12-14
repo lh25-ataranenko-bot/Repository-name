@@ -3,8 +3,10 @@
 Використання:
     python3 port_prototype.py ../../app/seed/cars.json ../../app/seed/models.json IN.html OUT.html
 
-Замінює масив `const CARS = [...]` (по рядку на модифікацію) і `const DIR_MODELS = [...]`,
-решту сторінки не чіпає.
+Замінює масив модифікацій і `const DIR_MODELS = [...]`, решту сторінки не чіпає. Модифікації пишуться
+компактно — рядок значень на модифікацію в порядку CAR_KEYS, а сторінка сама збирає з них об'єкти
+(`const CARS = fromRows([...]);`), щоб 17+ тис. модифікацій вмістились у ліміт розміру сторінки.
+Розуміє і старий вигляд `const CARS = [...]` (по об'єкту на рядок) і замінює його на компактний.
 """
 import json
 import sys
@@ -35,10 +37,14 @@ def model_row(m):
             m.get("years_note") or "", m.get("wikidata") or ""]
 
 
-def replace_block(lines, head, rows):
-    start = lines.index(head)
-    end = next(i for i in range(start + 1, len(lines)) if lines[i] == "];")
-    return lines[: start + 1] + rows + lines[end:]
+def replace_block(lines, heads, rows, new_head=None, new_end="];"):
+    start = next(i for i, l in enumerate(lines) if l in heads)
+    end = next(i for i in range(start + 1, len(lines)) if lines[i] in ("];", "]);"))
+    return lines[:start] + [new_head or lines[start]] + rows + [new_end] + lines[end + 1:]
+
+
+FROM_ROWS = ("const fromRows = rows => rows.map(r => { const c = Object.fromEntries(CAR_KEYS.map((k, i) => [k, r[i]])); "
+             "c.years = `${c.yearFrom}–${c.yearTo || 'досі'}`; c.src = CAR_SOURCES[c.src]; return c; });")
 
 
 def main(cars_path, models_path, src, dst):
@@ -46,12 +52,20 @@ def main(cars_path, models_path, src, dst):
     models = json.load(open(models_path, encoding="utf-8"))["models"]
     dump = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     lines = open(src, encoding="utf-8").read().split("\n")
-    car_rows = [" " + dump(car_row(c)) + "," for c in cars]
+    objs = [car_row(c) for c in cars]
+    keys = [k for k in objs[0] if k != "years"]
+    sources = sorted({o["src"] for o in objs}, key=str)
+    for o in objs:
+        o["src"] = sources.index(o["src"])
+    car_rows = [" " + dump([o[k] for k in keys]) + "," for o in objs]
     car_rows[-1] = car_rows[-1].rstrip(",")
-    lines = replace_block(lines, "const CARS = [", car_rows)
+    lines = [l for l in lines if not l.startswith(("const CAR_KEYS = ", "const CAR_SOURCES = ", "const fromRows = "))]
+    head = next(i for i, l in enumerate(lines) if l in ("const CARS = [", "const CARS = fromRows(["))
+    lines[head:head] = ["const CAR_KEYS = " + dump(keys) + ";", "const CAR_SOURCES = " + dump(sources) + ";", FROM_ROWS]
+    lines = replace_block(lines, ("const CARS = [", "const CARS = fromRows(["), car_rows, "const CARS = fromRows([", "]);")
     model_rows = [dump(model_row(m)) + "," for m in models]
     model_rows[-1] = model_rows[-1].rstrip(",")
-    lines = replace_block(lines, "const DIR_MODELS = [", model_rows)
+    lines = replace_block(lines, ("const DIR_MODELS = [",), model_rows)
     open(dst, "w", encoding="utf-8").write("\n".join(lines))
     print(f"cars {len(cars)} models {len(models)}")
 
