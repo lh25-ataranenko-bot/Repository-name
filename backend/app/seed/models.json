@@ -87,6 +87,11 @@
    "alias": ""
   },
   {
+   "name": "Baojun",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Bentley",
    "country": "Велика Британія",
    "alias": ""
@@ -784,6 +789,11 @@
   {
    "name": "Wiesmann",
    "country": "Німеччина",
+   "alias": ""
+  },
+  {
+   "name": "Wuling",
+   "country": "Китай",
    "alias": ""
   },
   {
@@ -2083,6 +2093,26 @@
    "name": "X55",
    "alias": null,
    "year_from": 2018,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Baojun",
+   "name": "KiWi EV",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Baojun",
+   "name": "Yep",
+   "alias": null,
+   "year_from": 2023,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -3469,6 +3499,56 @@
    "wikidata": null
   },
   {
+   "brand": "Changan",
+   "name": "UNI-S",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "Hunter",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "X5 Plus",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "Deepal G318",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "Deepal S05",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Chery",
    "name": "Amulet",
    "alias": null,
@@ -3695,6 +3775,16 @@
    "year_from": 2023,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chery",
+   "name": "Arrizo 6",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "sedan",
    "years_note": null,
    "wikidata": null
   },
@@ -7203,7 +7293,7 @@
    "name": "Atlas",
    "alias": null,
    "year_from": 2016,
-   "year_to": 2023,
+   "year_to": null,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q130210854"
@@ -7355,6 +7445,46 @@
    "year_from": 2024,
    "year_to": null,
    "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geely",
+   "name": "Starray",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geely",
+   "name": "Cityray",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geely",
+   "name": "Preface",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geely",
+   "name": "Galaxy L7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -9279,6 +9409,26 @@
    "wikidata": null
   },
   {
+   "brand": "Jaecoo",
+   "name": "J8",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Jaecoo",
+   "name": "J5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Jaguar",
    "name": "E-Pace",
    "alias": null,
@@ -9577,6 +9727,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q85771148"
+  },
+  {
+   "brand": "Jetour",
+   "name": "X50",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Karma",
@@ -14063,6 +14223,26 @@
    "name": "E5",
    "alias": null,
    "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Omoda",
+   "name": "C7",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Omoda",
+   "name": "C9",
+   "alias": null,
+   "year_from": 2024,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -19685,6 +19865,36 @@
    "year_from": 2008,
    "year_to": null,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wuling",
+   "name": "Hongguang Mini EV",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wuling",
+   "name": "Air ev",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wuling",
+   "name": "Bingo",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
