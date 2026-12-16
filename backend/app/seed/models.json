@@ -17,6 +17,11 @@
    "alias": ""
   },
   {
+   "name": "Aito",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Aiways",
    "country": "Китай",
    "alias": ""
@@ -24,6 +29,11 @@
   {
    "name": "Alfa Romeo",
    "country": "Італія",
+   "alias": ""
+  },
+  {
+   "name": "Alpina",
+   "country": "Німеччина",
    "alias": ""
   },
   {
@@ -67,6 +77,16 @@
    "alias": ""
   },
   {
+   "name": "Avatr",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
+   "name": "BAIC",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Bentley",
    "country": "Велика Британія",
    "alias": ""
@@ -74,6 +94,16 @@
   {
    "name": "BMW",
    "country": "Німеччина",
+   "alias": ""
+  },
+  {
+   "name": "Bogdan",
+   "country": "Україна",
+   "alias": "Богдан"
+  },
+  {
+   "name": "Brilliance",
+   "country": "Китай",
    "alias": ""
   },
   {
@@ -162,6 +192,11 @@
    "alias": ""
   },
   {
+   "name": "Denza",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Dodge",
    "country": "США",
    "alias": ""
@@ -189,6 +224,11 @@
   {
    "name": "Eagle",
    "country": "США",
+   "alias": ""
+  },
+  {
+   "name": "Exeed",
+   "country": "Китай",
    "alias": ""
   },
   {
@@ -387,6 +427,11 @@
    "alias": ""
   },
   {
+   "name": "Lifan",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Lightyear",
    "country": "Нідерланди",
    "alias": ""
@@ -482,6 +527,11 @@
    "alias": ""
   },
   {
+   "name": "Neta",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Nio",
    "country": "Китай",
    "alias": ""
@@ -509,6 +559,11 @@
   {
    "name": "Opel",
    "country": "Німеччина",
+   "alias": ""
+  },
+  {
+   "name": "ORA",
+   "country": "Китай",
    "alias": ""
   },
   {
@@ -569,6 +624,11 @@
   {
    "name": "Ram",
    "country": "США",
+   "alias": ""
+  },
+  {
+   "name": "Ravon",
+   "country": "Узбекистан",
    "alias": ""
   },
   {
@@ -662,6 +722,11 @@
    "alias": ""
   },
   {
+   "name": "Tank",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Tata",
    "country": "Індія",
    "alias": ""
@@ -712,6 +777,11 @@
    "alias": ""
   },
   {
+   "name": "Wey",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Wiesmann",
    "country": "Німеччина",
    "alias": ""
@@ -739,6 +809,11 @@
   {
    "name": "Zenvo",
    "country": "Данія",
+   "alias": ""
+  },
+  {
+   "name": "Zotye",
+   "country": "Китай",
    "alias": ""
   }
  ],
@@ -984,6 +1059,36 @@
    "wikidata": null
   },
   {
+   "brand": "Aito",
+   "name": "M5",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aito",
+   "name": "M7",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aito",
+   "name": "M9",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Aiways",
    "name": "U5",
    "alias": null,
@@ -1220,6 +1325,76 @@
    "year_from": 2004,
    "year_to": 2007,
    "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "B3",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": 2025,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "B4",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": 2025,
+   "body": "liftback",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "B5",
+   "alias": null,
+   "year_from": 2017,
+   "year_to": 2024,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "B8",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": 2025,
+   "body": "liftback",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "D3",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": 2025,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "XB7",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": 2025,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Alpina",
+   "name": "XD3",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": 2024,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -1844,6 +2019,76 @@
    "wikidata": null
   },
   {
+   "brand": "Avatr",
+   "name": "11",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Avatr",
+   "name": "12",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "liftback",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BAIC",
+   "name": "BJ40",
+   "alias": null,
+   "year_from": 2014,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BAIC",
+   "name": "BJ60",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BAIC",
+   "name": "EU5",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BAIC",
+   "name": "EX5",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BAIC",
+   "name": "X55",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Bentley",
    "name": "Arnage",
    "alias": null,
@@ -2292,6 +2537,66 @@
    "body": "cabrio",
    "years_note": null,
    "wikidata": "Q796803"
+  },
+  {
+   "brand": "Bogdan",
+   "name": "2110",
+   "alias": null,
+   "year_from": 2009,
+   "year_to": 2013,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Bogdan",
+   "name": "2111",
+   "alias": null,
+   "year_from": 2009,
+   "year_to": 2013,
+   "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Brilliance",
+   "name": "BS4",
+   "alias": null,
+   "year_from": 2006,
+   "year_to": 2012,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Brilliance",
+   "name": "H230",
+   "alias": null,
+   "year_from": 2012,
+   "year_to": 2017,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Brilliance",
+   "name": "H530",
+   "alias": null,
+   "year_from": 2011,
+   "year_to": 2016,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Brilliance",
+   "name": "V5",
+   "alias": null,
+   "year_from": 2012,
+   "year_to": 2019,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Bristol",
@@ -5064,6 +5369,26 @@
    "wikidata": null
   },
   {
+   "brand": "Denza",
+   "name": "D9",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Denza",
+   "name": "N7",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Dodge",
    "name": "Avenger",
    "alias": null,
@@ -5460,6 +5785,46 @@
    "year_from": 1995,
    "year_to": 1998,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Exeed",
+   "name": "LX",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Exeed",
+   "name": "RX",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Exeed",
+   "name": "TXL",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": 2024,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Exeed",
+   "name": "VX",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -10534,6 +10899,46 @@
    "wikidata": null
   },
   {
+   "brand": "Lifan",
+   "name": "Smily",
+   "alias": null,
+   "year_from": 2008,
+   "year_to": 2016,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "Solano",
+   "alias": null,
+   "year_from": 2008,
+   "year_to": 2019,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "X50",
+   "alias": null,
+   "year_from": 2015,
+   "year_to": 2019,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "X60",
+   "alias": null,
+   "year_from": 2011,
+   "year_to": 2019,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Lightyear",
    "name": "0",
    "alias": null,
@@ -12934,6 +13339,36 @@
    "wikidata": "Q115595901"
   },
   {
+   "brand": "Neta",
+   "name": "S",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Neta",
+   "name": "U",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": 2023,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Neta",
+   "name": "V",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": 2024,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Nio",
    "name": "EC6",
    "alias": null,
@@ -13959,6 +14394,26 @@
    "alias": null,
    "year_from": 1990,
    "year_to": 1993,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "ORA",
+   "name": "03",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "ORA",
+   "name": "07",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -15082,6 +15537,46 @@
    "body": "van",
    "years_note": null,
    "wikidata": "Q12072238"
+  },
+  {
+   "brand": "Ravon",
+   "name": "Gentra",
+   "alias": null,
+   "year_from": 2015,
+   "year_to": 2020,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ravon",
+   "name": "Nexia R3",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": 2020,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ravon",
+   "name": "R2",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": 2020,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ravon",
+   "name": "R4",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": 2020,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Renault",
@@ -17194,6 +17689,26 @@
    "wikidata": null
   },
   {
+   "brand": "Tank",
+   "name": "300",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Tank",
+   "name": "500",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Tata",
    "name": "Harrier",
    "alias": null,
@@ -19124,6 +19639,36 @@
    "wikidata": null
   },
   {
+   "brand": "Wey",
+   "name": "Mocha",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wey",
+   "name": "VV5",
+   "alias": null,
+   "year_from": 2017,
+   "year_to": 2021,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wey",
+   "name": "VV7",
+   "alias": null,
+   "year_from": 2017,
+   "year_to": 2021,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Wiesmann",
    "name": "MF4",
    "alias": null,
@@ -19390,6 +19935,26 @@
    "year_from": 2009,
    "year_to": 2017,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Zotye",
+   "name": "T600",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": 2020,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Zotye",
+   "name": "Z300",
+   "alias": null,
+   "year_from": 2012,
+   "year_to": 2017,
+   "body": "sedan",
    "years_note": null,
    "wikidata": null
   }
