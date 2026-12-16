@@ -1743,7 +1743,7 @@
    "name": "A4",
    "alias": null,
    "year_from": 1994,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q758729"
@@ -2783,7 +2783,7 @@
    "name": "Encore",
    "alias": null,
    "year_from": 2012,
-   "year_to": null,
+   "year_to": 2022,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q26897869"
@@ -4553,7 +4553,7 @@
    "name": "C-Elysee",
    "alias": null,
    "year_from": 2012,
-   "year_to": null,
+   "year_to": 2020,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q2974492"
@@ -6043,7 +6043,7 @@
    "name": "812",
    "alias": null,
    "year_from": 2017,
-   "year_to": null,
+   "year_to": 2024,
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q28790462"
@@ -6793,7 +6793,7 @@
    "name": "Edge",
    "alias": null,
    "year_from": 2006,
-   "year_to": null,
+   "year_to": 2024,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q962328"
@@ -9463,7 +9463,7 @@
    "name": "I-Pace",
    "alias": null,
    "year_from": 2018,
-   "year_to": null,
+   "year_to": 2024,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q27941336"
@@ -9983,7 +9983,7 @@
    "name": "Rio",
    "alias": null,
    "year_from": 2000,
-   "year_to": null,
+   "year_to": 2023,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q493781"
@@ -10483,7 +10483,7 @@
    "name": "Centenario",
    "alias": null,
    "year_from": 2016,
-   "year_to": null,
+   "year_to": 2017,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -11643,7 +11643,7 @@
    "name": "Quattroporte",
    "alias": null,
    "year_from": 1963,
-   "year_to": null,
+   "year_to": 2023,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q1132565"
@@ -11773,7 +11773,7 @@
    "name": "6",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q285958"
@@ -13853,7 +13853,7 @@
    "name": "NV200",
    "alias": null,
    "year_from": 2009,
-   "year_to": null,
+   "year_to": 2021,
    "body": "van",
    "years_note": null,
    "wikidata": "Q1394779"
@@ -15973,7 +15973,7 @@
    "name": "Logan",
    "alias": null,
    "year_from": 2004,
-   "year_to": null,
+   "year_to": 2022,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -15993,7 +15993,7 @@
    "name": "Megane",
    "alias": null,
    "year_from": 1995,
-   "year_to": null,
+   "year_to": 2024,
    "body": "hatch",
    "years_note": null,
    "wikidata": "Q222764"
@@ -16073,7 +16073,7 @@
    "name": "Sandero",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2022,
    "body": "hatch",
    "years_note": null,
    "wikidata": "Q114167875"
@@ -16083,7 +16083,7 @@
    "name": "Scenic",
    "alias": null,
    "year_from": 1996,
-   "year_to": null,
+   "year_to": 2022,
    "body": "minivan",
    "years_note": null,
    "wikidata": "Q531589"
@@ -16643,7 +16643,7 @@
    "name": "PS-10",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2009,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -18483,7 +18483,7 @@
    "name": "Land Cruiser Prado",
    "alias": null,
    "year_from": 1990,
-   "year_to": null,
+   "year_to": 2023,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q2594060"
@@ -18703,7 +18703,7 @@
    "name": "Venza",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2024,
    "body": "crossover",
    "years_note": "2008–2017, 2020–досі",
    "wikidata": "Q727395"
@@ -19643,7 +19643,7 @@
    "name": "S60",
    "alias": null,
    "year_from": 2000,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q1123538"
