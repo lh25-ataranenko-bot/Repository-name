@@ -2,6 +2,11 @@
  "source": "Довідник AutoWise: марки й моделі, що випускалися з 1990 року. Роки орієнтовні; назви звірені з Wikidata (CC0).",
  "brands": [
   {
+   "name": "Abarth",
+   "country": "Італія",
+   "alias": ""
+  },
+  {
    "name": "AC",
    "country": "Велика Британія",
    "alias": ""
@@ -12,6 +17,11 @@
    "alias": ""
   },
   {
+   "name": "Aiways",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Alfa Romeo",
    "country": "Італія",
    "alias": ""
@@ -19,6 +29,11 @@
   {
    "name": "Alpine",
    "country": "Франція",
+   "alias": ""
+  },
+  {
+   "name": "Arcfox",
+   "country": "Китай",
    "alias": ""
   },
   {
@@ -412,6 +427,11 @@
    "alias": ""
   },
   {
+   "name": "Maxus",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Maybach",
    "country": "Німеччина",
    "alias": ""
@@ -469,6 +489,11 @@
   {
    "name": "Nissan",
    "country": "Японія",
+   "alias": ""
+  },
+  {
+   "name": "Noble",
+   "country": "Велика Британія",
    "alias": ""
   },
   {
@@ -647,6 +672,11 @@
    "alias": ""
   },
   {
+   "name": "Togg",
+   "country": "Туреччина",
+   "alias": ""
+  },
+  {
    "name": "Toyota",
    "country": "Японія",
    "alias": ""
@@ -687,6 +717,11 @@
    "alias": ""
   },
   {
+   "name": "Xiaomi",
+   "country": "Китай",
+   "alias": ""
+  },
+  {
    "name": "Xpeng",
    "country": "Китай",
    "alias": ""
@@ -708,6 +743,36 @@
   }
  ],
  "models": [
+  {
+   "brand": "Abarth",
+   "name": "595",
+   "alias": null,
+   "year_from": 2008,
+   "year_to": 2024,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Abarth",
+   "name": "500e",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Abarth",
+   "name": "600e",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
   {
    "brand": "AC",
    "name": "Ace",
@@ -913,6 +978,26 @@
    "name": "ADX",
    "alias": null,
    "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aiways",
+   "name": "U5",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aiways",
+   "name": "U6",
+   "alias": null,
+   "year_from": 2022,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -1163,6 +1248,26 @@
    "name": "A390",
    "alias": null,
    "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Arcfox",
+   "name": "Alpha S",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Arcfox",
+   "name": "Alpha T",
+   "alias": null,
+   "year_from": 2024,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -2645,6 +2750,16 @@
    "year_from": 2026,
    "year_to": null,
    "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Dolphin Surf",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
@@ -10989,6 +11104,36 @@
    "wikidata": null
   },
   {
+   "brand": "Maxus",
+   "name": "eDeliver 3",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "van",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Maxus",
+   "name": "eDeliver 9",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "van",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Maxus",
+   "name": "Mifa 9",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Maybach",
    "name": "57",
    "alias": null,
@@ -13405,6 +13550,16 @@
    "year_from": 2024,
    "year_to": null,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Noble",
+   "name": "M600",
+   "alias": null,
+   "year_from": 2010,
+   "year_to": 2018,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },
@@ -17239,6 +17394,26 @@
    "wikidata": "Q210893"
   },
   {
+   "brand": "Togg",
+   "name": "T10F",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Togg",
+   "name": "T10X",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Toyota",
    "name": "4Runner",
    "alias": null,
@@ -18965,6 +19140,26 @@
    "year_from": 2008,
    "year_to": null,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Xiaomi",
+   "name": "SU7",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Xiaomi",
+   "name": "YU7",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
