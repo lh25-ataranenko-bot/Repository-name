@@ -1513,7 +1513,7 @@
    "name": "Scalo",
    "alias": null,
    "year_from": 2015,
-   "year_to": null,
+   "year_to": 2015,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -1663,7 +1663,7 @@
    "name": "V12 Zagato",
    "alias": null,
    "year_from": 2012,
-   "year_to": null,
+   "year_to": 2013,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -4260,10 +4260,20 @@
   },
   {
    "brand": "Chevrolet",
+   "name": "Onix Plus",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chevrolet",
    "name": "Prisma",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2019,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -5443,7 +5453,7 @@
    "name": "mi-DO",
    "alias": null,
    "year_from": 2014,
-   "year_to": null,
+   "year_to": 2020,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -5453,7 +5463,7 @@
    "name": "on-DO",
    "alias": null,
    "year_from": 2014,
-   "year_to": null,
+   "year_to": 2020,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -6213,7 +6223,7 @@
    "name": "F60 America",
    "alias": null,
    "year_from": 2014,
-   "year_to": null,
+   "year_to": 2015,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -6313,7 +6323,7 @@
    "name": "500X",
    "alias": null,
    "year_from": 2014,
-   "year_to": null,
+   "year_to": 2024,
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q4038714"
@@ -7433,7 +7443,7 @@
    "name": "LC",
    "alias": null,
    "year_from": 2009,
-   "year_to": null,
+   "year_to": 2016,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -7843,7 +7853,7 @@
    "name": "Ranger",
    "alias": null,
    "year_from": 1998,
-   "year_to": null,
+   "year_to": 2014,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -7853,7 +7863,7 @@
    "name": "Trekker",
    "alias": null,
    "year_from": 1999,
-   "year_to": null,
+   "year_to": 2014,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -7883,7 +7893,7 @@
    "name": "Barina",
    "alias": null,
    "year_from": 2000,
-   "year_to": null,
+   "year_to": 2018,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -7903,7 +7913,7 @@
    "name": "Caprice",
    "alias": null,
    "year_from": 1999,
-   "year_to": null,
+   "year_to": 2017,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -7923,7 +7933,7 @@
    "name": "Combo",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2012,
    "body": "van",
    "years_note": null,
    "wikidata": null
@@ -7953,7 +7963,7 @@
    "name": "Cruze",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2016,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -7993,7 +8003,7 @@
    "name": "Malibu",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2016,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -8393,7 +8403,7 @@
    "name": "S660",
    "alias": null,
    "year_from": 2015,
-   "year_to": null,
+   "year_to": 2022,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -9063,7 +9073,7 @@
    "name": "Q50",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q4999061"
@@ -9493,7 +9503,7 @@
    "name": "XE",
    "alias": null,
    "year_from": 2015,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q15939056"
@@ -9503,7 +9513,7 @@
    "name": "XF",
    "alias": null,
    "year_from": 2007,
-   "year_to": null,
+   "year_to": 2024,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q2054675"
@@ -10513,7 +10523,7 @@
    "name": "Veneno",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2014,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -11533,7 +11543,7 @@
    "name": "Verito",
    "alias": null,
    "year_from": 2012,
-   "year_to": null,
+   "year_to": 2019,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -11543,7 +11553,7 @@
    "name": "B1",
    "alias": null,
    "year_from": 2010,
-   "year_to": null,
+   "year_to": 2014,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -11553,7 +11563,7 @@
    "name": "B2",
    "alias": null,
    "year_from": 2010,
-   "year_to": null,
+   "year_to": 2014,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -12043,7 +12053,7 @@
    "name": "Biante",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2018,
    "body": "minivan",
    "years_note": null,
    "wikidata": null
@@ -13393,7 +13403,7 @@
    "name": "3 Wheeler",
    "alias": null,
    "year_from": 2011,
-   "year_to": null,
+   "year_to": 2021,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -13403,7 +13413,7 @@
    "name": "4/4",
    "alias": null,
    "year_from": 2006,
-   "year_to": null,
+   "year_to": 2018,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -13433,7 +13443,7 @@
    "name": "Plus 8",
    "alias": null,
    "year_from": 2012,
-   "year_to": null,
+   "year_to": 2018,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -13453,7 +13463,7 @@
    "name": "Roadster",
    "alias": null,
    "year_from": 2004,
-   "year_to": null,
+   "year_to": 2019,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -14073,7 +14083,7 @@
    "name": "Grand Livina",
    "alias": null,
    "year_from": 2006,
-   "year_to": null,
+   "year_to": 2019,
    "body": "minivan",
    "years_note": null,
    "wikidata": null
@@ -14633,7 +14643,7 @@
    "name": "Zonda",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2017,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -15593,7 +15603,7 @@
    "name": "Inspira",
    "alias": null,
    "year_from": 2010,
-   "year_to": null,
+   "year_to": 2015,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -15623,7 +15633,7 @@
    "name": "Preve",
    "alias": null,
    "year_from": 2011,
-   "year_to": null,
+   "year_to": 2020,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -15653,7 +15663,7 @@
    "name": "Suprima S",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2019,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -15673,7 +15683,7 @@
    "name": "3",
    "alias": null,
    "year_from": 2013,
-   "year_to": null,
+   "year_to": 2022,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -17543,7 +17553,7 @@
    "name": "Exiga",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2018,
    "body": "minivan",
    "years_note": null,
    "wikidata": null
@@ -17953,7 +17963,7 @@
    "name": "Aria",
    "alias": null,
    "year_from": 2010,
-   "year_to": null,
+   "year_to": 2017,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -17963,7 +17973,7 @@
    "name": "Indigo",
    "alias": null,
    "year_from": 2002,
-   "year_to": null,
+   "year_to": 2017,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -17973,7 +17983,7 @@
    "name": "Nano",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2018,
    "body": "hatch",
    "years_note": null,
    "wikidata": null
@@ -17983,7 +17993,7 @@
    "name": "Sumo",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2019,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -18772,7 +18782,7 @@
    "brand": "Toyota",
    "name": "Aqua",
    "alias": null,
-   "year_from": 2021,
+   "year_from": 2011,
    "year_to": null,
    "body": "hatch",
    "years_note": null,
@@ -18783,7 +18793,7 @@
    "name": "Etios",
    "alias": null,
    "year_from": 2010,
-   "year_to": null,
+   "year_to": 2021,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -18793,7 +18803,7 @@
    "name": "Rukus",
    "alias": null,
    "year_from": 2007,
-   "year_to": null,
+   "year_to": 2015,
    "body": "wagon",
    "years_note": null,
    "wikidata": null
@@ -19433,7 +19443,7 @@
    "name": "Vento",
    "alias": null,
    "year_from": 1991,
-   "year_to": null,
+   "year_to": 2022,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q1418315"
@@ -19853,7 +19863,7 @@
    "name": "MF4",
    "alias": null,
    "year_from": 2003,
-   "year_to": null,
+   "year_to": 2014,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -19863,7 +19873,7 @@
    "name": "MF5",
    "alias": null,
    "year_from": 2008,
-   "year_to": null,
+   "year_to": 2014,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
