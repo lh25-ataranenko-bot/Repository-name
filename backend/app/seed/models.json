@@ -3189,6 +3189,46 @@
    "wikidata": null
   },
   {
+   "brand": "BYD",
+   "name": "Qin L",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Seal 06",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Sealion 06",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Song L",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Cadillac",
    "name": "ATS",
    "alias": null,
@@ -3635,6 +3675,16 @@
    "year_from": 2025,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Changan",
+   "name": "Lumin",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
@@ -5579,6 +5629,36 @@
    "wikidata": null
   },
   {
+   "brand": "Daihatsu",
+   "name": "Tanto",
+   "alias": null,
+   "year_from": 2003,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Daihatsu",
+   "name": "Taft",
+   "alias": null,
+   "year_from": 2020,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Daihatsu",
+   "name": "Mira e:S",
+   "alias": null,
+   "year_from": 2011,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Datsun",
    "name": "GO",
    "alias": null,
@@ -5873,6 +5953,16 @@
    "name": "eπ 008",
    "alias": null,
    "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dongfeng",
+   "name": "Forthing T5 EVO",
+   "alias": null,
+   "year_from": 2021,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -7839,6 +7929,16 @@
    "wikidata": null
   },
   {
+   "brand": "Geely",
+   "name": "FC",
+   "alias": null,
+   "year_from": 2006,
+   "year_to": 2013,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Genesis",
    "name": "G70",
    "alias": null,
@@ -8845,6 +8945,36 @@
    "year_from": 1996,
    "year_to": null,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Honda",
+   "name": "N-WGN",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Honda",
+   "name": "N-One",
+   "alias": null,
+   "year_from": 2012,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Honda",
+   "name": "CR-X",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1991,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },
@@ -11739,6 +11869,46 @@
    "wikidata": null
   },
   {
+   "brand": "Lifan",
+   "name": "Breez",
+   "alias": null,
+   "year_from": 2006,
+   "year_to": 2012,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "Cebrium",
+   "alias": null,
+   "year_from": 2014,
+   "year_to": 2019,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "Celliya",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": 2019,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Lifan",
+   "name": "X70",
+   "alias": null,
+   "year_from": 2017,
+   "year_to": 2021,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Lightyear",
    "name": "0",
    "alias": null,
@@ -12825,6 +12995,26 @@
    "year_from": 2026,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mazda",
+   "name": "Xedos 9",
+   "alias": null,
+   "year_from": 1993,
+   "year_to": 2002,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mazda",
+   "name": "Premacy",
+   "alias": null,
+   "year_from": 1999,
+   "year_to": 2005,
+   "body": "minivan",
    "years_note": null,
    "wikidata": null
   },
@@ -14189,6 +14379,26 @@
    "wikidata": null
   },
   {
+   "brand": "Mitsubishi",
+   "name": "eK X",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mitsubishi",
+   "name": "Diamante",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 2005,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Morgan",
    "name": "3 Wheeler",
    "alias": null,
@@ -14995,6 +15205,36 @@
    "year_from": 1997,
    "year_to": 2025,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nissan",
+   "name": "Dayz",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nissan",
+   "name": "Roox",
+   "alias": null,
+   "year_from": 2009,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nissan",
+   "name": "Wingroad",
+   "alias": null,
+   "year_from": 1996,
+   "year_to": 2018,
+   "body": "wagon",
    "years_note": null,
    "wikidata": null
   },
@@ -18889,6 +19129,36 @@
    "wikidata": null
   },
   {
+   "brand": "Suzuki",
+   "name": "Spacia",
+   "alias": null,
+   "year_from": 2013,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Suzuki",
+   "name": "Hustler",
+   "alias": null,
+   "year_from": 2014,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Suzuki",
+   "name": "Solio",
+   "alias": null,
+   "year_from": 2010,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Tank",
    "name": "300",
    "alias": null,
@@ -20009,6 +20279,46 @@
    "wikidata": null
   },
   {
+   "brand": "Toyota",
+   "name": "Roomy",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "Caldina",
+   "alias": null,
+   "year_from": 1992,
+   "year_to": 2007,
+   "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "Chaser",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 2001,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "Ipsum",
+   "alias": null,
+   "year_from": 1996,
+   "year_to": 2009,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "TVR",
    "name": "Cerbera",
    "alias": null,
@@ -20759,6 +21069,16 @@
    "wikidata": null
   },
   {
+   "brand": "Volkswagen",
+   "name": "ID. UNYX",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Volvo",
    "name": "240",
    "alias": null,
@@ -21159,6 +21479,16 @@
    "wikidata": null
   },
   {
+   "brand": "Wuling",
+   "name": "Hongguang",
+   "alias": null,
+   "year_from": 2010,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Xiaomi",
    "name": "SU7",
    "alias": null,
@@ -21437,6 +21767,26 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q116817491"
+  },
+  {
+   "brand": "Zeekr",
+   "name": "7GT",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Zeekr",
+   "name": "Mix",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Zenvo",
