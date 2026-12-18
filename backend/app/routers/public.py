@@ -593,14 +593,19 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
     """What car a VIN belongs to and which catalogue modifications fit it (best first)."""
     d = vin.decode(raw)
     out: dict[str, Any] = {**d, "source": "vin", "online": None, "decoded": None, "candidates": [], "best": None,
-                           "choose_model": [], "choose_brand": []}
+                           "choose_model": [], "choose_brand": [], "model_options": []}
     if not d["valid"]:
         return out
     cars = scored(db)
     brands = sorted({c["brand"] for c in cars})
     online = vin.nhtsa(d["vin"], get_settings().vin_timeout) if get_settings().vin_online else None
+    if online and not d["north_american"] and not d["check_digit_ok"]:
+        online = {**online, "year": None}  # outside North America vPIC guesses the year from the 10th character
     out["online"] = online
+    vds = d.get("descriptor") or {}
     b = brand or (online and vin.brand_of(online["make"], brands)) or (d["model"] or {}).get("brand")
+    if not b and vds.get("models"):
+        b = vds["models"][0]["brand"]
     if not b:
         known = [x for x in d["brands"] if x in brands]
         if len(known) == 1:
@@ -608,20 +613,51 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
         else:
             out["choose_brand"] = known
             return out
-    m = model or (online and online.get("model")) or (d["model"] or {}).get("model")
+    online_m = vin.online_model(b, online.get("model")) if online else None
+    if online_m and not any(c["brand"] == b and vin.same_model(c["model"], online_m) for c in cars):
+        online_m = None  # vPIC's name is not in the catalogue (Kia Optima = K5): the VIN tables decide
+    m = model or online_m or (d["model"] or {}).get("model")
     y = year or (online and online.get("year")) or d["model_year"]
     gen = (d["model"] or {}).get("generation") or None
-    if online and online.get("model"):
+    if online_m:
         out["source"] = "nhtsa"
-    spec = {k: online.get(k) for k in ("displacement", "fuel", "hp", "drive")} if online else {}
-    found = vin.match(cars, brand=b, model=m, year=y, generation=gen, north_american=d["north_american"], exact_model=bool(model), **spec)
+    elif vds.get("models"):
+        out["source"] = "vin_tables"
+    engine = vds.get("engine") or {}
+    spec = {"displacement": engine.get("cc"), "fuel": engine.get("fuel"), "hp": engine.get("hp"), "drive": vds.get("drive")}
+    if online:
+        spec = {k: online.get(k) or spec.get(k) for k in ("displacement", "fuel", "hp", "drive")}
+    body = vds.get("body")
+    hint = next((x["years"] for x in vds.get("models", []) if x["model"] == m), None)
+    # several models share the code (VW 1K = Golf or Jetta): those the catalogue has, market of the VIN first
+    home = "us" if d["north_american"] else "eu"
+    fit: dict[str, int] = {}  # 2: sold only in the VIN's market, 1: everywhere, 0: elsewhere
+    for c in cars:
+        if c["brand"] == b:
+            mk = c.get("market") or "eu"
+            fit[c["model"]] = max(fit.get(c["model"], 0), 2 if mk == home else 1 if mk == "both" else 0)
+    options = sorted((x for x in vds.get("models", []) if x["brand"] == b and x["model"] in fit), key=lambda x: -fit[x["model"]])
+    if not m and len(options) > 1:
+        out["model_options"] = [x["model"] for x in options]
+        found = []
+        for x in options:
+            found += vin.match(cars, brand=b, model=x["model"], year=y, generation=x["generation"], north_american=d["north_american"],
+                               exact_model=True, years_hint=x["years"], body=body, **spec)
+        found.sort(key=lambda t: (-t[0], -(t[1].get("year_ref") or 0)))
+        out["decoded"] = {"brand": b, "model": None, "year": y, "generation": None, **spec, "trim": None, "body": body}
+        out["choose_model"] = out["model_options"]
+        out["candidates"] = [_brief(c, s) for s, c in found[:8]]
+        return out
+    found = vin.match(cars, brand=b, model=m, year=y, generation=gen, north_american=d["north_american"], exact_model=bool(model),
+                      years_hint=hint, body=body, **spec)
     if not found and y and not d["north_american"] and not year:
         y = None  # outside North America the 10th character is not always the year
-        found = vin.match(cars, brand=b, model=m, year=None, generation=gen, north_american=False, exact_model=bool(model), **spec)
+        found = vin.match(cars, brand=b, model=m, year=None, generation=gen, north_american=False, exact_model=bool(model),
+                          years_hint=hint, body=body, **spec)
     if not found and m and not model:
         m = None  # the decoder's model name is not in the catalogue: let the user choose
     out["decoded"] = {"brand": b, "model": m, "year": y, "generation": gen, **spec,
-                      "trim": online.get("trim") if online else None, "body": online.get("body") if online else None}
+                      "trim": online.get("trim") if online else None, "body": (online or {}).get("body") or body}
     if not m:
         out["choose_model"] = vin.models_for(cars, b, y)
         return out

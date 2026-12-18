@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Button, Chip, Field, Notice, Row, T } from "@/components/ui";
 import { api } from "@/lib/api";
-import { FUEL, span, usd } from "@/lib/format";
+import { BODY, DRIVE, FUEL, span, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { VinCandidate, VinResult } from "@/lib/types";
@@ -17,6 +17,7 @@ export function VinLookup({ onPick, autoPick = false, exclude = [], actionLabel 
   const [res, setRes] = useState<VinResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
 
   const look = async (extra: Record<string, string> = {}) => {
     const v = raw.replace(/[\s-]/g, "").toUpperCase();
@@ -46,12 +47,19 @@ export function VinLookup({ onPick, autoPick = false, exclude = [], actionLabel 
         <View style={{ gap: 6 }}>
           <T v="small" style={{ fontWeight: "700" }}>
             {d ? `${d.brand}${d.model ? " " + d.model : ""}${d.year ? `, ${d.year} р.` : ""}${d.generation ? ` · ${d.generation}` : ""}` : res.brands.join(" / ") || "Виробник невідомий"}
-            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}
+            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}{d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}
+            {d?.body ? ` · ${BODY[d.body] ?? d.body}` : ""}{d?.drive ? ` · ${DRIVE[d.drive]} привід` : ""}
           </T>
-          <T v="muted">{res.country ? `Зібрано: ${res.country}. ` : ""}{res.source === "nhtsa" ? "Дані NHTSA (США)." : "Розшифровано з VIN."}</T>
+          <T v="muted">{res.country ? `Зібрано: ${res.country}. ` : ""}{res.source === "nhtsa" ? "Дані NHTSA (США)." : res.source === "vin_tables" ? "Розшифровано з VIN за таблицями виробника." : "Розшифровано з VIN."}</T>
+          {(res.descriptor?.lines.length ?? 0) > 0 && (
+            <View style={{ gap: 2 }}>
+              <Button small kind="ghost" title={open ? "Сховати розшифровку" : "Що каже VIN, символ за символом"} onPress={() => setOpen(!open)} />
+              {open && res.descriptor!.lines.map((l, i) => <T key={i} v="muted">{`${l.pos} · ${l.code} — ${l.what}: ${l.text}`}</T>)}
+            </View>
+          )}
           {res.choose_brand.length > 0 && <><T v="label">Оберіть марку</T><Row>{res.choose_brand.map((b) => <Chip key={b} label={b} onPress={() => look({ brand: b })} />)}</Row></>}
           {res.choose_model.length > 0 && (
-            <><T v="label">VIN не каже модель — оберіть</T>
+            <><T v="label">{(res.model_options?.length ?? 0) > 1 ? "За кодом у VIN це одна з моделей — уточніть" : "VIN не каже модель — оберіть"}</T>
               <Row>{res.choose_model.map((m) => <Chip key={m} label={m} onPress={() => look({ model: m, ...(d?.brand ? { brand: d.brand } : {}) })} />)}</Row></>
           )}
           {res.candidates.map((c) => (

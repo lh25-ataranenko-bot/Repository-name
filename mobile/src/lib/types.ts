@@ -152,11 +152,18 @@ export interface VinCandidate {
 }
 export interface VinResult {
   vin: string; valid: boolean; errors: string[]; notes: string[]; brands: string[]; country: string | null; model_year: number | null;
-  check_digit_ok: boolean | null; north_american: boolean; source: "vin" | "nhtsa";
+  check_digit_ok: boolean | null; north_american: boolean; source: "vin" | "nhtsa" | "vin_tables";
   online: { make: string; model: string; trim: string | null; year: number | null; body: string | null; plant: string | null } | null;
   decoded: { brand: string; model: string | null; year: number | null; generation: string | null; displacement?: number | null;
     fuel?: string | null; hp?: number | null; drive?: string | null; trim?: string | null; body?: string | null } | null;
-  candidates: VinCandidate[]; best: string | null; choose_model: string[]; choose_brand: string[];
+  candidates: VinCandidate[]; best: string | null; choose_model: string[]; choose_brand: string[]; model_options?: string[];
+  descriptor?: VinDescriptor | null;
+}
+/** What the maker's code tables say about positions 4–9 of the VIN. */
+export interface VinDescriptor {
+  models: { brand: string; model: string; generation: string | null; years: [number, number | null] | null }[];
+  engine: { cc?: number; hp?: number; fuel?: string } | null; engines: { cc?: number; hp?: number; fuel?: string }[];
+  body: string | null; drive: string | null; lines: { pos: string; code: string; what: string; text: string }[];
 }
 export interface MoneyLine { label: string; how?: string; usd: number; eur?: number; uah?: number }
 export interface Landed {

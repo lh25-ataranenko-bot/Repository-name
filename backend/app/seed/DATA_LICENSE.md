@@ -24,3 +24,13 @@ https://opendatacommons.org/licenses/dbcl/1-0/ .
 [OpenEV Data](https://github.com/open-ev-data/open-ev-data-dataset) (специфікації виробників),
 поширюваного під Community Data License Agreement – Permissive 2.0 (CDLA-Permissive-2.0):
 https://cdla.dev/permissive-2-0/ . Ця ліцензія дозволяє використання й поширення даних без обмежень share-alike.
+
+## Таблиці кодів VIN (`vin_vds.json`)
+
+Таблиці, за якими декодер VIN визначає модель, покоління, двигун, кузов і привід (символи 4–9 VIN), зібрані
+скриптом `backend/scripts/vin/build_vds.py` з вікікниги
+[Vehicle Identification Numbers (VIN codes)](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_(VIN_codes))
+(Wikibooks, автори сторінок за історією правок), поширюваної під
+[Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/), а також власних
+таблиць AutoWise для європейських форматів (`backend/scripts/vin/manual.py`). Файл `vin_vds.json` — похідний твір і
+поширюється під тією ж ліцензією CC BY-SA 4.0.

@@ -1,8 +1,9 @@
 """VIN decoding and matching a VIN to the catalogue's modifications.
 
 Offline: the manufacturer from the WMI (first 3 characters), the model year (10th character), the check digit (9th character,
-mandatory for North American VINs) and, for some makers, the model from the VIN itself (Tesla, the Volkswagen group,
-Mercedes-Benz chassis codes).
+mandatory for North American VINs) and what the descriptor part (positions 4–9) says — model, generation, engine, body and
+drive — from the makers' code tables in seed/vin_vds.json (built by scripts/vin/build_vds.py from Wikibooks and our own
+tables), plus Tesla, Volkswagen group platform and Mercedes-Benz chassis codes.
 Online (optional): NHTSA vPIC, the free decoder of the US road safety agency. It knows every car sold in North America
 (model, engine, drive, body) and the manufacturer of most others. When it is unreachable the offline part still works.
 """
@@ -10,6 +11,8 @@ Online (optional): NHTSA vPIC, the free decoder of the US road safety agency. It
 import json
 import re
 import urllib.request
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from ..years import max_year
@@ -192,7 +195,9 @@ MERCEDES = {
     "166G": ("GLS", ""), "167G": ("GLS", ""),
 }
 # Makers whose European VINs carry no model year (the 10th character is part of the serial number).
-NO_YEAR_EU = {"Mercedes-Benz", "Smart"}
+NO_YEAR_EU = {"Mercedes-Benz", "Smart", "Renault", "Dacia", "Nissan", "Infiniti"}
+# Ford of Europe puts the year in the 11th character and the month in the 12th (WF0AXXGCDA8…).
+FORD_EU = {"WF0", "WF1", "SFA", "VS6", "NM0", "X9F", "MAJ", "PR8", "LVS"}
 FUEL_NHTSA = {"gasoline": "petrol", "diesel": "diesel", "electric": "electric", "flexible fuel vehicle (ffv)": "petrol",
               "compressed natural gas (cng)": "petrol", "hydrogen": "hydrogen", "fuel cell": "hydrogen"}
 
@@ -224,7 +229,8 @@ def north_american(v: str) -> bool:
 def model_year(v: str) -> int | None:
     """Model year from the 10th character. North American VINs say which 30-year cycle by the 7th character
     (a digit: 1980–2009, a letter: 2010–2039); otherwise the latest year that is not in the future."""
-    i = YEAR_CODES.find(v[9]) if len(v) >= 10 else -1
+    pos = 10 if v[:3] in FORD_EU else 9
+    i = YEAR_CODES.find(v[pos]) if len(v) > pos else -1
     if i < 0:
         return None
     options = [1980 + i, 2010 + i]
@@ -246,6 +252,111 @@ def offline_model(v: str, brands: list[str]) -> dict[str, str] | None:
     return None
 
 
+SEED = Path(__file__).resolve().parent.parent / "seed" / "vin_vds.json"
+POS_LABEL = {"m": "модель", "e": "двигун", "b": "кузов", "d": "привід"}
+
+
+@lru_cache(maxsize=1)
+def vds_tables() -> list[dict[str, Any]]:
+    try:
+        return json.loads(SEED.read_text(encoding="utf-8"))["sections"]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def _year_ok(y0: int | None, y1: int | None, year: int | None) -> bool:
+    return not year or not y0 or y0 - 1 <= year <= (y1 or 2100) + 1
+
+
+def descriptor(v: str, brands: list[str], year: int | None) -> dict[str, Any] | None:
+    """Model, generation, years, engine, body and drive that the maker's code tables give for this VIN."""
+    if not brands:
+        return None
+    na_format = north_american(v) or check_digit(v) == v[8]
+    votes: dict[tuple[str, str], int] = {}
+    gens: dict[tuple[str, str], set[str]] = {}
+    spans: dict[tuple[str, str], list[tuple[int | None, int | None]]] = {}
+    later: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+    model_lines: list[dict[str, str]] = []
+    for sec in vds_tables():
+        if sec["scope"] == "na" and not na_format or sec["scope"] == "intl" and north_american(v):
+            continue
+        if sec.get("wmi") and v[:3] not in sec["wmi"]:
+            continue
+        if not set(sec["brands"]) & set(brands):
+            continue
+        a, b = sec["pos"]
+        items = sec["codes"].get(v[a - 1:b])
+        if not items:
+            continue
+        if "m" in sec["f"]:
+            seen = set()
+            texts: list[str] = []
+            for it in items:
+                for row in it.get("m", []):
+                    key = (row[0], row[1])
+                    if row[0] not in brands or not _year_ok(row[2], row[3], year):
+                        continue
+                    if it["t"] not in texts:
+                        texts.append(it["t"])
+                    spans.setdefault(key, []).append((row[2], row[3]))
+                    if len(row) > 4:
+                        gens.setdefault(key, set()).add(row[4])
+                    if key not in seen:
+                        seen.add(key)
+                        votes[key] = votes.get(key, 0) + 1
+            if texts and not set(sec["f"]) & {"e", "b", "d"}:
+                model_lines.append({"pos": f"{a}" if a == b else f"{a}–{b}", "code": v[a - 1:b], "what": "модель", "text": " | ".join(texts[:3])})
+        if set(sec["f"]) & {"e", "b", "d"}:
+            later.append((sec, items))
+    if not votes and not later:
+        return None
+    top = max(votes.values()) if votes else 0
+    models = [k for k, n in votes.items() if n == top]
+    chosen = set(models)
+    engines: list[dict[str, Any]] = []
+    bodies: set[str] = set()
+    drives: set[str] = set()
+    lines: list[dict[str, str]] = list(model_lines)
+    for sec, items in later:
+        fit = []
+        for it in items:
+            rows = it.get("m")
+            if rows:
+                if not any((r[0], r[1]) in chosen and _year_ok(r[2], r[3], year) for r in rows):
+                    continue
+            elif "y" in it and not _year_ok(it["y"][0], it["y"][1], year):
+                continue
+            fit.append(it)
+        if not fit or len(fit) > 6:
+            continue
+        a, b = sec["pos"]
+        what = ", ".join(POS_LABEL[f] for f in sec["f"] if f != "m" or "e" in sec["f"])
+        lines.append({"pos": f"{a}" if a == b else f"{a}–{b}", "code": v[a - 1:b], "what": what, "text": " | ".join(i["t"] for i in fit[:3])})
+        if "e" in sec["f"]:
+            for it in fit:
+                e = {k: it[k] for k in ("cc", "hp", "fuel") if k in it}
+                if e and e not in engines:
+                    engines.append(e)
+        bodies |= {it["body"] for it in fit if it.get("body")}
+        drives |= {it["drive"] for it in fit if it.get("drive")}
+    out: dict[str, Any] = {"models": [{"brand": k[0], "model": k[1], "generation": " / ".join(sorted(gens.get(k, ()))) or None,
+                                       "years": _merge(spans.get(k, []))} for k in models],
+                           "engine": engines[0] if len(engines) == 1 else None, "engines": engines if len(engines) > 1 else [],
+                           "body": next(iter(bodies)) if len(bodies) == 1 else None,
+                           "drive": next(iter(drives)) if len(drives) == 1 else None,
+                           "lines": sorted(lines, key=lambda x: int(x["pos"].split("–")[0]))}
+    return out
+
+
+def _merge(spans: list[tuple[int | None, int | None]]) -> list[int | None] | None:
+    """The widest range the tables give: [from, to] (to = None: still made)."""
+    if not spans or any(not s[0] for s in spans):
+        return None
+    known = spans
+    return [min(s[0] for s in known), None if any(s[1] is None for s in known) else max(s[1] for s in known)]
+
+
 def decode(vin: str) -> dict[str, Any]:
     """Everything that can be read from the VIN without a network."""
     v = clean(vin)
@@ -258,7 +369,8 @@ def decode(vin: str) -> dict[str, Any]:
     if re.search(r"[^A-HJ-NPR-Z0-9IOQ]", v):
         errors.append("VIN містить недопустимі символи.")
     out: dict[str, Any] = {"vin": v, "valid": not errors, "errors": errors, "notes": notes, "brands": [], "country": None,
-                           "model_year": None, "check_digit_ok": None, "north_american": False, "model": None}
+                           "model_year": None, "check_digit_ok": None, "north_american": False, "model": None,
+                           "descriptor": None}
     if errors:
         return out
     out["north_american"] = north_american(v)
@@ -276,11 +388,16 @@ def decode(vin: str) -> dict[str, Any]:
     if not out["brands"]:
         notes.append(f"Код виробника {v[:3]} відсутній у нашому довіднику.")
     if out["model_year"] and not out["north_american"] and set(out["brands"]) & NO_YEAR_EU:
-        notes.append(f"{out['brands'][0]} у VIN для Європи не кодує рік: символи з 10-го — це серійний номер.")
+        notes.append(f"{out['brands'][0]} у VIN для Європи не кодує модельний рік: 10-й символ означає інше.")
         out["model_year"] = None
     if out["model_year"] and not out["north_american"]:
         notes.append(f"Модельний рік за 10-м символом — {out['model_year']}. У частини європейських авто цей символ не означає рік.")
     out["model"] = offline_model(v, out["brands"])
+    vds = descriptor(v, out["brands"], out["model_year"])
+    out["descriptor"] = vds
+    if vds and not out["model"] and len(vds["models"]) == 1:
+        m = vds["models"][0]
+        out["model"] = {"brand": m["brand"], "model": m["model"], "generation": m["generation"] or ""}
     return out
 
 
@@ -359,7 +476,8 @@ def brand_of(make: str, brands: list[str]) -> str | None:
 
 def match(cars: list[dict[str, Any]], *, brand: str, model: str | None, year: int | None, generation: str | None = None,
           displacement: int | None = None, fuel: str | None = None, hp: int | None = None, drive: str | None = None,
-          north_american: bool = False, exact_model: bool = False, limit: int = 8) -> list[tuple[int, dict[str, Any]]]:
+          north_american: bool = False, exact_model: bool = False, years_hint: list[int | None] | None = None,
+          body: str | None = None, limit: int = 8) -> list[tuple[int, dict[str, Any]]]:
     """Catalogue modifications that fit the decoded VIN, best first, with a 0–100 score."""
     nm = _norm(model or "")
     out: list[tuple[int, dict[str, Any]]] = []
@@ -385,8 +503,15 @@ def match(cars: list[dict[str, Any]], *, brand: str, model: str | None, year: in
                 s += 8  # the model year can run one year ahead of the calendar year
             else:
                 continue
-        if generation and generation.lower() in (c.get("generation") or "").lower():
+        if not year and years_hint and years_hint[0] and c.get("year_from"):
+            # the code tables say when this model code was made: prefer generations made in those years
+            yt, ht = c.get("year_to") or max_year(), years_hint[1] or max_year()
+            overlap = min(yt, ht) - max(c["year_from"], years_hint[0]) + 1
+            s += -15 if overlap <= 0 else 12 if overlap >= min(3, yt - c["year_from"] + 1) else 4
+        if generation and any(g.strip().lower() in (c.get("generation") or "").lower() for g in generation.split("/") if g.strip()):
             s += 10
+        if body and c.get("body"):
+            s += 4 if c["body"] == body else -3
         if displacement and c.get("displacement"):
             d = abs(c["displacement"] - displacement)
             s += 12 if d <= 60 else 6 if d <= 160 else -6
@@ -401,6 +526,29 @@ def match(cars: list[dict[str, Any]], *, brand: str, model: str | None, year: in
         out.append((max(0, min(100, s)), c))
     out.sort(key=lambda t: (-t[0], -(t[1].get("year_ref") or 0)))
     return out[:limit]
+
+
+def same_model(catalogue: str, other: str) -> bool:
+    a, b = _norm(catalogue), _norm(other)
+    return bool(a) and (a == b or len(a) >= 2 and (a in b or b in a))
+
+
+def online_model(brand: str, model: str | None) -> str | None:
+    """NHTSA names some models by version (BMW 328i, Mercedes-Benz C300): the catalogue model they belong to."""
+    if not model:
+        return model
+    if brand == "BMW":
+        m = re.match(r"^M?(\d)\d\d", model)  # 328i, 740Li, M340i
+        if m:
+            return f"{m.group(1)} Series"
+        m = re.match(r"^(X\d|Z\d|iX\d?|i\d)\b", model)
+        if m:
+            return m.group(1)
+    if brand == "Mercedes-Benz":
+        m = re.match(r"^(?:AMG\s+)?([A-Z]{1,3})\s?\d{2,3}", model)
+        if m and m.group(1) in {"A", "B", "C", "E", "S", "G", "CLA", "CLS", "GLA", "GLB", "GLC", "GLE", "GLS", "SL", "SLK", "CLK", "ML", "GL"}:
+            return {"ML": "GLE", "GL": "GLS"}.get(m.group(1), m.group(1) + ("-Class" if len(m.group(1)) == 1 else ""))
+    return model
 
 
 def models_for(cars: list[dict[str, Any]], brand: str, year: int | None) -> list[str]:

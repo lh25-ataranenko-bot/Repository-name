@@ -31,11 +31,43 @@ def test_vin_lookup_offline(client):
     assert d["decoded"]["brand"] == "Volkswagen" and d["decoded"]["model"] == "Golf"
     assert d["candidates"] and all(c["model"] == "Golf" and c["generation"] == "Mk5" for c in d["candidates"][:3])
     # only the maker is known: the user chooses the model, then the search narrows
-    d = client.get("/api/vin/JTDKN3DU0A0123456").json()
+    d = client.get("/api/vin/JTDKN3D80A0123456").json()  # model code 8: not in the tables
     assert d["decoded"]["brand"] == "Toyota" and "Corolla" in d["choose_model"] and not d["candidates"]
-    d = client.get("/api/vin/JTDKN3DU0A0123456", params={"model": "Prius"}).json()
+    d = client.get("/api/vin/JTDKN3D80A0123456", params={"model": "Prius"}).json()
     assert d["candidates"] and all(c["model"] == "Prius" for c in d["candidates"])
     assert client.get("/api/vin/ABC").json()["valid"] is False
+
+
+def test_descriptor_tables():
+    """Positions 4–9 by the makers' code tables: model, generation, years, engine, body."""
+    q = vin.decode("SJNFAAJ10U1234567")  # European Nissan: chassis code J10 in positions 7–9, no model year
+    assert q["model"] == {"brand": "Nissan", "model": "Qashqai", "generation": "J10"} and q["model_year"] is None
+    assert q["descriptor"]["models"][0]["years"] == [2006, 2013]
+    du = vin.decode("UU1HSDACN45123456")  # Dacia HS = Duster I, a crossover
+    assert du["model"]["model"] == "Duster" and du["descriptor"]["body"] == "crossover"
+    assert vin.decode("JMBXLCW5W8U123456")["model"]["model"] == "Outlander"  # Mitsubishi chassis CW
+    assert vin.decode("VF3LCYHZPHS123456")["model"]["model"] == "308"
+    assert vin.decode("JMZBM646601123456")["model"]["model"] == "3"  # Mazda BM = Mazda3 III
+    assert vin.decode("WF0AXXGCDA8123456")["model_year"] == 2008  # Ford of Europe: year in the 11th character
+    j = vin.decode("JHMGE8H59DC123456")  # Honda GE8 = Jazz with the 1.5
+    assert j["model"]["model"] == "Jazz" and j["descriptor"]["engine"]["cc"] == 1500
+    g = vin.decode("WVWZZZ1KZ6W000001")["descriptor"]
+    assert {m["model"] for m in g["models"]} == {"Golf", "Jetta"}  # 1K is both; the platform table settles Golf
+    assert vin.descriptor("XXXZZZ1KZ6W000001", [], 2006) is None
+    assert vin.online_model("BMW", "328i") == "3 Series" and vin.online_model("BMW", "X5 xDrive35i") == "X5"
+    assert vin.online_model("Mercedes-Benz", "C300") == "C-Class" and vin.online_model("Toyota", "Camry") == "Camry"
+
+
+def test_vin_lookup_by_tables(client):
+    d = client.get("/api/vin/SJNFAAJ10U1234567").json()
+    assert d["source"] == "vin_tables" and d["decoded"]["model"] == "Qashqai"
+    assert d["candidates"] and all("J10" in c["generation"] for c in d["candidates"][:3])
+    d = client.get("/api/vin/TMAD381ABHJ123456").json()  # Hyundai D = Elantra or i30; engine A in 2017 = the 1.4 turbo
+    assert set(d["model_options"]) == {"Elantra", "i30"} and d["decoded"]["displacement"] == 1353
+    assert d["candidates"][0]["model"] == "i30" and "1.4" in d["candidates"][0]["name"]
+    d = client.get("/api/vin/VF1BM0B0H35123456").json()  # Renault M = Megane II or Scenic II; B = hatchback, no year
+    assert set(d["model_options"]) == {"Megane", "Scenic"} and d["candidates"][0]["model"] == "Megane"
+    assert d["candidates"][0]["generation"].startswith("II")
 
 
 def test_vin_lookup_with_nhtsa(client, offline):

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { api } from "@/lib/api";
-import { FUEL, span, usd } from "@/lib/format";
+import { BODY, DRIVE, FUEL, span, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import type { VinCandidate, VinResult } from "@/lib/types";
+import type { VinCandidate, VinDescriptor, VinResult } from "@/lib/types";
 
+const SOURCE: Record<string, string> = { nhtsa: "дані NHTSA (США)", vin_tables: "розшифровано з VIN за таблицями виробника", vin: "розшифровано з VIN" };
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 export const looksLikeVin = (s: string) => VIN_RE.test(s.replace(/[\s-]/g, "").toUpperCase());
 
@@ -59,16 +60,28 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
               : <b>{res.brands.join(" / ") || "Виробник невідомий"}</b>}
             {res.country ? ` · зібрано: ${res.country}` : ""}
             {res.online?.trim ? ` · ${res.online.trim}` : ""}
-            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}
-            <span className="muted"> · {res.source === "nhtsa" ? "дані NHTSA (США)" : "розшифровано з VIN"}</span>
+            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}
+            {d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}{d?.body ? ` · ${BODY[d.body] ?? d.body}` : ""}{d?.drive ? ` · ${DRIVE[d.drive]} привід` : ""}
+            <span className="muted"> · {SOURCE[res.source] ?? "розшифровано з VIN"}</span>
           </p>
+          <VinDetails res={res} />
           {res.notes.length > 0 && <p className="small muted">{res.notes.join(" ")}</p>}
           {res.choose_brand.length > 0 && (
             <div className="field"><label htmlFor={id + "-b"}>Цей код використовують кілька марок — оберіть</label>
               <select id={id + "-b"} defaultValue="" onChange={(e) => e.target.value && look({ brand: e.target.value })}>
                 <option value="">Марка…</option>{res.choose_brand.map((b) => <option key={b}>{b}</option>)}</select></div>
           )}
-          {res.choose_model.length > 0 && (
+          {(res.model_options?.length ?? 0) > 1 && (
+            <div className="stack" style={{ gap: 6 }}>
+              <p className="small">За кодом у VIN це одна з моделей — уточніть:</p>
+              <div className="row" style={{ gap: 6 }}>
+                {res.model_options!.map((m) => (
+                  <button key={m} type="button" className="btn-sm" onClick={() => look({ model: m, ...(d?.brand ? { brand: d.brand } : {}) })}>{d?.brand} {m}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          {res.choose_model.length > 0 && !(res.model_options?.length) && (
             <div className="field"><label htmlFor={id + "-m"}>VIN не каже модель — оберіть {d?.brand}{d?.year ? ` ${d.year} року` : ""}</label>
               <select id={id + "-m"} defaultValue="" onChange={(e) => e.target.value && look({ model: e.target.value, ...(d?.brand ? { brand: d.brand } : {}) })}>
                 <option value="">Модель…</option>{res.choose_model.map((m) => <option key={m}>{m}</option>)}</select></div>
@@ -92,5 +105,36 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
         </div>
       )}
     </div>
+  );
+}
+
+const engineText = (e: { cc?: number; hp?: number; fuel?: string }) =>
+  [e.cc ? `${(e.cc / 1000).toFixed(1)} л` : "", e.hp ? `${e.hp} к.с.` : "", e.fuel ? FUEL[e.fuel] ?? e.fuel : ""].filter(Boolean).join(", ");
+
+/** Position by position: what the VIN itself says (maker, year, the descriptor tables). */
+function VinDetails({ res }: { res: VinResult }) {
+  const x: VinDescriptor | null | undefined = res.descriptor;
+  const v = res.vin;
+  return (
+    <details className="vin-details">
+      <summary className="small">Що каже VIN, символ за символом</summary>
+      <table className="small">
+        <tbody>
+          <tr><td className="mono">1–3 · {v.slice(0, 3)}</td><td>Виробник: {res.brands.join(" / ") || "невідомий"}{res.country ? `, ${res.country}` : ""}</td></tr>
+          {x?.lines.map((l, i) => (
+            <tr key={i}><td className="mono">{l.pos} · {l.code}</td><td>{l.what}: <span className="muted" lang="en">{l.text}</span></td></tr>
+          ))}
+          {x && x.models.length > 0 && (
+            <tr><td className="mono">модель</td><td>{x.models.map((m) => `${m.brand} ${m.model}${m.generation ? ` (${m.generation})` : ""}${m.years ? `, ${m.years[0]}–${m.years[1] ?? "н.ч."}` : ""}`).join("; ")}</td></tr>
+          )}
+          {x?.engine && <tr><td className="mono">двигун</td><td>{engineText(x.engine)}</td></tr>}
+          {x && x.engines.length > 1 && <tr><td className="mono">двигун</td><td>один із: {x.engines.slice(0, 4).map(engineText).join("; ")}</td></tr>}
+          <tr><td className="mono">9 · {v[8]}</td><td>Контрольний символ: {res.check_digit_ok ? "збігається" : res.north_american ? "не збігається" : "не перевіряється (не США)"}</td></tr>
+          <tr><td className="mono">10 · {v[9]}</td><td>{res.model_year ? `Модельний рік ${res.model_year}` : "Рік у цьому VIN не закодовано"}</td></tr>
+          <tr><td className="mono">11–17</td><td>Завод і серійний номер: {v.slice(10)}</td></tr>
+        </tbody>
+      </table>
+      {!x?.lines.length && !x?.models.length && <p className="small muted">Для цього виробника таблиць кодів моделі в нас немає: модель оберіть зі списку.</p>}
+    </details>
   );
 }
