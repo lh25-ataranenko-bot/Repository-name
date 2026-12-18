@@ -324,3 +324,18 @@ class ScenariosIn(BaseModel):
     year: Year | None = None
     overrides: OverridesIn = OverridesIn()
     credit: CreditIn | None = None
+
+
+class CarRequestIn(BaseModel):
+    brand: str = Field(min_length=1, max_length=60)
+    model: str = Field(min_length=1, max_length=80)
+    year: Year | None = None
+    details: str = Field("", max_length=500)
+    query: str | None = Field(None, max_length=200)
+    contact: EmailStr | None = None
+
+
+class CarRequestModerationIn(BaseModel):
+    status: Literal["new", "added", "rejected"]
+    slug: str | None = Field(None, max_length=120)
+    all_similar: bool = False  # apply to every open request for the same brand and model

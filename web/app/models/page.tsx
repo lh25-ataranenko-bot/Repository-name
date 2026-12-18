@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MissingCar } from "@/components/MissingCar";
 import { api } from "@/lib/api";
 import { BODY, span, usd } from "@/lib/format";
 
@@ -55,6 +56,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
           <div className="spread"><h2>Знайдено: {found.length}{found.length === 120 ? "+" : ""}</h2><Link href="/models">Усі марки</Link></div>
           {found.length ? <div className="model-grid">{found.map((r) => <ModelTile key={r.brand + r.model} r={r} withBrand />)}</div>
             : <p className="muted">Нічого не знайдено. Спробуйте коротший запит або іншу назву моделі.</p>}
+          <MissingCar prefill={{ query: q }} label={found.length ? "Немає потрібної моделі? Повідомте нам" : "Не знайшли авто? Повідомте нам"} />
         </section>
       ) : (
         <div className="brand-grid">

@@ -226,7 +226,7 @@ function NotificationsBlock() {
       {data.items.length === 0 && <T v="muted">Тут з’являться зміни цін і нові відгуки про обрані авто, а також нагадування про ТО.</T>}
       {data.items.slice(0, 10).map((n) => (
         <Pressable key={n.id} onPress={() => n.kind !== "service" && n.slug && router.push({ pathname: "/car/[slug]", params: { slug: n.slug } })}>
-          <T v="small" style={{ fontWeight: n.read ? "400" : "700" }}>{n.kind === "price" ? "Ціна · " : n.kind === "service" ? "" : "Відгук · "}{n.text}</T>
+          <T v="small" style={{ fontWeight: n.read ? "400" : "700" }}>{n.kind === "price" ? "Ціна · " : n.kind === "service" ? "" : n.kind === "request" ? "Додано · " : "Відгук · "}{n.text}</T>
         </Pressable>
       ))}
       <Chip label={user.email_notifications ? "Листи (обране й ТО): увімкнено" : "Листи (обране й ТО): вимкнено"} on={user.email_notifications}

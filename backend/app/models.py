@@ -261,3 +261,21 @@ class CarPhoto(Base):
     source_url: Mapped[str | None] = mapped_column(String(500))
     is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CarRequest(Base):
+    """A car someone looked for and did not find in the catalogue. Editors see the most requested ones first."""
+    __tablename__ = "car_requests"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    brand: Mapped[str] = mapped_column(String(60))
+    model: Mapped[str] = mapped_column(String(80))
+    year: Mapped[int | None] = mapped_column(Integer)
+    details: Mapped[str] = mapped_column(String(500), default="")
+    query: Mapped[str | None] = mapped_column(String(200))  # what the visitor typed in search, if anything
+    contact: Mapped[str | None] = mapped_column(String(200))  # e-mail of a visitor without an account; only editors see it
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="new", index=True)  # new | added | rejected
+    slug: Mapped[str | None] = mapped_column(String(120))  # the modification it was answered with
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    user: Mapped[User | None] = relationship()

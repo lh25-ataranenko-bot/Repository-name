@@ -51,6 +51,18 @@ def current_user(
     return user
 
 
+def optional_user(
+    cred: HTTPAuthorizationCredentials | None = Depends(bearer), db: Session = Depends(get_db)
+) -> User | None:
+    """The signed-in user, or None for a visitor (a stale or broken token counts as a visitor)."""
+    if cred is None:
+        return None
+    try:
+        return current_user(cred, db)
+    except HTTPException:
+        return None
+
+
 def require_editor(user: User = Depends(current_user)) -> User:
     if user.role not in ("editor", "admin"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Потрібні права редактора")

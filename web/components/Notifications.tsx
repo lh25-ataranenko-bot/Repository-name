@@ -5,9 +5,9 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useStore } from "@/lib/store";
 
-interface Item { id: number; kind: "price" | "review" | "service"; text: string; slug: string | null; created_at: string; read: boolean }
+interface Item { id: number; kind: "price" | "review" | "service" | "request"; text: string; slug: string | null; created_at: string; read: boolean }
 
-const KIND: Record<Item["kind"], [string, string]> = { price: ["Ціна", "info"], review: ["Відгук", "good"], service: ["ТО", "warn"] };
+const KIND: Record<Item["kind"], [string, string]> = { price: ["Ціна", "info"], review: ["Відгук", "good"], service: ["ТО", "warn"], request: ["Додано", "good"] };
 
 export function Notifications() {
   const { user, updateUser, toast } = useStore();
@@ -26,7 +26,7 @@ export function Notifications() {
       <div className="spread"><h2>Сповіщення{data.unread ? ` (${data.unread} нових)` : ""}</h2>
         {data.unread > 0 && <button className="btn-sm" onClick={readAll}>Позначити прочитаними</button>}</div>
       <label className="check"><input type="checkbox" checked={user.email_notifications} onChange={toggleEmail} /> Надсилати листи: зміни цін і нові відгуки в обраному, нагадування про ТО з гаража</label>
-      {!data.items.length ? <p className="small muted">Тут з’являться зміни цін і нові відгуки про обрані авто, а також нагадування про ТО для авто з гаража.</p> : (
+      {!data.items.length ? <p className="small muted">Тут з’являться зміни цін і нові відгуки про обрані авто, а також нагадування про ТО для авто з гаража та відповіді на запити «Не знайшли авто».</p> : (
         <ul className="checklist">{data.items.map((n) => (
           <li key={n.id} style={{ padding: "6px 4px", display: "flex", gap: 10, alignItems: "baseline" }}>
             <span className={`pill ${KIND[n.kind][1]}`}>{KIND[n.kind][0]}</span>

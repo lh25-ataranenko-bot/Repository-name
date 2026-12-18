@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CarCard } from "@/components/CarCard";
 import { api } from "@/lib/api";
 import { BODY, DRIVE, FUEL } from "@/lib/format";
+import { MissingCar } from "@/components/MissingCar";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import type { Car } from "@/lib/types";
 
@@ -68,6 +69,7 @@ export default function Catalog() {
           <div className="field"><label htmlFor="f-max">Максимальна ціна, $</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
           <button className="btn-ghost" onClick={() => setF(INIT)}>Скинути фільтри</button>
+          <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year, query: f.q }} />
         </aside>
         <section className="stack" style={{ minWidth: 0 }}>
           <div className="spread">
@@ -83,7 +85,8 @@ export default function Catalog() {
           <div className="cards">
             {data?.items.map((c) => <CarCard key={c.slug} car={c} />)}
             {data && !data.items.length && (
-              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри або збільште максимальну ціну.</span><button onClick={() => setF(INIT)}>Скинути фільтри</button></div>
+              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри або збільште максимальну ціну.</span><button onClick={() => setF(INIT)}>Скинути фільтри</button>
+                <MissingCar key={`${f.brand}|${f.model}|${f.year}|${f.q}`} prefill={{ brand: f.brand, model: f.model, year: f.year, query: f.q }} /></div>
             )}
           </div>
           {data && data.items.length < data.count && (

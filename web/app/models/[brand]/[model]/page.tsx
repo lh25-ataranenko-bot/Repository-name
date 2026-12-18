@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CarCard } from "@/components/CarCard";
+import { MissingCar } from "@/components/MissingCar";
 import { api, ApiError } from "@/lib/api";
 import { BODY, FUEL, span, usd } from "@/lib/format";
 import type { Car } from "@/lib/types";
@@ -56,6 +57,7 @@ export default async function Model({ params }: { params: Params }) {
           <span>У довіднику є роки випуску й тип кузова. Двигуни, витрата, надійність і ціни з’являться, коли редактори додадуть модифікації.
             Поки що можна переглянути інші моделі {d.brand} або схожі авто в каталозі.</span>
           <div className="row"><Link className="btn btn-sm" href={brandHref(d.brand)}>Усі моделі {d.brand}</Link><Link className="btn btn-sm" href="/catalog">Каталог з характеристиками</Link></div>
+          <MissingCar prefill={{ brand: d.brand, model: d.model }} label={`Попросити додати характеристики ${d.model}`} />
         </div>
       )}
 
@@ -99,6 +101,7 @@ export default async function Model({ params }: { params: Params }) {
           <div className="chips">{d.other_models.map((m) => <Link key={m} className="chip" href={modelHref(d.brand, m)}>{m}</Link>)}</div>
         </section>
       )}
+      {d.modifications > 0 && <div className="row"><span className="small muted">Немає потрібної версії {d.model}?</span><MissingCar compact prefill={{ brand: d.brand, model: d.model }} label="Повідомте нам" /></div>}
       <p className="small muted">Дані каталогу демонстраційні.</p>
     </div>
   );

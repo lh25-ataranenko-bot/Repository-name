@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { FlatList, ScrollView, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
+import { MissingCar } from "@/components/MissingCar";
 import { NameSearch } from "@/components/NameSearch";
 import { BODY, FUEL } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
@@ -61,7 +62,7 @@ export default function Catalog() {
       data={items}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
-      ListFooterComponent={paging ? <Loading /> : undefined}
+      ListFooterComponent={paging ? <Loading /> : data && data.items.length > 0 ? <View style={{ paddingVertical: 12 }}><MissingCar brand={brand} model={model} year={year} query={q} /></View> : undefined}
       keyExtractor={(c) => c.slug}
       renderItem={({ item }) => <CarRow car={item} />}
       refreshing={loading && !!data}
@@ -99,7 +100,8 @@ export default function Catalog() {
           {data ? <T v="muted">Знайдено: {data.count} з {data.total}</T> : <Loading error={error} />}
         </View>
       }
-      ListEmptyComponent={data ? <T v="muted">Нічого не знайдено. Послабте фільтри.</T> : undefined}
+      ListEmptyComponent={data ? <View style={{ gap: 10 }}><T v="muted">Нічого не знайдено. Послабте фільтри.</T>
+        <MissingCar key={`${brand}|${model}|${year}|${q}`} brand={brand} model={model} year={year} query={q} /></View> : undefined}
     />
   );
 }

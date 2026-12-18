@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { CarRequests } from "@/components/CarRequests";
 import { PopularStats } from "@/components/PopularStats";
 import { ReviewModeration } from "@/components/ReviewModeration";
 import { ACTION, STATUS, logValue } from "@/lib/format";
@@ -171,6 +172,7 @@ export default function Admin() {
         </div>
       </section>
       <ReviewModeration />
+      <CarRequests />
       <PopularStats />
       {user.role === "admin" && users.length > 0 && (
         <section className="stack" style={{ marginTop: 32 }}>
