@@ -362,3 +362,28 @@ class CarRequestModerationIn(BaseModel):
     status: Literal["new", "added", "rejected"]
     slug: str | None = Field(None, max_length=120)
     all_similar: bool = False  # apply to every open request for the same brand and model
+
+
+class AuctionIn(BaseModel):
+    slug: str = Field(max_length=200)
+    year: Year | None = None
+    auction: Literal["copart", "iaai"] = "copart"
+    lot: str | None = Field(None, max_length=20, pattern=r"^[0-9A-Za-z-]*$")
+    vin: str | None = Field(None, max_length=20, pattern=r"^[0-9A-Za-z]*$")
+    state: str | None = Field(None, max_length=2)
+    region: Literal["northeast", "southeast", "midwest", "texas", "west"] | None = None
+    port: Literal["klaipeda", "gdynia", "bremerhaven", "odesa"] = "klaipeda"
+    odometer_mi: int | None = Field(None, ge=0, le=1_000_000)
+    damage: Literal["none", "minor", "hail", "rear", "side", "front", "mechanical", "rollover", "flood", "fire"] = "front"
+    run_drive: bool = True
+    clean_title: bool = False
+    retail_value: float | None = Field(None, gt=0, le=2_000_000)
+    bid: float | None = Field(None, ge=0, le=2_000_000)
+    fees_override: float | None = Field(None, ge=0, le=100_000)
+    delivery_override: float | None = Field(None, ge=0, le=100_000)
+    broker: float = Field(400, ge=0, le=20_000)
+    certification: float = Field(250, ge=0, le=20_000)
+    registration: float = Field(150, ge=0, le=20_000)
+    margin_pct: float = Field(10, ge=0, le=60)
+    usd_uah: float = Field(41.6, gt=0, le=1000)
+    eur_uah: float = Field(48.3, gt=0, le=1000)

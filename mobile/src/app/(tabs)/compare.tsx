@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 import { Button, Card, Loading, Notice, Row, ScoreBars, Screen, T, useToast } from "@/components/ui";
+import { VinLookup } from "@/components/VinLookup";
 import { YearChooser } from "@/components/YearChooser";
 import { api } from "@/lib/api";
 import { nameOf, shortOf, usd } from "@/lib/format";
@@ -18,9 +19,17 @@ export default function Compare() {
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const { data, error } = useApi<CompareResult>(ready && compare.length >= 2 ? "/api/compare" : null, { method: "POST", json: { slugs: compare, years: chosen } });
 
+  const byVin = (
+    <Card>
+      <T v="h3">Додати авто за VIN</T>
+      <T v="muted">Введіть VIN — визначимо авто й підберемо модифікацію. Потім введіть VIN другого авто.</T>
+      <VinLookup autoPick exclude={compare} actionLabel="+ До порівняння" onPick={(c) => toast(toggleCompare(c.slug))} />
+    </Card>
+  );
   if (ready && compare.length < 2) {
     return (
       <Screen>
+        {byVin}
         <T v="h2">Додайте щонайменше 2 автомобілі</T>
         <T v="muted">Зараз обрано: {compare.length}. Натисніть «+ Порівняти» в каталозі або в рейтингу.</T>
         <Button kind="primary" title="Відкрити каталог" onPress={() => router.push("/catalog")} />
@@ -85,6 +94,7 @@ export default function Compare() {
           </View>
         ))}
       </Card>
+      {byVin}
       <Row><Button title="Зберегти порівняння" onPress={save} /><Button kind="primary" title="Порахувати витрати" onPress={() => router.push("/tco")} /></Row>
     </Screen>
   );

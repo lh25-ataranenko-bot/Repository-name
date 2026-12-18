@@ -147,3 +147,30 @@ export interface TreeBrand {
   brand: string;
   models: { model: string; generations: { generation: string; modifications: { slug: string; name: string }[] }[] }[];
 }
+
+export interface VinCandidate {
+  slug: string; brand: string; model: string; generation: string; name: string; year_from: number | null; year_to: number | null;
+  year_ref: number | null; price: number | null; fuel: string; displacement: number | null; hp: number | null; drive: string | null;
+  body: string; market?: string; score?: number;
+}
+export interface VinResult {
+  vin: string; valid: boolean; errors: string[]; notes: string[]; brands: string[]; country: string | null; model_year: number | null;
+  check_digit_ok: boolean | null; north_american: boolean; source: "vin" | "nhtsa";
+  online: { make: string; model: string; trim: string | null; year: number | null; body: string | null; plant: string | null } | null;
+  decoded: { brand: string; model: string | null; year: number | null; generation: string | null; displacement?: number | null;
+    fuel?: string | null; hp?: number | null; drive?: string | null; trim?: string | null; body?: string | null } | null;
+  candidates: VinCandidate[]; best: string | null; choose_model: string[]; choose_brand: string[];
+}
+export interface MoneyLine { label: string; how?: string; usd: number; eur?: number; uah?: number }
+export interface Landed {
+  bid: number; fees: number; fee_lines: MoneyLine[]; delivery: number; delivery_lines: MoneyLine[]; delivery_days: string;
+  customs: number; customs_lines: (MoneyLine & { key: string })[]; other: number; total: number;
+}
+export interface AuctionResult {
+  car: VinCandidate; year: number; km: number; region: string; auction: string;
+  market: { value: number; low: number; high: number } | null;
+  winning: { low: number; high: number; us_value: number; damage: string; total_low: number; total_high: number } | null;
+  recommended: { bid: number; target_total: number; total: number | null } | null;
+  current: Landed | null; example: Landed | null; verdict: { tone: "good" | "bad"; kind: "over" | "room"; amount: number } | null;
+  notes: string[]; warnings: string[]; links: { label: string; url: string }[]; disclaimer: string;
+}

@@ -64,6 +64,11 @@ export default function Home() {
         <T v="muted">Скільки коштуватиме ввезти авто зі США чи Європи: мито, акциз, ПДВ.</T>
         <Button title="Порахувати розмитнення" onPress={() => router.push("/customs")} />
       </Card>
+      <Card>
+        <T v="h3">Аукціони США</T>
+        <T v="muted">Copart та IAAI: за VIN — очікувана ставка, рекомендована максимальна ставка і повна вартість авто в Україні.</T>
+        <Button title="Порахувати лот" onPress={() => router.push("/auction")} />
+      </Card>
       <T v="h2">Швидкий старт</T>
       <Row>
         {Object.entries(PRESETS).map(([k, name]) => <Chip key={k} label={name} onPress={() => go({ max_price: 30000 }, k)} />)}

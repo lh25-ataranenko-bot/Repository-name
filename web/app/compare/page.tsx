@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { CarPicker } from "@/components/CarPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { ScoreBars } from "@/components/ScoreBars";
+import { VinLookup } from "@/components/VinLookup";
 import { api } from "@/lib/api";
 import { COLORS, nameOf, shortOf, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -66,12 +67,20 @@ function Compare() {
     <div className="row"><label htmlFor="addCar">Додати авто</label>
       <CarPicker id="addCar" exclude={compare} placeholder="Пошук: марка, модель, двигун" onChange={(s) => toggleCompare(s)} /></div>
   );
+  const byVin = (
+    <section className="panel vin-panel" aria-labelledby="vinTitle">
+      <h3 id="vinTitle" style={{ marginBottom: 6 }}>Додати авто за VIN</h3>
+      <p className="small muted" style={{ marginTop: 0 }}>Введіть VIN — ми визначимо марку, модель і рік та підберемо модифікацію з каталогу. Потім введіть VIN другого авто.</p>
+      <VinLookup id="cmpVin" autoPick exclude={compare} actionLabel="+ До порівняння"
+        onPick={(c) => toggleCompare(c.slug)} />
+    </section>
+  );
   const head = (
     <div className="page-head"><p className="eyebrow">Порівняння · {compare.length} з 5</p><h1>Порівняння модифікацій</h1>
       <p>Найкраще значення в рядку виділене. Якщо характеристики немає, показано «Немає даних»: значення іншої версії ми не підставляємо.</p></div>
   );
   if (ready && compare.length < 2) {
-    return <>{head}<div className="empty"><b>Для порівняння потрібно щонайменше 2 автомобілі</b><span>Зараз обрано: {compare.length}. Додайте модифікації з каталогу або зі списку нижче.</span>{picker}<Link className="btn" href="/catalog">Відкрити каталог</Link></div></>;
+    return <>{head}{byVin}<div className="empty"><b>Для порівняння потрібно щонайменше 2 автомобілі</b><span>Зараз обрано: {compare.length}. Додайте модифікації з каталогу або зі списку нижче.</span>{picker}<Link className="btn" href="/catalog">Відкрити каталог</Link></div></>;
   }
   if (error) return <>{head}<p className="err">{error}</p></>;
   if (!data) return <>{head}<p className="loading">Завантаження порівняння…</p></>;
@@ -80,6 +89,7 @@ function Compare() {
   return (
     <>
       {head}
+      {byVin}
       <div className="stack">
         <div className="spread">
           <div className="chips" role="group" aria-label="Категорії">

@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..schemas import AssistantIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
-from ..services import assistant, customs, delivery, listing
+from ..schemas import AssistantIn, AuctionIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
+from ..services import assistant, auction, customs, delivery, listing, vin
 from ..services.calc import Credit, Env, Overrides, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
@@ -579,6 +579,101 @@ def delivery_calc(body: DeliveryIn) -> dict[str, Any]:
                                   rates=delivery.DeliveryRates(**body.rates.model_dump()))
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
+
+
+def _brief(c: dict[str, Any], score: int | None = None) -> dict[str, Any]:
+    out = {k: c.get(k) for k in ("slug", "brand", "model", "generation", "name", "year_from", "year_to", "year_ref", "price", "fuel",
+                                 "displacement", "hp", "drive", "body", "market")}
+    if score is not None:
+        out["score"] = score
+    return out
+
+
+def identify(db: Session, raw: str, model: str | None = None, year: int | None = None, brand: str | None = None) -> dict[str, Any]:
+    """What car a VIN belongs to and which catalogue modifications fit it (best first)."""
+    d = vin.decode(raw)
+    out: dict[str, Any] = {**d, "source": "vin", "online": None, "decoded": None, "candidates": [], "best": None,
+                           "choose_model": [], "choose_brand": []}
+    if not d["valid"]:
+        return out
+    cars = scored(db)
+    brands = sorted({c["brand"] for c in cars})
+    online = vin.nhtsa(d["vin"], get_settings().vin_timeout) if get_settings().vin_online else None
+    out["online"] = online
+    b = brand or (online and vin.brand_of(online["make"], brands)) or (d["model"] or {}).get("brand")
+    if not b:
+        known = [x for x in d["brands"] if x in brands]
+        if len(known) == 1:
+            b = known[0]
+        else:
+            out["choose_brand"] = known
+            return out
+    m = model or (online and online.get("model")) or (d["model"] or {}).get("model")
+    y = year or (online and online.get("year")) or d["model_year"]
+    gen = (d["model"] or {}).get("generation") or None
+    if online and online.get("model"):
+        out["source"] = "nhtsa"
+    spec = {k: online.get(k) for k in ("displacement", "fuel", "hp", "drive")} if online else {}
+    found = vin.match(cars, brand=b, model=m, year=y, generation=gen, north_american=d["north_american"], exact_model=bool(model), **spec)
+    if not found and y and not d["north_american"] and not year:
+        y = None  # outside North America the 10th character is not always the year
+        found = vin.match(cars, brand=b, model=m, year=None, generation=gen, north_american=False, exact_model=bool(model), **spec)
+    if not found and m and not model:
+        m = None  # the decoder's model name is not in the catalogue: let the user choose
+    out["decoded"] = {"brand": b, "model": m, "year": y, "generation": gen, **spec,
+                      "trim": online.get("trim") if online else None, "body": online.get("body") if online else None}
+    if not m:
+        out["choose_model"] = vin.models_for(cars, b, y)
+        return out
+    out["candidates"] = [_brief(c, s) for s, c in found]
+    if found and found[0][0] >= 55 and (len(found) == 1 or found[0][0] - found[1][0] >= 6):
+        out["best"] = found[0][1]["slug"]
+    return out
+
+
+@router.get("/vin/{raw}")
+def vin_lookup(raw: str, db: Session = Depends(get_db), model: str | None = Query(None, max_length=80),
+               brand: str | None = Query(None, max_length=80), year: int | None = Query(None, ge=1950, le=2100)) -> dict[str, Any]:
+    """Decode a VIN and find the catalogue modifications it fits; model, brand and year narrow the search."""
+    if len(raw) > 30:
+        raise HTTPException(422, "VIN має містити 17 символів")
+    return identify(db, raw, model, year, brand)
+
+
+@router.get("/auction/options")
+def auction_options() -> dict[str, Any]:
+    return {"damage": [{"key": k, "label": v[0]} for k, v in auction.DAMAGE.items()],
+            "states": sorted(auction.STATE_REGION), "ports": delivery.options()["ports"],
+            "extras": {"broker": 400, "certification": 250, "registration": 150, "margin_pct": 10}}
+
+
+@router.post("/auction")
+def auction_calc(body: AuctionIn, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Total cost in Ukraine of a car bought at a US auction, the likely winning bid and the highest sensible bid."""
+    car = pick(db, [body.slug])[0]
+    year = body.year or car.get("year_ref") or this_year()
+    warnings = []
+    if car.get("year_from") and not car["year_from"] - 1 <= year <= (car.get("year_to") or max_year()):
+        warnings.append(f"{car['brand']} {car['model']} {car['name']} випускалася в "
+                        f"{span(car['year_from'], car['year_to'], car.get('in_production', False))} роках, а вказано {year}.")
+    region = body.region or auction.STATE_REGION.get((body.state or "").upper()) or "northeast"
+    km = round(body.odometer_mi * 1.609) if body.odometer_mi is not None else 15000 * max(0, this_year() - year)
+    mv = listing.market_value(car, year, km, "good", this_year())
+    extras = auction.Extras(body.broker, body.certification, body.registration, body.margin_pct)
+    try:
+        est = auction.estimate(auction=body.auction, car=car, year=year, market_value=mv["value"] if mv else None, region=region,
+                               port=body.port, damage=body.damage, run_drive=body.run_drive, clean_title=body.clean_title,
+                               retail_value=body.retail_value, bid=body.bid, usd_uah=body.usd_uah, eur_uah=body.eur_uah,
+                               current_year=this_year(), extras=extras, fees_override=body.fees_override,
+                               delivery_override=body.delivery_override)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    if not mv:
+        warnings.append("Для цієї модифікації немає ринкової ціни, тож рекомендовану ставку не пораховано.")
+    return {"car": _brief(car), "year": year, "km": km, "region": region, "market": mv, **est, "warnings": warnings,
+            "links": auction.lot_links(body.auction, body.lot, vin.clean(body.vin or "") or None),
+            "disclaimer": "Орієнтовний розрахунок. Збори аукціонів, фрахт і ставки мита змінюються; ціна ремонту не врахована. "
+                          "Остаточну суму уточнюйте на сторінці лоту та в брокера."}
 
 
 @router.get("/health")

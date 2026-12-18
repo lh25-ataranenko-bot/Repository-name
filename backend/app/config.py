@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     usd_rate: float = 41.6
     eur_rate: float = 48.3  # UAH per euro: prices can be shown in dollars, euros or hryvnias
     km_per_year: int = 15000
+    # VIN decoding: NHTSA vPIC (free, no key) adds the model and engine of North American cars. Off: offline decoding only.
+    vin_online: bool = True
+    vin_timeout: float = 6.0
     other_per_year: float = 250
     # Empty: the calendar year. Set only to pin a year (tests, recalculating old reports).
     current_year: int | None = None

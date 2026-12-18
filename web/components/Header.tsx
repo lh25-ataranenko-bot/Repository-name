@@ -13,6 +13,7 @@ const LINKS = [
 const TOOLS = [
   ["/tco", "Вартість володіння", "Скільки коштує авто за роки"],
   ["/customs", "Розмитнення і доставка", "З Європи чи США, у трьох валютах"],
+  ["/auction", "Аукціони США", "Скільки ставити на Copart чи IAAI"],
   ["/check", "Аналіз оголошення", "Чи справедлива ціна"],
 ];
 // The account page is reached from the button on the right («Увійти» or the user's name), not from the menu.
