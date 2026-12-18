@@ -44,6 +44,8 @@ export interface Car {
   reliability: number | null;
   reliability_confidence: string | null;
   maint_per_year: number | null;
+  /** Fields estimated by class (yearly maintenance and repairs) where the catalogue has no data. */
+  estimated?: string[];
   repair_per_year: number | null;
   depreciation: number | null;
   liquidity: string | null;

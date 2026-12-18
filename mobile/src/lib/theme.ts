@@ -1,3 +1,5 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSyncExternalStore } from "react";
 import { useColorScheme } from "react-native";
 
 // Same palette as the website: cool slate neutrals, cobalt accent, amber "needle" for highlights.
@@ -15,8 +17,31 @@ const dark: typeof light = {
 };
 export type Theme = typeof light;
 
+/** "auto" follows the phone setting; the choice is remembered on the device. */
+export type ThemePref = "auto" | "light" | "dark";
+const PREF_KEY = "autowise-theme";
+let pref: ThemePref = "auto";
+const listeners = new Set<() => void>();
+const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+const getPref = () => pref;
+
+export function setThemePref(p: ThemePref) {
+  pref = p;
+  listeners.forEach((f) => f());
+  (p === "auto" ? AsyncStorage.removeItem(PREF_KEY) : AsyncStorage.setItem(PREF_KEY, p)).catch(() => null);
+}
+AsyncStorage.getItem(PREF_KEY).then((v) => { if (v === "light" || v === "dark") { pref = v; listeners.forEach((f) => f()); } }).catch(() => null);
+
+export const useThemePref = () => useSyncExternalStore(subscribe, getPref, getPref);
+
+export function useIsDark(): boolean {
+  const system = useColorScheme();
+  const p = useThemePref();
+  return (p === "auto" ? system : p) === "dark";
+}
+
 export function useTheme(): Theme {
-  return useColorScheme() === "dark" ? dark : light;
+  return useIsDark() ? dark : light;
 }
 
 export const seriesColor = (t: Theme, i: number) => [t.c1, t.c2, t.c3, t.c4, t.c5][i % 5];

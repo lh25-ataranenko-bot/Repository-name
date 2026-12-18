@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, API_BASE } from "@/lib/api";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, Silhouette, T, useToast } from "@/components/ui";
-import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
+import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car, CarPhoto } from "@/lib/types";
@@ -15,7 +15,7 @@ export default function CarScreen() {
   const [year, setYear] = useState<number | null>(yearParam ? Number(yearParam) : null);
   const t = useTheme();
   const toast = useToast();
-  const { compare, toggleCompare, favs, toggleFav } = useStore();
+  const { compare, toggleCompare, setCompare, setYear: setCarYear, favs, toggleFav } = useStore();
   const { data: c, error } = useApi<Car>(`/api/cars/${encodeURIComponent(slug)}`);
   useEffect(() => { api(`/api/cars/${encodeURIComponent(slug)}/view`, { method: "POST" }).catch(() => null); }, [slug]);
   const photos = useApi<CarPhoto[]>(`/api/cars/${encodeURIComponent(slug)}/photos`).data ?? [];
@@ -23,7 +23,8 @@ export default function CarScreen() {
     c ? `/api/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}` : null).data;
   const similar = useApi<{ items: (Car & { diff: { price: number | null; tco_5y: number | null } })[] }>(`/api/cars/${encodeURIComponent(slug)}/similar`).data;
   if (!c) return <Screen><Loading error={error} /></Screen>;
-  const v = (x: number | null, u = "", d = 0) => (x != null ? `${nf(x, d)}${u ? " " + u : ""}` : "Немає даних");
+  const ND = "Немає даних";
+  const v = (x: number | null, u = "", d = 0) => (x != null ? `${nf(x, d)}${u ? " " + u : ""}` : ND);
   const section = (title: string, rows: [string, string][]) => (
     <Card>
       <T v="h3">{title}</T>
@@ -65,6 +66,12 @@ export default function CarScreen() {
       <Row>
         <Button kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />
         <Button title={fav ? "★ В обраному" : "☆ В обране"} onPress={() => { toggleFav(c.slug); toast(fav ? "Прибрано з обраного" : "Додано в обране"); }} />
+        <Button title="Розрахувати витрати" onPress={() => {
+          // The TCO tab works on the comparison list: put this car first and keep the chosen year.
+          setCompare([c.slug, ...compare.filter((x) => x !== c.slug)].slice(0, 5));
+          if (year) setCarYear(c.slug, year);
+          router.push("/tco");
+        }} />
         <Button title="Перевірити оголошення" onPress={() => router.push({ pathname: "/check", params: year ? { slug: c.slug, year: String(year) } : { slug: c.slug } })} />
         <Button title="Розмитнення" onPress={() => router.push({ pathname: "/customs", params: year ? { slug: c.slug, year: String(year) } : { slug: c.slug } })} />
       </Row>
@@ -99,9 +106,16 @@ export default function CarScreen() {
         );
       })()}
       <Card><T v="h3">Оцінки</T><ScoreBars series={[c.scores]} /></Card>
-      {section("Двигун і трансмісія", [["Код двигуна", c.engine_code ?? "Немає даних"], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : "Немає даних"], ["Потужність", v(c.hp, "к.с.")], ["Момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? "Немає даних"]])}
-      {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], ["Запас ходу", v(c.range_km, "км")]])}
-      {section("Габарити й безпека", [["Багажник", v(c.trunk, "л")], ["Кліренс", v(c.clearance, "мм")], ["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)} (${c.ncap_year})` : "Немає даних"], ["Асистенти", c.assists.map((a) => ASSIST[a] ?? a).join(", ") || "Немає даних"]])}
+      {section("Двигун і трансмісія", [["Код двигуна", c.engine_code ?? ND], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND], ["Привід", DRIVE[c.drive] ?? ND]])}
+      {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
+      {section("Габарити", [["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")]])}
+      {section("Безпека й ринок", [["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year})` : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? `${c.estimated?.includes("maint_per_year") ? "≈ " : ""}${usd(c.maint_per_year)}` : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]])}
+      {c.assists.length > 0 && (
+        <Card>
+          <T v="h3">Асистенти водія</T>
+          <Row>{c.assists.map((a) => <Pill key={a} text={ASSIST[a] ?? a} tone="plain" />)}</Row>
+        </Card>
+      )}
       {family && family.generations_list.reduce((n, g) => n + g.modifications.length, 0) > 1 && (
         <Card>
           <T v="h3">Інші версії {c.model}</T>

@@ -4,17 +4,18 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider } from "@/components/ui";
 import { StoreProvider } from "@/lib/store";
 import { configureNotifications } from "@/lib/serviceReminders";
-import { useTheme } from "@/lib/theme";
+import { useIsDark, useTheme } from "@/lib/theme";
 
 configureNotifications();
 
 export default function RootLayout() {
   const t = useTheme();
+  const isDark = useIsDark();
   return (
     <SafeAreaProvider>
       <StoreProvider>
         <ToastProvider>
-          <StatusBar style="auto" />
+          <StatusBar style={isDark ? "light" : "dark"} />
           <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg }, headerBackTitle: "Назад" }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="car/[slug]" options={{ title: "Модифікація" }} />

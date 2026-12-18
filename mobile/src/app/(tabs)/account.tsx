@@ -9,10 +9,22 @@ import { useGarage } from "@/lib/garage";
 import { scheduleServiceReminders } from "@/lib/serviceReminders";
 import { nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useTheme } from "@/lib/theme";
+import { setThemePref, useTheme, useThemePref, type ThemePref } from "@/lib/theme";
 import type { Car, GarageCar, User } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { MarketCurrency } from "@/components/MarketCurrency";
+
+const THEMES: [ThemePref, string][] = [["auto", "Як у системі"], ["light", "Світла"], ["dark", "Темна"]];
+
+function Appearance() {
+  const pref = useThemePref();
+  return (
+    <Card>
+      <T v="h3">Оформлення</T>
+      <Row>{THEMES.map(([k, l]) => <Chip key={k} label={l} on={pref === k} onPress={() => setThemePref(k)} />)}</Row>
+    </Card>
+  );
+}
 
 const TYPES: Record<string, string> = { fuel: "Заправка", service: "ТО", repair: "Ремонт", other: "Інше" };
 
@@ -258,6 +270,7 @@ export default function Account() {
       ) : (
         <><T v="muted">Увійдіть, щоб зберігати порівняння, синхронізувати обране з сайтом і вести гараж.</T><Auth /></>
       )}
+      <Appearance />
       <T v="h2">Обране</T>
       {favList.length ? favList.map((c) => <CarRow key={c.slug} car={c} />) : <T v="muted">Тут з’являться обрані модифікації. Натисніть «☆ В обране» на сторінці авто.</T>}
       {user && (

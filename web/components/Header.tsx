@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CURRENCIES, MARKETS, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Bell } from "./Bell";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 const LINKS = [
   ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Моделі"], ["/compare", "Порівняння"], ["/rating", "Рейтинг"],
@@ -55,6 +56,7 @@ export function Header() {
           <Link href="/assistant" aria-current={active("/assistant") ? "page" : undefined}>AI-помічник</Link>
         </nav>
         <div className="acct">
+          <ThemeSwitch />
           <Bell />
           {user && user.role !== "user" && (
             <Link className="btn btn-sm btn-ghost" href="/admin" aria-current={active("/admin") ? "page" : undefined}>Адмінпанель</Link>
