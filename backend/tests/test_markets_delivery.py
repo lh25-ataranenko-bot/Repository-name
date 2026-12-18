@@ -9,6 +9,17 @@ def test_market_rules():
     assert market_of({"brand": "Tesla", "model": "Model 3", "name": "Long Range", "fuel": "electric"}) == "both"
     assert market_of({"brand": "Wuling", "model": "Mini EV", "name": "x", "fuel": "electric"}) == "other"
     assert market_of({"brand": "Suzuki", "model": "Alto", "name": "0.66", "fuel": "petrol", "displacement": 658}) == "other"
+    # US-built models sold in Europe too: petrol versions in both markets, diesels in Europe only
+    assert market_of({"brand": "Ford", "model": "Mustang", "name": "5.0 V8", "fuel": "petrol", "year_from": 2015}) == "both"
+    assert market_of({"brand": "Jeep", "model": "Wrangler", "name": "2.8 CRD", "fuel": "diesel", "year_from": 2011}) == "eu"
+    assert market_of({"brand": "Ford", "model": "Bronco", "name": "5.8 V8", "fuel": "petrol", "year_from": 1992}) == "us"
+    # European electric cars that never went to the USA, domestic models of other markets
+    assert market_of({"brand": "Volkswagen", "model": "ID.3", "name": "Pro", "fuel": "electric"}) == "eu"
+    assert market_of({"brand": "Kia", "model": "EV3", "name": "81 kWh", "fuel": "electric"}) == "eu"
+    assert market_of({"brand": "Toyota", "model": "Harrier", "name": "2.0", "fuel": "petrol", "year_from": 2020}) == "other"
+    assert market_of({"brand": "Toyota", "model": "Crown", "name": "2.5 Hybrid", "fuel": "hybrid", "year_from": 2018}) == "other"
+    assert market_of({"brand": "Toyota", "model": "Crown", "name": "2.5 Hybrid", "fuel": "hybrid", "year_from": 2023}) == "us"
+    assert market_of({"brand": "Chevrolet", "model": "Onix", "name": "1.0 Turbo", "fuel": "petrol", "year_from": 2020}) == "other"
 
 
 def test_cars_market_filter(client):
