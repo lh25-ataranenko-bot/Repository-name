@@ -2,6 +2,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { FUEL, nf, usd, years } from "@/lib/format";
 import type { Car } from "@/lib/types";
+import { Money } from "./Money";
 
 type Item = Pick<Car, "slug" | "brand" | "model" | "generation" | "name" | "year_from" | "year_to" | "in_production" | "fuel" | "hp" | "reliability" | "price" | "tco_5y"> & {
   diff: { price: number | null; tco_5y: number | null; reliability: number | null; hp: number | null };
@@ -11,7 +12,7 @@ type Item = Pick<Car, "slug" | "brand" | "model" | "generation" | "name" | "year
 function Delta({ v, money, unit = "", higherIsBetter = false }: { v: number | null; money?: boolean; unit?: string; higherIsBetter?: boolean }) {
   if (v == null || Math.abs(v) < 0.5) return <span className="small muted">так само</span>;
   const good = higherIsBetter ? v > 0 : v < 0;
-  const text = `${v > 0 ? "+" : "−"}${money ? usd(Math.abs(v)) : nf(Math.abs(v)) + unit}`;
+  const text = <>{v > 0 ? "+" : "−"}{money ? <Money v={Math.abs(v)} /> : nf(Math.abs(v)) + unit}</>;
   return <span className={`small ${good ? "good-text" : "bad-text"}`}>{text}</span>;
 }
 
@@ -33,8 +34,8 @@ export async function Similar({ slug }: { slug: string }) {
         <tbody>{data.items.map((c) => (
           <tr key={c.slug}>
             <td><Link href={`/cars/${c.slug}`}><b>{c.brand} {c.model}</b> {c.name}</Link><div className="small muted">{c.generation} · {years(c)} · {FUEL[c.fuel]}</div></td>
-            <td className="n" data-label="Ціна">{usd(c.price)}<div><Delta v={c.diff.price} money /></div></td>
-            <td className="n" data-label="Володіння 5 р.">{usd(c.tco_5y)}<div><Delta v={c.diff.tco_5y} money /></div></td>
+            <td className="n" data-label="Ціна"><Money v={c.price} /><div><Delta v={c.diff.price} money /></div></td>
+            <td className="n" data-label="Володіння 5 р."><Money v={c.tco_5y} /><div><Delta v={c.diff.tco_5y} money /></div></td>
             <td className="n" data-label="Надійність">{c.reliability ?? "—"}<div><Delta v={c.diff.reliability} higherIsBetter /></div></td>
             <td className="n" data-label="Потужність">{c.hp != null ? `${nf(c.hp)} к.с.` : "—"}<div><Delta v={c.diff.hp} unit=" к.с." higherIsBetter /></div></td>
             <td className="stack-action"><Link className="btn btn-sm" href={`/compare?add=${slug},${c.slug}`}>Порівняти</Link></td>

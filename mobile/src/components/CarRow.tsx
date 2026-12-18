@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Image, Pressable, View } from "react-native";
 import { API_BASE } from "@/lib/api";
-import { FUEL, amountUnit, isEV, nf, usd, years } from "@/lib/format";
+import { FUEL, amountUnit, isEV, nf, usd, years, MARKET_OF } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car } from "@/lib/types";
@@ -35,7 +35,7 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
         <Row style={{ justifyContent: "space-between", borderTopWidth: 1, borderTopColor: t.line, paddingTop: 10 }}>
           <View>
             <T v="num" style={{ fontSize: 19 }}>{(c.for_year ? c.price_for_year : c.price) != null ? usd(c.for_year ? c.price_for_year! : c.price!) : ND}</T>
-            <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}</T>
+            <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
           </View>
           {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />}
         </Row>

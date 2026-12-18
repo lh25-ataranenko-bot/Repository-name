@@ -13,7 +13,7 @@ interface ScenarioRow { label: string; per_month: number; diff_per_month: number
 
 export default function Tco() {
   const t = useTheme();
-  const { compare, ready, years } = useStore();
+  const { compare, ready, years } = useStore(); // also re-renders prices when the currency changes
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const [env, setEnv] = useState<Env>({ petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 });
   const [loan, setLoan] = useState<{ down_payment_pct: number; rate_pct: number; term_months: number } | null>(null);

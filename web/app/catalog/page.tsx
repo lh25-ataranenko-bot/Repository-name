@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CarCard } from "@/components/CarCard";
 import { api } from "@/lib/api";
-import { BODY, DRIVE, FUEL } from "@/lib/format";
+import { BODY, DRIVE, FUEL, curSign, toUsd } from "@/lib/format";
+import { useStore } from "@/lib/store";
 import { MissingCar } from "@/components/MissingCar";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import type { Car } from "@/lib/types";
@@ -17,23 +18,29 @@ export default function Catalog() {
   const [data, setData] = useState<{ total: number; count: number; items: Car[] } | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { market, setMarket, currency } = useStore();
+  // The budget is typed in the chosen currency; the API filters in US dollars.
+  const query = (offset = 0) => {
+    const p = new URLSearchParams();
+    Object.entries(f).forEach(([k, v]) => v && v !== "any" && p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v));
+    if (market !== "all") p.set("market", market);
+    p.set("limit", String(PAGE));
+    if (offset) p.set("offset", String(offset));
+    return p;
+  };
 
   useEffect(() => {
-    const p = new URLSearchParams();
-    Object.entries(f).forEach(([k, v]) => v && v !== "any" && p.set(k, v));
-    p.set("limit", String(PAGE));
+    const p = query();
     let stale = false; // an older, slower answer must not overwrite a newer one
     const t = setTimeout(() => api<typeof data>(`/api/cars?${p}`).then((d) => { if (!stale) { setData(d); setError(null); } }).catch((e) => { if (!stale) setError(e.message); }), 150);
     return () => { stale = true; clearTimeout(t); };
-  }, [f]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f, market, currency]);
 
   const loadMore = async () => {
     if (!data) return;
     setMore(true);
-    const p = new URLSearchParams();
-    Object.entries(f).forEach(([k, v]) => v && v !== "any" && p.set(k, v));
-    p.set("limit", String(PAGE));
-    p.set("offset", String(data.items.length));
+    const p = query(data.items.length);
     try {
       const next = await api<NonNullable<typeof data>>(`/api/cars?${p}`);
       setData({ ...next, items: [...data.items, ...next.items] });
@@ -52,7 +59,7 @@ export default function Catalog() {
   return (
     <>
       <div className="page-head">
-        <p className="eyebrow">Каталог · {data?.total ?? "…"} модифікацій</p>
+        <p className="eyebrow">Каталог · {data?.total ?? "…"} модифікацій{market !== "all" && ` · ринок: ${market === "eu" ? "Європа" : "Америка"}`}</p>
         <h1>Каталог автомобілів</h1>
         <p>Марка → модель → покоління → модифікація. Різні двигуни й коробки однієї моделі показані окремо, бо можуть суттєво відрізнятися за витратами й надійністю.</p>
       </div>
@@ -66,12 +73,18 @@ export default function Catalog() {
           {sel("f-fuel", "Паливо", "fuel", [["any", "Будь-яке"], ...Object.entries(FUEL)])}
           {sel("f-trans", "Коробка", "trans", [["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]])}
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
-          <div className="field"><label htmlFor="f-max">Максимальна ціна, $</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>
+          <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
           <button className="btn-ghost" onClick={() => setF(INIT)}>Скинути фільтри</button>
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year, query: f.q }} />
         </aside>
         <section className="stack" style={{ minWidth: 0 }}>
+          {market !== "all" && (
+            <div className="notice info row">
+              <span>Показано авто й модифікації {market === "eu" ? "європейського та українського ринку" : "ринку США"}, зокрема ті, що продаються на обох ринках.</span>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setMarket("all")}>Показати всі</button>
+            </div>
+          )}
           <div className="spread">
             <p className="muted">{data ? `Знайдено: ${data.count} з ${data.total}` : "Завантаження…"}</p>
             <div className="row">

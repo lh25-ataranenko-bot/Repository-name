@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { nf, usd } from "@/lib/format";
 import type { Env, TcoInputs } from "@/lib/types";
+import { useStore } from "@/lib/store";
 
 interface Row { label: string; years: number; km_per_year: number; total: number; per_month: number; per_km: number; diff_per_month: number }
 export interface CreditInput { down_payment_pct: number; rate_pct: number; term_months: number }
@@ -13,6 +14,7 @@ export function Scenarios({ cars, env, years, overrides, credit }: {
   cars: { slug: string; name: string }[]; env: Env; years: Record<string, number>;
   overrides: Record<string, Partial<TcoInputs>>; credit: CreditInput | null;
 }) {
+  useStore(); // re-render prices when the currency changes
   const [slug, setSlug] = useState(cars[0]?.slug ?? "");
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);

@@ -10,6 +10,10 @@
 """
 import json
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from app.services.markets import market_of  # noqa: E402
 
 
 def car_row(c):
@@ -28,7 +32,7 @@ def car_row(c):
         "issues": [[i["part"], i["frequency"], i["cost"]] for i in c.get("issues") or []],
         "maint": c["maint_per_year"], "repair": c["repair_per_year"], "dep": c["depreciation"],
         "liq": c["liquidity"], "price": c["price"], "src": c["source"], "upd": c["updated_at"],
-        "status": c["status"],
+        "status": c["status"], "market": market_of(c),
     }
 
 

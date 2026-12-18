@@ -53,6 +53,8 @@ export interface Car {
   source: string | null;
   updated_at: string | null;
   status: "verified" | "partial" | "unverified";
+  /** eu — Europe and Ukraine, us — the USA, both — sold in both, other — another market's domestic model */
+  market?: "eu" | "us" | "both" | "other";
   issues: Issue[];
   scores: Scores;
   cost_per_100km: number | null;

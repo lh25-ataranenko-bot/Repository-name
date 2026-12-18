@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Bar, Button, Card, Chip, Field, Loading, Row, Screen, T, useToast } from "@/components/ui";
-import { CATS, FUEL, PRESETS, usd, years } from "@/lib/format";
+import { CATS, FUEL, PRESETS, usd, years, convert, curSign, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { CategoryKey, Facets, Meta, RatingResponse } from "@/lib/types";
@@ -12,7 +12,7 @@ export default function Rating() {
   const p = useLocalSearchParams<Record<string, string>>();
   const t = useTheme();
   const toast = useToast();
-  const { compare, toggleCompare } = useStore();
+  const { compare, toggleCompare, market, currency } = useStore();
   const [preset, setPreset] = useState(p.preset ?? "balanced");
   const [budget, setBudget] = useState(Number(p.max_price ?? 30000));
   const [weights, setWeights] = useState<Record<CategoryKey, number> | null>(null);
@@ -22,7 +22,7 @@ export default function Rating() {
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const yearList = facets?.year_min && facets.year_max
     ? Array.from({ length: facets.year_max - facets.year_min + 1 }, (_, i) => facets.year_max! - i) : [];
-  const filters = { max_price: budget, year, trans: p.trans ?? "any", drive: p.drive ?? "any", fuel: p.fuel ?? "any", body: p.body ?? "any" };
+  const filters = { market, max_price: budget, year, trans: p.trans ?? "any", drive: p.drive ?? "any", fuel: p.fuel ?? "any", body: p.body ?? "any" };
   const { data, error } = useApi<RatingResponse>("/api/rating", { method: "POST", json: weights ? { weights, filters } : { preset, filters } });
   const choosePreset = (k: string) => { setPreset(k); setWeights(null); };
   const shown = weights ?? (meta.data ? meta.data.presets[preset]?.w ?? meta.data.presets.balanced.w : null);
@@ -56,8 +56,8 @@ export default function Rating() {
       )}
       <T v="label">Бюджет: {budget ? usd(budget) : "без обмеження"}</T>
       <Row>{[10000, 20000, 30000, 50000, 100000, 250000, 0].map((b) => <Chip key={b} label={b ? usd(b) : "Без обмеження"} on={budget === b} onPress={() => setBudget(b)} />)}</Row>
-      <Field label="Точна сума, $" keyboardType="number-pad" value={budget ? String(budget) : ""} placeholder="Без обмеження"
-        onChangeText={(v) => setBudget(Math.max(0, Math.round(Number(v.replace(/\D/g, "")) || 0)))} />
+      <Field label={`Точна сума, ${curSign(currency)}`} keyboardType="number-pad" value={budget ? String(Math.round(convert(budget, currency))) : ""} placeholder="Без обмеження"
+        onChangeText={(v) => setBudget(Math.max(0, Math.round(toUsd(Number(v.replace(/\D/g, "")) || 0, currency))))} />
       <T v="label">Рік випуску</T>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
         <Chip label="Будь-який" on={!year} onPress={() => setYear(null)} />

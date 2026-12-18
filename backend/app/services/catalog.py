@@ -1,5 +1,6 @@
 """Loads modifications as plain dicts and builds the comparison table."""
 
+from .markets import market_of
 from collections.abc import Callable
 from typing import Any
 
@@ -30,6 +31,7 @@ def to_dict(m: Modification) -> Car:
     d["brand"], d["model"], d["generation"] = m.brand_name, m.model_name, m.generation_name
     d["issues"] = [{"part": i.part, "frequency": i.frequency, "cost": i.cost} for i in m.issues]
     d["assists"] = list(m.assists or [])
+    d["market"] = market_of(d)
     # No end year = still in production: the year list then reaches the current year, every year anew.
     d["in_production"] = bool(m.year_from) and m.year_to is None
     if d["in_production"]:

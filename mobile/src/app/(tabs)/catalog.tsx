@@ -4,6 +4,8 @@ import { FlatList, ScrollView, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
 import { MissingCar } from "@/components/MissingCar";
+import { MarketCurrency } from "@/components/MarketCurrency";
+import { useStore } from "@/lib/store";
 import { NameSearch } from "@/components/NameSearch";
 import { BODY, FUEL } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
@@ -22,6 +24,7 @@ export default function Catalog() {
   const [model, setModel] = useState("");
   const [year, setYear] = useState<number | null>(null);
   const [current, setCurrent] = useState(false);
+  const { market } = useStore();
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const years = facets?.year_min && facets.year_max
     ? Array.from({ length: facets.year_max - facets.year_min + 1 }, (_, i) => facets.year_max! - i) : [];
@@ -33,6 +36,7 @@ export default function Catalog() {
   if (model) params.set("model", model);
   if (year) params.set("year", String(year));
   if (current) params.set("in_production", "true");
+  if (market !== "all") params.set("market", market);
   params.set("limit", "30");
   const { data, error, loading, reload } = useApi<{ total: number; count: number; items: Car[] }>(`/api/cars?${params}`);
   // Further pages are appended as the list scrolls.
@@ -70,6 +74,7 @@ export default function Catalog() {
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
         <View style={{ gap: 10 }}>
+          <MarketCurrency />
           <Field label="Пошук" placeholder="Модель, покоління, код двигуна" value={q} onChangeText={setQ} autoCorrect={false} />
           <NameSearch onPick={(s) => { setBrand(s.brand); setModel(s.type === "model" ? s.model ?? "" : ""); }} />
           {brand !== "" && <T v="muted">Обрано: {brand}{model ? ` ${model}` : ""}</T>}

@@ -100,7 +100,7 @@ def _brief(c: Car) -> dict[str, Any]:
         "cost_per_100km_usd": round(c["cost_per_100km"], 2) if c.get("cost_per_100km") is not None else None,
         "tco_5y_usd": round(c["tco_5y"]) if c.get("tco_5y") is not None else None,
         "reliability_0_100": c["reliability"], "reliability_confidence": c["reliability_confidence"],
-        "data_status": c["status"],
+        "market": c.get("market"),  # eu, us, both or other
     }
 
 

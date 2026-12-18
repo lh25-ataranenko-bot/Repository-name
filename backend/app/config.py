@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     # Hydrogen, UAH per kg. Ukraine has no public hydrogen stations yet: EU pump price (about €14/kg).
     h2_uah: float = 650.0
     usd_rate: float = 41.6
+    eur_rate: float = 48.3  # UAH per euro: prices can be shown in dollars, euros or hryvnias
     km_per_year: int = 15000
     other_per_year: float = 250
     # Empty: the calendar year. Set only to pin a year (tests, recalculating old reports).

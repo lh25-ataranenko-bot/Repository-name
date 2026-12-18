@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BODY, DRIVE, FUEL, amountUnit, isEV, usd, nf, years } from "@/lib/format";
+import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 import { Silhouette } from "./Silhouette";
@@ -17,7 +17,7 @@ export function CarCard({ car: c }: { car: Car }) {
   return (
     <article className="car">
       <div className="spread">
-        <span className="crumb">{c.brand} › {c.model} › {c.generation}</span>
+        <span className="crumb">{c.brand} › {c.model} › {c.generation}{c.market && <span className={`mkt mkt-${c.market}`}>{MARKET_OF[c.market]}</span>}</span>
         <button className="icon-btn" aria-pressed={fav} aria-label="Обране" onClick={() => toggleFav(c.slug)}>{fav ? "★" : "☆"}</button>
       </div>
       {c.photo

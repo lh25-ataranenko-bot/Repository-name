@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Platform } from "react-native";
 import { api, ApiError, setToken, setUnauthorizedHandler } from "./api";
+import { setFx, type Currency, type Market } from "./format";
 import type { User } from "./types";
 
 interface Store {
@@ -19,6 +20,13 @@ interface Store {
   signIn: (token: string, user: User) => Promise<void>;
   signOut: () => Promise<void>;
   updateUser: (user: User) => void;
+  /** Currency prices are shown in; the catalogue stores US dollars. */
+  currency: Currency;
+  setCurrency: (c: Currency) => void;
+  /** Market the catalogue shows: all, Europe (with Ukraine) or the USA. */
+  market: Market;
+  setMarket: (m: Market) => void;
+  fx: { usd_uah: number; eur_uah: number };
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -39,6 +47,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [favs, setFavs] = useState<string[]>([]);
   const [years, setYears] = useState<Record<string, number>>({});
   const [user, setUser] = useState<User | null>(null);
+  const [currency, setCurrencyState] = useState<Currency>("USD");
+  const [market, setMarketState] = useState<Market>("all");
+  const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
+  setFx(currency, fx.usd_uah, fx.eur_uah);
 
   const persist = (patch: object) =>
     AsyncStorage.getItem(KEY)
@@ -58,6 +71,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (s.compare) setCompareState(s.compare);
         if (s.favs) setFavs(s.favs);
         if (s.years) setYears(s.years);
+        if (["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
+        if (["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
+        api<{ fx?: { usd_uah: number; eur_uah: number } }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); }).catch(() => null);
         const t = await secure.get();
         if (t) {
           setToken(t);
@@ -129,7 +145,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ ready, compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser: (u: User) => { setUser(u); persist({ user: u }); } }}>
+    <Ctx.Provider value={{ ready, compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser: (u: User) => { setUser(u); persist({ user: u }); },
+      currency, setCurrency: (c: Currency) => { setCurrencyState(c); persist({ currency: c }); },
+      market, setMarket: (m: Market) => { setMarketState(m); persist({ market: m }); }, fx }}>
       {children}
     </Ctx.Provider>
   );

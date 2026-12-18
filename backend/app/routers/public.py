@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..schemas import AssistantIn, CheckIn, CompareIn, CustomsIn, ScenariosIn, ParseIn, RatingIn, TcoIn
-from ..services import assistant, customs, listing
+from ..schemas import AssistantIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
+from ..services import assistant, customs, delivery, listing
 from ..services.calc import Credit, Env, Overrides, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
+from ..services.markets import in_market
 from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, comparison_table, load_cars, unit, with_scores
 from ..models import Brand, CarModel
 from ..services.names import NameIndex
@@ -53,6 +54,7 @@ def meta() -> dict[str, Any]:
         "fuel": FUEL, "body": BODY, "drive": DRIVE, "trans": TRANS, "assists": ASSIST, "status": STATUS,
         "categories": CATEGORIES, "presets": PRESETS,
         "env": {**env.__dict__}, "current_year": this_year(), "year_min": MIN_YEAR, "year_max": max_year(),
+        "fx": {"usd_uah": get_settings().usd_rate, "eur_uah": get_settings().eur_rate},
     }
 
 
@@ -98,6 +100,7 @@ def list_cars(
     model: str | None = Query(None, max_length=80),
     year: int | None = Query(None, ge=MIN_YEAR, le=2100),
     in_production: bool = False,
+    market: Literal["all", "eu", "us"] = "all",
     sort: Literal["reliability", "price", "hp", "acc", "cost", "tco"] = "reliability",
     limit: int = Query(48, ge=1, le=200),
     offset: int = Query(0, ge=0),
@@ -105,7 +108,7 @@ def list_cars(
     cars = scored(db)
     q_models = {(h["brand"], h.get("model")) for h in name_index(db).strong(q)} if q and q.strip() else set()
     f = {"q": q, "q_models": q_models, "brand": brand, "model": model, "year": year, "body": body, "fuel": fuel, "trans": trans,
-         "drive": drive, "max_price": max_price, "in_production": in_production}
+         "drive": drive, "max_price": max_price, "in_production": in_production, "market": market}
     found = [c for c in cars if not passes(c, f)]
     if year:
         found = [with_year(c, year) for c in found]
@@ -217,27 +220,32 @@ def brands(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
 
 @router.get("/models")
 def models(db: Session = Depends(get_db), brand: str | None = Query(None, max_length=80),
-           with_specs: bool = False) -> list[dict[str, Any]]:
+           with_specs: bool = False, market: Literal["all", "eu", "us"] = "all") -> list[dict[str, Any]]:
     """Every model since 1990: production years from the directory, generations, modifications and prices
-    from the catalogue. with_specs=true keeps only models with modifications in the catalogue."""
+    from the catalogue. with_specs=true keeps only models with modifications in the catalogue.
+    market=eu|us counts only that market's modifications and keeps only models that have some."""
     def build() -> list[dict[str, Any]]:
         by: dict[tuple[str, str], list[dict[str, Any]]] = {}
         for c in scored(db):
-            by.setdefault((c["brand"], c["model"]), []).append(c)
+            if in_market(c, market):
+                by.setdefault((c["brand"], c["model"]), []).append(c)
         d = directory(db)
-        keys = sorted(set(by) | set(d), key=lambda k: (k[0].casefold(), k[1].casefold()))
+        keys = sorted(set(by) | (set(d) if market == "all" else set()), key=lambda k: (k[0].casefold(), k[1].casefold()))
         return [_directory_row(d.get(k), by.get(k, []), *k) for k in keys]
-    rows = catalog_cache.get(("models",), build)
+    rows = catalog_cache.get(("models", market), build)
     return [r for r in rows if (not brand or r["brand"] == brand) and (not with_specs or r["modifications"])]
 
 
 @router.get("/models/{brand}/{model}")
-def model_page(brand: str, model: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+def model_page(brand: str, model: str, db: Session = Depends(get_db),
+               market: Literal["all", "eu", "us"] = "all") -> dict[str, Any]:
     """One model: generations on a timeline with their modifications. A model known only from the
-    directory comes back with an empty generations list."""
-    cars = [c for c in scored(db) if c["brand"] == brand and c["model"] == model]
+    directory comes back with an empty generations list. market=eu|us keeps that market's modifications;
+    other_markets counts the ones left out."""
+    every = [c for c in scored(db) if c["brand"] == brand and c["model"] == model]
+    cars = [c for c in every if in_market(c, market)]
     d = directory(db).get((brand, model))
-    if not cars and d is None:
+    if not every and d is None:
         raise HTTPException(404, f"Модель {brand} {model} не знайдено в каталозі")
     gens: dict[str, list[dict[str, Any]]] = {}
     for c in cars:
@@ -255,6 +263,7 @@ def model_page(brand: str, model: str, db: Session = Depends(get_db)) -> dict[st
         "most_reliable": max(rel, key=lambda c: c["reliability"])["slug"] if rel else None,
         "cheapest_to_own": min(cheap, key=lambda c: c["tco_5y"])["slug"] if cheap else None,
         "other_models": [r["model"] for r in models(db, brand) if r["model"] != model],
+        "other_markets": len(every) - len(cars),
     }
 
 
@@ -552,6 +561,22 @@ def customs_calc(body: CustomsIn) -> dict[str, Any]:
             fuel=body.fuel, cc=body.cc, battery_kwh=body.battery_kwh, eu_origin=body.eu_origin,
             eur_uah=body.eur_uah, usd_uah=body.usd_uah, current_year=this_year(),
             rates=customs.CustomsRates(**body.rates.model_dump()), include_pension=body.include_pension)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+
+
+@router.get("/delivery/options")
+def delivery_options() -> dict[str, Any]:
+    return delivery.options()
+
+
+@router.post("/delivery")
+def delivery_calc(body: DeliveryIn) -> dict[str, Any]:
+    """Approximate delivery to the Ukrainian border from a US auction or a European country."""
+    try:
+        return delivery.calculate(origin=body.origin, body=body.body, fuel=body.fuel, region=body.region, port=body.port,
+                                  country=body.country, mode=body.mode, usd_uah=body.usd_uah, eur_uah=body.eur_uah,
+                                  rates=delivery.DeliveryRates(**body.rates.model_dump()))
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
 

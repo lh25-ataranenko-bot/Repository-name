@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MissingCar } from "@/components/MissingCar";
 import { api } from "@/lib/api";
 import { BODY, span, usd } from "@/lib/format";
+import { Money } from "@/components/Money";
 
 export const metadata: Metadata = { title: "Марки й моделі", description: "Усі марки й моделі автомобілів, що випускалися з 1990 року: роки випуску, покоління, модифікації й ціни." };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export function ModelTile({ r, withBrand = false }: { r: ModelRow; withBrand?: b
       {r.alias && <span className="small muted">також: {r.alias}</span>}
       <span className="small muted">{span(r.year_from, r.year_to, r.in_production)}{r.bodies.length ? ` · ${r.bodies.map((x) => BODY[x] ?? x).join(", ")}` : ""}</span>
       {r.modifications
-        ? <span className="small"><span className="num">{r.price_min === r.price_max ? usd(r.price_min) : `${usd(r.price_min)} – ${usd(r.price_max)}`}</span> · модифікацій: {r.modifications}</span>
+        ? <span className="small"><span className="num">{r.price_min === r.price_max ? <Money v={r.price_min} /> : <><Money v={r.price_min} /> – <Money v={r.price_max} /></>}</span> · модифікацій: {r.modifications}</span>
         : <span className="small muted">Характеристики ще не додані</span>}
     </Link>
   );

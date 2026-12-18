@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usd } from "@/lib/format";
+import { useStore } from "@/lib/store";
 
 /** Production-year picker: the estimated market price follows the chosen year. */
 export function YearPicker({ slug, years, prices, year, refYear }: {
   slug: string; years: number[]; prices: Record<string, number | null>; year: number | null; refYear: number | null;
 }) {
+  useStore(); // re-render prices when the currency changes
   const router = useRouter();
   if (!years.length) return null;
   const chosen = year ?? refYear ?? years[years.length - 1];

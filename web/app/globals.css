@@ -353,3 +353,42 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
   table.tbl-stack td:first-child, table.tbl-stack td.stack-action{grid-column:1 / -1}
   table.tbl-stack td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted)}
 }
+
+/* header: market and currency switches on their own thin row, calculators in one drop-down */
+.subbar{border-top:1px solid var(--line);background:var(--surface-2)}
+.subbar .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:44px;padding-block:6px}
+.seg-group{display:flex;align-items:center;gap:8px}
+.seg-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);font-weight:500}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.fx-note{margin-left:auto}
+@media (max-width:640px){.fx-note{display:none}.subbar .wrap{justify-content:space-between}.seg button{padding:4px 9px}}
+nav.tabs .menu{position:relative}
+nav.tabs .menu summary{list-style:none;cursor:pointer;padding:8px 11px;border-radius:8px;color:var(--muted);white-space:nowrap;font-weight:500;font-size:14px}
+nav.tabs .menu summary::-webkit-details-marker{display:none}
+nav.tabs .menu summary::after{content:"▾";margin-left:5px;font-size:11px}
+nav.tabs .menu summary:hover,nav.tabs .menu[open] summary{color:var(--ink);background:var(--surface-2)}
+nav.tabs .menu summary[aria-current="page"]{color:var(--ink);background:var(--surface-2);box-shadow:inset 0 -2px 0 var(--needle)}
+.menu-list{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:260px;display:grid;gap:2px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.12)}
+nav.tabs .menu-list a{display:grid;gap:2px;white-space:normal;color:var(--ink)}
+nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
+.tool-flat{display:none}
+@media (min-width:781px){nav.tabs{overflow:visible}}
+/* phones: the menu row scrolls sideways, where a drop-down would be clipped: calculators are plain links there */
+@media (max-width:780px){nav.tabs .menu{display:none}nav.tabs .tool-flat{display:inline-block}}
+.mkt{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap}
+.mkt-us{color:#1d4ed8;border-color:#bfdbfe;background:#eff6ff}
+.mkt-eu{color:#047857;border-color:#a7f3d0;background:#ecfdf5}
+.mkt-both{color:#6d28d9;border-color:#ddd6fe;background:#f5f3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mkt-us,:root:not([data-theme="light"]) .mkt-eu,:root:not([data-theme="light"]) .mkt-both{background:transparent}}
+/* customs: where the car comes from */
+.origin-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.origin-switch button{display:grid;gap:4px;text-align:left;padding:16px 18px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface)}
+.origin-switch button b{font-size:17px}
+.origin-switch button span{font-size:13px;color:var(--muted)}
+.origin-switch button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--surface-2)}
+.stat-main .big-num{color:var(--accent)}
+@media (min-width:1000px){.result-col{position:sticky;top:150px;align-self:start}}
+.origin-switch button{justify-items:start;justify-content:start}

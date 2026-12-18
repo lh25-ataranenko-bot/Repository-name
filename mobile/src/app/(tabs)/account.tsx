@@ -12,6 +12,7 @@ import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car, GarageCar, User } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { MarketCurrency } from "@/components/MarketCurrency";
 
 const TYPES: Record<string, string> = { fuel: "Заправка", service: "ТО", repair: "Ремонт", other: "Інше" };
 
@@ -98,6 +99,10 @@ function Profile() {
           <T v="small" style={{ color: t.accent, fontWeight: "700" }} onPress={async () => { await api("/api/auth/resend-verification", { method: "POST" }); toast("Лист надіслано"); }}>Надіслати лист ще раз</T>
         </Notice>
       )}
+      <Card>
+        <T v="h3">Ринок і валюта</T>
+        <MarketCurrency showRates />
+      </Card>
       <Card>
         <Field label="Ім’я" value={name} onChangeText={setName} maxLength={120} />
         <Button title="Зберегти ім’я" disabled={name === user.name} onPress={saveName} />

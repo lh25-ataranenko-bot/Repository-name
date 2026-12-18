@@ -109,6 +109,8 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
         reasons.append("інший привід")
     if f.get("in_production") and not car.get("in_production"):
         reasons.append("уже не випускається")
+    if f.get("market") in ("eu", "us") and car.get("market") not in (f["market"], "both"):
+        reasons.append("продається на іншому ринку")
     if f.get("brand") and car["brand"] != f["brand"]:
         reasons.append("інша марка")
     if f.get("model") and car["model"] != f["model"]:

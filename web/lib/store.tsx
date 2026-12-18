@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, setToken, setUnauthorizedHandler } from "./api";
+import { setFx, type Currency, type Market } from "./format";
 import type { User } from "./types";
 
 interface Store {
@@ -19,13 +20,20 @@ interface Store {
   updateUser: (user: User) => void;
   toast: (msg: string) => void;
   ready: boolean;
+  /** Currency prices are shown in; the catalogue stores US dollars. */
+  currency: Currency;
+  setCurrency: (c: Currency) => void;
+  /** Market the catalogue shows: all, Europe (with Ukraine) or the USA. */
+  market: Market;
+  setMarket: (m: Market) => void;
+  fx: { usd_uah: number; eur_uah: number };
 }
 
 const Ctx = createContext<Store | null>(null);
 const KEY = "autowise-web-v1";
 const DEFAULT_COMPARE = ["toyota-camry-xv70", "vw-passat-b8-20tdi", "bmw-f30-320d-xdrive"];
 
-function read(): { compare?: string[]; favs?: string[]; token?: string; user?: User; years?: Record<string, number> } {
+function read(): { compare?: string[]; favs?: string[]; token?: string; user?: User; years?: Record<string, number>; currency?: Currency; market?: Market } {
   try {
     return JSON.parse(localStorage.getItem(KEY) || "{}");
   } catch {
@@ -47,6 +55,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [currency, setCurrencyState] = useState<Currency>("USD");
+  const [market, setMarketState] = useState<Market>("all");
+  const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
+  setFx(currency, fx.usd_uah, fx.eur_uah);
 
   const toast = useCallback((m: string) => {
     setMsg(m);
@@ -64,6 +77,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (s.compare) setCompareState(s.compare);
     if (s.favs) setFavs(s.favs);
     if (s.years) setYears(s.years);
+    if (s.currency && ["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
+    if (s.market && ["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
+    api<{ fx?: { usd_uah: number; eur_uah: number } }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); }).catch(() => null);
     if (s.token && s.user) {
       setToken(s.token);
       setUser(s.user);
@@ -123,6 +139,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     write({ years: next });
   };
 
+  const setCurrency = (c: Currency) => { setCurrencyState(c); write({ currency: c }); };
+  const setMarket = (m: Market) => { setMarketState(m); write({ market: m }); };
+
   const updateUser = (u: User) => {
     setUser(u);
     write({ user: u });
@@ -136,7 +155,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser, toast, ready }}>
+    <Ctx.Provider value={{ compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser, toast, ready, currency, setCurrency, market, setMarket, fx }}>
       {children}
       {msg && (
         <div className="toast" role="status">

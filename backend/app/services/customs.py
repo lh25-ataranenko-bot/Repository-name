@@ -66,7 +66,7 @@ def calculate(*, price: float, currency: str, delivery: float, production_year: 
               battery_kwh: float | None, eu_origin: bool, eur_uah: float, usd_uah: float, current_year: int,
               rates: CustomsRates | None = None, include_pension: bool = True) -> dict[str, Any]:
     r = rates or CustomsRates()
-    to_uah = eur_uah if currency == "EUR" else usd_uah
+    to_uah = {"EUR": eur_uah, "UAH": 1.0}.get(currency, usd_uah)
     value_uah = (price + delivery) * to_uah
     duty_pct = 0.0 if eu_origin else r.duty_pct
     duty = value_uah * duty_pct / 100

@@ -1,10 +1,14 @@
+"use client";
+
 import { usd } from "@/lib/format";
+import { useStore } from "@/lib/store";
 
 /**
  * Forecast of what the car will be worth: value(t) = price × (1 − d)^t for t = 0…10 years from purchase.
  * Drawn as an SVG line with one scale for marks and labels.
  */
 export function Residual({ price, dep, buyYear, carYear }: { price: number; dep: number; buyYear: number; carYear: number }) {
+  useStore(); // re-render prices when the currency changes
   const pts = Array.from({ length: 11 }, (_, t) => ({ t, v: price * Math.pow(1 - dep, t) }));
   const W = 640, H = 200, L = 64, R = 16, T = 16, B = 34;
   const x = (t: number) => L + (t / 10) * (W - L - R);

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ModelYearFields, type ModelYear } from "@/components/ModelYearFields";
 import { BODY, FUEL, PRESETS, usd } from "@/lib/format";
+import { useStore } from "@/lib/store";
 
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
 
@@ -50,13 +51,15 @@ export function QuickPick() {
   const [preset, setPreset] = useState("family");
   const [my, setMy] = useState<ModelYear>({ brand: "", model: "", year: "" });
   const [count, setCount] = useState<number | null>(null);
+  const { market } = useStore();
   useEffect(() => {
     const p = new URLSearchParams({ max_price: String(budget), trans });
+    if (market !== "all") p.set("market", market);
     if (body !== "any") p.set("body", body);
     if (fuel !== "any") p.set("fuel", fuel);
     Object.entries(my).forEach(([k, v]) => v && p.set(k, v));
     api<{ count: number }>(`/api/cars?${p}`).then((r) => setCount(r.count)).catch(() => setCount(null));
-  }, [budget, body, fuel, trans, my]);
+  }, [budget, body, fuel, trans, my, market]);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const p = new URLSearchParams({ max_price: String(budget), body, fuel, trans, preset });

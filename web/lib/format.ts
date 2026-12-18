@@ -5,8 +5,36 @@ export const nf = (n: number | null | undefined, d = 0) =>
     ? "—"
     : n.toLocaleString("uk-UA", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-export const usd = (n: number | null | undefined) =>
-  n == null || !Number.isFinite(n) ? "—" : (n < 0 ? "−$" : "$") + nf(Math.abs(Math.round(n)));
+export type Currency = "USD" | "EUR" | "UAH";
+export type Market = "all" | "eu" | "us";
+export const CURRENCIES: [Currency, string, string][] = [["USD", "$", "Долар"], ["EUR", "€", "Євро"], ["UAH", "₴", "Гривня"]];
+export const MARKETS: [Market, string][] = [["all", "Усі"], ["eu", "Європа"], ["us", "Америка"]];
+/** Market label of a modification for cards and car pages. */
+export const MARKET_OF: Record<string, string> = { eu: "Європа", us: "США", both: "Європа і США", other: "Інший ринок" };
+
+/** Prices in the catalogue are in US dollars; the store sets the currency the visitor chose and the rates. */
+const fx = { currency: "USD" as Currency, usd_uah: 41.6, eur_uah: 48.3 };
+export function setFx(currency: Currency, usd_uah?: number, eur_uah?: number) {
+  fx.currency = currency;
+  if (usd_uah) fx.usd_uah = usd_uah;
+  if (eur_uah) fx.eur_uah = eur_uah;
+}
+export const fxRates = () => ({ ...fx });
+/** Converts US dollars into the chosen currency. */
+export const convert = (n: number, to: Currency = fx.currency) =>
+  to === "UAH" ? n * fx.usd_uah : to === "EUR" ? (n * fx.usd_uah) / fx.eur_uah : n;
+/** A price given in US dollars, shown in the currency the visitor chose: $12 300, €10 600 or 512 000 ₴. */
+export const usd = (n: number | null | undefined, to: Currency = fx.currency) => {
+  if (n == null || !Number.isFinite(n)) return "—";
+  const v = convert(n, to);
+  const sign = v < 0 ? "−" : "";
+  const round = to === "UAH" ? Math.round(Math.abs(v) / 100) * 100 : Math.round(Math.abs(v));
+  return to === "UAH" ? `${sign}${nf(round)} ₴` : `${sign}${to === "EUR" ? "€" : "$"}${nf(round)}`;
+};
+/** A sum typed in the chosen currency, back in US dollars (what the API works with). */
+export const toUsd = (n: number, from: Currency = fx.currency) =>
+  from === "UAH" ? n / fx.usd_uah : from === "EUR" ? (n * fx.eur_uah) / fx.usd_uah : n;
+export const curSign = (to: Currency = fx.currency) => (to === "EUR" ? "€" : to === "UAH" ? "₴" : "$");
 
 export const nameOf = (c: Pick<Car, "brand" | "model" | "name">) => `${c.brand} ${c.model} ${c.name}`;
 export const shortOf = (c: Pick<Car, "model" | "name">) => `${c.model} ${c.name}`;

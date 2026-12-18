@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CarCard } from "@/components/CarCard";
+import { ModelGenerations } from "@/components/ModelGenerations";
 import { MissingCar } from "@/components/MissingCar";
 import { api, ApiError } from "@/lib/api";
-import { BODY, FUEL, span, usd } from "@/lib/format";
+import { BODY, FUEL, span } from "@/lib/format";
 import type { Car } from "@/lib/types";
 import { brandHref, modelHref, type ModelRow } from "../../page";
+import { Money } from "@/components/Money";
 
 interface ModelPage extends ModelRow {
   generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[] }[];
@@ -63,9 +64,9 @@ export default async function Model({ params }: { params: Params }) {
 
       {d.modifications > 0 && <>
       <div className="stats">
-        <div className="stat"><span className="label">Ціни</span><span className="big-num">{d.price_min === d.price_max ? usd(d.price_min) : `${usd(d.price_min)} – ${usd(d.price_max)}`}</span><span className="small muted">за роком, до якого належить ціна</span></div>
+        <div className="stat"><span className="label">Ціни</span><span className="big-num">{d.price_min === d.price_max ? <Money v={d.price_min} /> : <><Money v={d.price_min} /> – <Money v={d.price_max} /></>}</span><span className="small muted">за роком, до якого належить ціна</span></div>
         {reliable && <div className="stat"><span className="label">Найнадійніша версія</span><Link href={`/cars/${reliable.slug}`}><b>{reliable.generation} · {reliable.name}</b></Link><span className="small muted">надійність {reliable.reliability}/100</span></div>}
-        {cheap && <div className="stat"><span className="label">Найдешевша у володінні</span><Link href={`/cars/${cheap.slug}`}><b>{cheap.generation} · {cheap.name}</b></Link><span className="small muted">{usd(cheap.tco_5y)} за 5 років</span></div>}
+        {cheap && <div className="stat"><span className="label">Найдешевша у володінні</span><Link href={`/cars/${cheap.slug}`}><b>{cheap.generation} · {cheap.name}</b></Link><span className="small muted"><Money v={cheap.tco_5y} /> за 5 років</span></div>}
       </div>
 
       <section className="panel stack">
@@ -85,15 +86,7 @@ export default async function Model({ params }: { params: Params }) {
         </div>
       </section>
 
-      {[...d.generations_list].reverse().map((g) => (
-        <section key={g.generation} id={`gen-${g.generation.replace(/\W+/g, "-")}`} className="stack" style={{ scrollMarginTop: 80 }}>
-          <div className="spread"><h2>{d.model} {g.generation}</h2><span className="muted">{span(g.year_from, g.year_to, g.in_production)} · {g.modifications.map((c) => BODY[c.body]).filter((v, i, a) => a.indexOf(v) === i).join(", ")}</span></div>
-          <div className="cards">{g.modifications.map((c) => <CarCard key={c.slug} car={c} />)}</div>
-          {g.modifications.length > 1 && (
-            <p className="small"><Link href={`/compare?add=${g.modifications.slice(0, 5).map((c) => c.slug).join(",")}`}>Порівняти модифікації {g.generation}</Link></p>
-          )}
-        </section>
-      ))}
+      <ModelGenerations model={d.model} generations={d.generations_list} />
       </>}
 
       {d.other_models.length > 0 && (

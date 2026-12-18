@@ -68,6 +68,7 @@ class Filters(BaseModel):
     trans: Literal["any", "automatic", "manual"] | None = None
     drive: str | None = None
     in_production: bool = False
+    market: Literal["all", "eu", "us"] = "all"
 
 
 class RatingIn(BaseModel):
@@ -291,17 +292,39 @@ class CustomsRatesIn(BaseModel):
 
 class CustomsIn(BaseModel):
     price: float = Field(gt=0, le=5_000_000)
-    currency: Literal["USD", "EUR"] = "USD"
+    currency: Literal["USD", "EUR", "UAH"] = "USD"
     delivery: float = Field(0, ge=0, le=100_000)
     production_year: Year
     fuel: Literal["petrol", "diesel", "hybrid", "electric", "hydrogen"]
     cc: int | None = Field(None, ge=500, le=9000)
     battery_kwh: float | None = Field(None, ge=1, le=250)
     eu_origin: bool = False
-    eur_uah: float = Field(45.5, gt=0, le=1000)
+    eur_uah: float = Field(48.3, gt=0, le=1000)
     usd_uah: float = Field(41.6, gt=0, le=1000)
     include_pension: bool = True
     rates: CustomsRatesIn = CustomsRatesIn()
+
+
+class DeliveryRatesIn(BaseModel):
+    carrier_base: float = Field(150, ge=0, le=5000)
+    carrier_per_km: float = Field(0.55, ge=0, le=10)
+    fuel_l_per_100km: float = Field(8, ge=0, le=40)
+    fuel_usd_per_l: float = Field(1.85, ge=0, le=10)
+    transit_plates: float = Field(180, ge=0, le=5000)
+    driver_trip: float = Field(150, ge=0, le=5000)
+
+
+class DeliveryIn(BaseModel):
+    origin: Literal["eu", "us"]
+    body: str = Field("sedan", max_length=20)
+    fuel: Literal["petrol", "diesel", "hybrid", "electric", "hydrogen"] = "petrol"
+    region: str = Field("northeast", max_length=20)
+    port: str = Field("klaipeda", max_length=20)
+    country: str = Field("germany", max_length=20)
+    mode: Literal["carrier", "drive"] = "carrier"
+    eur_uah: float = Field(48.3, gt=0, le=1000)
+    usd_uah: float = Field(41.6, gt=0, le=1000)
+    rates: DeliveryRatesIn = DeliveryRatesIn()
 
 
 class ReviewIn(BaseModel):

@@ -6,7 +6,7 @@ import { CarPicker } from "@/components/CarPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { Scenarios, type CreditInput } from "@/components/Scenarios";
 import { api } from "@/lib/api";
-import { COLORS, nf, usd, yearsWord } from "@/lib/format";
+import { COLORS, nf, usd, yearsWord, convert, curSign, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Env, TcoInputs, TcoNumbers, TcoResponse } from "@/lib/types";
 
@@ -16,13 +16,13 @@ const SEG: [keyof TcoNumbers, string, string][] = [
   ["C", "Відсотки за кредитом", "var(--bad)"],
 ];
 const FIELDS: [keyof TcoInputs, string, number][] = [
-  ["price", "Ціна купівлі, $", 100], ["cons", "Витрата на 100 км", 0.1], ["maint", "ТО, $/рік", 10],
-  ["repair", "Ремонти, $/рік", 10], ["ins", "Страхування, $/рік", 10], ["dep_pct", "Знецінення, %/рік", 0.5],
+  ["price", "Ціна купівлі, {c}", 100], ["cons", "Витрата на 100 км", 0.1], ["maint", "ТО, {c}/рік", 10],
+  ["repair", "Ремонти, {c}/рік", 10], ["ins", "Страхування, {c}/рік", 10], ["dep_pct", "Знецінення, %/рік", 0.5],
 ];
 const DEFAULT_ENV: Env = { petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
 
 function Tco() {
-  const { compare, setCompare, toggleCompare, years, setYear, ready } = useStore();
+  const { compare, setCompare, toggleCompare, years, setYear, ready , currency } = useStore();
   const params = useSearchParams();
   const [env, setEnv] = useState<Env>(DEFAULT_ENV);
   const [ov, setOv] = useState<Record<string, Partial<TcoInputs>>>({});
@@ -149,23 +149,29 @@ function Tco() {
                       </select>
                     </td>
                   ))}</tr>
-                  {FIELDS.map(([k, l, step]) => (
+                  {FIELDS.map(([k, label, step]) => {
+                  // money fields are typed in the chosen currency and sent to the API in US dollars
+                  const isMoney = label.includes("{c}");
+                  const l = label.replace("{c}", curSign(currency));
+                  const shown = (v: number | null | undefined) => (v == null ? v : isMoney ? Math.round(convert(v, currency)) : v);
+                  return (
                   <tr key={k}><th scope="row" className="small">{l}</th>{data.results.map((r) => {
-                    const val = ov[r.slug]?.[k] ?? r.defaults[k];
+                    const val = shown(ov[r.slug]?.[k] ?? r.defaults[k]);
                     return (
                       <td key={r.slug} style={{ minWidth: 130 }}>
                         <input type="number" step={step} min={0} value={val ?? ""} placeholder="Немає даних" aria-label={`${l} — ${r.name}`}
                           onChange={(e) => {
                             const o = { ...(ov[r.slug] ?? {}) };
                             if (e.target.value === "") delete o[k];
-                            else o[k] = parseFloat(e.target.value);
+                            else o[k] = isMoney ? toUsd(parseFloat(e.target.value), currency) : parseFloat(e.target.value);
                             setOv({ ...ov, [r.slug]: o });
                           }} />
                         {k === "cons" && <span className="small muted">{r.unit}{!r.consumption_real && ov[r.slug]?.cons == null ? " · паспортна" : ""}</span>}
                       </td>
                     );
                   })}</tr>
-                ))}</tbody>
+                  );
+                })}</tbody>
               </table></div>
               <Scenarios cars={data.results.map((r) => ({ slug: r.slug, name: r.name }))} env={env} years={years} overrides={ov} credit={credit} />
               <p className="small muted">Рік випуску змінює ціну купівлі, страхування й ціну перепродажу. Типові значення взято з каталогу. Страхування за замовчуванням: 3 % від ціни на рік. Ремонти — середня оцінка для цієї модифікації.</p>

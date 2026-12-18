@@ -51,6 +51,7 @@ export interface Car {
   source: string | null;
   updated_at: string | null;
   status: "verified" | "partial" | "unverified";
+  market?: "eu" | "us" | "both" | "other";
   issues: Issue[];
   scores: Scores;
   cost_per_100km: number | null;

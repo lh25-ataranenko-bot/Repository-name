@@ -4,12 +4,14 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CarPicker } from "@/components/CarPicker";
 import { api } from "@/lib/api";
-import { MIN_YEAR, nf, thisYear, usd } from "@/lib/format";
+import { MIN_YEAR, nf, thisYear, usd, convert, curSign, toUsd } from "@/lib/format";
 import type { Car, CheckResponse } from "@/lib/types";
+import { useStore } from "@/lib/store";
 
 const CURRENT_YEAR = thisYear();
 
 function Check() {
+  const { currency } = useStore();
   const p = useSearchParams();
   const [form, setForm] = useState({ slug: p.get("slug") ?? "vw-passat-b8-20tdi", year: 2017, km: 198000, price: 13900, condition: "good", vin: "WVWZZZ3CZHE000000" });
   const [data, setData] = useState<CheckResponse | null>(null);
@@ -63,7 +65,7 @@ function Check() {
           <div className="fields">
             <div className="field"><label htmlFor="c-year">Рік випуску</label><input id="c-year" type="number" min={MIN_YEAR} max={CURRENT_YEAR + 1} value={form.year} onChange={num("year")} /></div>
             <div className="field"><label htmlFor="c-km">Пробіг, км</label><input id="c-km" type="number" min={0} step={1000} value={form.km} onChange={num("km")} /></div>
-            <div className="field"><label htmlFor="c-price">Ціна в оголошенні, $</label><input id="c-price" type="number" min={0} step={100} value={form.price} onChange={num("price")} /></div>
+            <div className="field"><label htmlFor="c-price">Ціна в оголошенні, {curSign(currency)}</label><input id="c-price" type="number" min={0} step={100} value={Math.round(convert(form.price, currency))} onChange={(e) => setForm({ ...form, price: Math.round(toUsd(+e.target.value || 0, currency)) })} /></div>
             <div className="field"><label htmlFor="c-cond">Заявлений стан</label>
               <select id="c-cond" value={form.condition} onChange={(e) => setForm({ ...form, condition: e.target.value })}>
                 <option value="excellent">Відмінний</option><option value="good">Добрий</option><option value="needs">Потребує вкладень</option></select></div>

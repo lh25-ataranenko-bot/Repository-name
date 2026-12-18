@@ -2,19 +2,26 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CURRENCIES, MARKETS, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Bell } from "./Bell";
 
 const LINKS = [
-  ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Моделі"], ["/compare", "Порівняння"], ["/tco", "Калькулятор"], ["/customs", "Розмитнення"],
-  ["/rating", "Рейтинг"], ["/assistant", "AI-помічник"], ["/check", "Аналіз оголошення"],
+  ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Моделі"], ["/compare", "Порівняння"], ["/rating", "Рейтинг"],
+];
+// Calculators are grouped in one menu so the header does not turn into a long row of links.
+const TOOLS = [
+  ["/tco", "Вартість володіння", "Скільки коштує авто за роки"],
+  ["/customs", "Розмитнення і доставка", "З Європи чи США, у трьох валютах"],
+  ["/check", "Аналіз оголошення", "Чи справедлива ціна"],
 ];
 // The account page is reached from the button on the right («Увійти» or the user's name), not from the menu.
 
 export function Header() {
   const path = usePathname();
-  const { compare, user } = useStore();
+  const { compare, user, market, setMarket, currency, setCurrency, fx } = useStore();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  const toolOn = TOOLS.some(([h]) => active(h));
   return (
     <header className={user ? "top signed" : "top"}>
       <div className="wrap">
@@ -33,6 +40,18 @@ export function Header() {
               {href === "/compare" && compare.length > 0 && <span className="badge">{compare.length}</span>}
             </Link>
           ))}
+          <details className="menu" key={path}>
+            <summary aria-current={toolOn ? "page" : undefined}>Калькулятори</summary>
+            <div className="menu-list">
+              {TOOLS.map(([href, label, hint]) => (
+                <Link key={href} href={href} aria-current={active(href) ? "page" : undefined}><b>{label}</b><span>{hint}</span></Link>
+              ))}
+            </div>
+          </details>
+          {TOOLS.map(([href, label]) => (
+            <Link key={href} className="tool-flat" href={href} aria-current={active(href) ? "page" : undefined}>{label}</Link>
+          ))}
+          <Link href="/assistant" aria-current={active("/assistant") ? "page" : undefined}>AI-помічник</Link>
         </nav>
         <div className="acct">
           <Bell />
@@ -41,6 +60,28 @@ export function Header() {
           )}
           {user ? <Link className="btn btn-sm btn-ghost" href="/account">{user.name || user.email}</Link>
                 : <Link className="btn btn-sm" href="/account">Увійти</Link>}
+        </div>
+      </div>
+      <div className="subbar">
+        <div className="wrap">
+          <div className="seg-group">
+            <span className="seg-label" id="mk-label">Ринок</span>
+            <div className="seg" role="group" aria-labelledby="mk-label">
+              {MARKETS.map(([k, l]) => (
+                <button key={k} type="button" aria-pressed={market === k} onClick={() => setMarket(k)}
+                  title={k === "eu" ? "Авто й модифікації європейського та українського ринку" : k === "us" ? "Авто й модифікації ринку США" : "Увесь каталог"}>{l}</button>
+              ))}
+            </div>
+          </div>
+          <div className="seg-group">
+            <span className="seg-label" id="cur-label">Валюта</span>
+            <div className="seg" role="group" aria-labelledby="cur-label">
+              {CURRENCIES.map(([k, s, l]) => (
+                <button key={k} type="button" aria-pressed={currency === k} onClick={() => setCurrency(k)} aria-label={l}>{s} {k}</button>
+              ))}
+            </div>
+          </div>
+          <span className="small muted fx-note">1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴</span>
         </div>
       </div>
     </header>

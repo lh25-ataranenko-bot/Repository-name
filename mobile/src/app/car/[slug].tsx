@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { api, API_BASE } from "@/lib/api";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, Silhouette, T, useToast } from "@/components/ui";
-import { ASSIST, BODY, DRIVE, FUEL, STATUS, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
+import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car, CarPhoto } from "@/lib/types";
@@ -23,7 +23,6 @@ export default function CarScreen() {
     c ? `/api/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}` : null).data;
   const similar = useApi<{ items: (Car & { diff: { price: number | null; tco_5y: number | null } })[] }>(`/api/cars/${encodeURIComponent(slug)}/similar`).data;
   if (!c) return <Screen><Loading error={error} /></Screen>;
-  const st = STATUS[c.status] ?? STATUS.unverified;
   const v = (x: number | null, u = "", d = 0) => (x != null ? `${nf(x, d)}${u ? " " + u : ""}` : "Немає даних");
   const section = (title: string, rows: [string, string][]) => (
     <Card>
@@ -62,7 +61,7 @@ export default function CarScreen() {
           )}
         </View>
       ) : <View style={{ alignItems: "center" }}><Silhouette body={c.body} width={260} /></View>}
-      <Row><Pill text={st[0]} tone={st[1] as "good"} /><T v="muted">{c.source ?? "—"} · {c.updated_at ?? "—"}</T></Row>
+      <Row>{c.market && <Pill text={`Ринок: ${MARKET_OF[c.market]}`} tone="plain" />}<T v="muted">{c.source ?? "—"} · {c.updated_at ?? "—"}</T></Row>
       <Row>
         <Button kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />
         <Button title={fav ? "★ В обраному" : "☆ В обране"} onPress={() => { toggleFav(c.slug); toast(fav ? "Прибрано з обраного" : "Додано в обране"); }} />

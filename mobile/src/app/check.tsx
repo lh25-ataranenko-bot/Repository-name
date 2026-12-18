@@ -4,14 +4,16 @@ import { Pressable, View } from "react-native";
 import { CarPicker } from "@/components/CarPicker";
 import { Card, Chip, Field, inRow, Loading, Notice, Pill, Row, Screen, T } from "@/components/ui";
 import { api } from "@/lib/api";
-import { nf, thisYear, usd } from "@/lib/format";
+import { nf, thisYear, usd, convert, curSign, toUsd } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import type { Car, CheckResponse } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { useStore } from "@/lib/store";
 
 const CURRENT_YEAR = thisYear();
 
 export default function Check() {
+  const { currency } = useStore();
   const t = useTheme();
   const params = useLocalSearchParams<{ slug?: string; year?: string }>();
   const [form, setForm] = useState({ slug: params.slug ?? "vw-passat-b8-20tdi", year: 2017, km: 198000, price: 13900, condition: "good", vin: "WVWZZZ3CZHE000000" });
@@ -51,7 +53,8 @@ export default function Check() {
       <Row style={{ alignItems: "flex-start" }}>
         <Field style={inRow} label="Рік випуску" keyboardType="numeric" value={String(form.year)} onChangeText={num("year")} />
         <Field style={inRow} label="Пробіг, км" keyboardType="numeric" value={String(form.km)} onChangeText={num("km")} />
-        <Field style={inRow} label="Ціна, $" keyboardType="numeric" value={String(form.price)} onChangeText={num("price")} />
+        <Field style={inRow} label={`Ціна, ${curSign(currency)}`} keyboardType="numeric" value={String(Math.round(convert(form.price, currency)))}
+          onChangeText={(v) => setForm({ ...form, price: Math.round(toUsd(parseInt(v, 10) || 0, currency)) })} />
       </Row>
       <Row>{[["excellent", "Відмінний"], ["good", "Добрий"], ["needs", "Потребує вкладень"]].map(([k, l]) => <Chip key={k} label={l} on={form.condition === k} onPress={() => setForm({ ...form, condition: k })} />)}</Row>
       <Field label="VIN (необов’язково)" autoCapitalize="characters" autoCorrect={false} maxLength={20} value={form.vin} onChangeText={(vin) => setForm({ ...form, vin })} />

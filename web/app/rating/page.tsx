@@ -13,7 +13,7 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 function Rating() {
   const p = useSearchParams();
-  const { compare, toggleCompare } = useStore();
+  const { compare, toggleCompare, market } = useStore();
   const [presets, setPresets] = useState<Meta["presets"] | null>(null);
   const [preset, setPreset] = useState(p.get("preset") ?? "family");
   const [w, setW] = useState<Record<CategoryKey, number> | null>(null);
@@ -34,10 +34,10 @@ function Rating() {
   }, []);
   useEffect(() => {
     if (!w) return;
-    const filters = { ...f, year: f.year ? Number(f.year) : null, brand: f.brand || null, model: f.model || null };
+    const filters = { ...f, year: f.year ? Number(f.year) : null, brand: f.brand || null, model: f.model || null, market };
     const t = setTimeout(() => api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } }).then(setData), 150);
     return () => clearTimeout(t);
-  }, [w, f]);
+  }, [w, f, market]);
 
   const choose = (k: string) => { setPreset(k); if (presets) setW({ ...presets[k].w }); };
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
