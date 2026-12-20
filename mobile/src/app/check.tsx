@@ -13,7 +13,7 @@ import { useStore } from "@/lib/store";
 const CURRENT_YEAR = thisYear();
 
 export default function Check() {
-  const { currency } = useStore();
+  const { currency, showPrices } = useStore();
   const t = useTheme();
   const params = useLocalSearchParams<{ slug?: string; year?: string }>();
   const [form, setForm] = useState({ slug: params.slug ?? "vw-passat-b8-20tdi", year: 2017, km: 198000, price: 13900, condition: "good", vin: "WVWZZZ3CZHE000000" });
@@ -24,7 +24,7 @@ export default function Check() {
     api<Car>(`/api/cars/${params.slug}`).then((c) => {
       const want = Number(params.year);
       const year = want && c.years?.includes(want) ? want : c.year_ref ?? CURRENT_YEAR;
-      setForm({ slug: c.slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price_by_year?.[String(year)] ?? c.price ?? 0, condition: "good", vin: "" });
+      setForm({ slug: c.slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price_by_year?.[String(year)] ?? c.price ?? form.price, condition: "good", vin: "" });
     }).catch(() => null);
   }, [params.slug, params.year]);
 
@@ -47,7 +47,7 @@ export default function Check() {
       <T v="muted">Оберіть модифікацію з оголошення і вкажіть рік, пробіг та ціну.</T>
       <CarPicker value={form.slug} onChange={(c) => {
         const year = c.year_ref ?? CURRENT_YEAR;
-        setForm({ slug: c.slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price ?? 0, condition: "good", vin: "" });
+        setForm({ slug: c.slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price ?? form.price, condition: "good", vin: "" });
         setDone({});
       }} />
       <Row style={{ alignItems: "flex-start" }}>
@@ -76,7 +76,7 @@ export default function Check() {
               <T v="small">Оцінка ринку: <T v="small" style={{ fontWeight: "800" }}>{usd(data.market.value)}</T> ({usd(data.market.low)}–{usd(data.market.high)})</T>
               <T v="muted">Очікуваний пробіг: {nf(data.market.expected_km)} км. Поправка за пробіг: {nf(data.market.mileage_adj * 100, 1)} %.</T>
             </Card>
-          ) : <Notice>Немає даних для оцінки ціни цієї модифікації.</Notice>}
+          ) : <Notice>{showPrices ? "Немає даних для оцінки ціни цієї модифікації." : "Оцінку ринкової ціни поки не показуємо: надійних даних про ціни вживаних авто в Україні в нас немає. Нижче — чекліст огляду й типові несправності."}</Notice>}
           <Card>
             <Row style={{ justifyContent: "space-between" }}><T v="h3">Чекліст огляду</T><Pill tone="info" text={`${doneN} з ${all.length}`} /></Row>
             <T v="label">Загальна перевірка</T>{data.checklist.general.map(item)}

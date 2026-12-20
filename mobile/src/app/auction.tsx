@@ -13,12 +13,12 @@ const num = (s: string) => (s.trim() === "" ? null : Math.max(0, Number(s.replac
 
 export default function Auction() {
   const t = useTheme();
-  const { currency, fx } = useStore();
+  const { currency, fx, showPrices } = useStore();
   const [opts, setOpts] = useState<Options | null>(null);
   const [auction, setAuction] = useState<"copart" | "iaai">("copart");
   const [car, setCar] = useState<VinCandidate | null>(null);
   const [vin, setVin] = useState<string | null>(null);
-  const [f, setF] = useState({ year: "", lot: "", state: "NJ", port: "klaipeda", damage: "front", odo: "", retail: "", bid: "", broker: "400", margin: "10" });
+  const [f, setF] = useState({ year: "", lot: "", state: "NJ", port: "klaipeda", damage: "front", odo: "", retail: "", bid: "", market: "", broker: "400", margin: "10" });
   const [runDrive, setRunDrive] = useState(true);
   const [clean, setClean] = useState(false);
   const [res, setRes] = useState<AuctionResult | null>(null);
@@ -31,7 +31,7 @@ export default function Auction() {
       api<AuctionResult>("/api/auction", { method: "POST", json: {
         slug: car.slug, year: num(f.year) || undefined, auction, lot: f.lot.trim() || undefined, vin: vin ?? undefined, state: f.state, port: f.port,
         damage: f.damage, run_drive: runDrive, clean_title: clean, odometer_mi: num(f.odo) ?? undefined, retail_value: num(f.retail) || undefined,
-        bid: num(f.bid) ?? undefined, broker: num(f.broker) ?? 0, margin_pct: Math.min(60, num(f.margin) ?? 0), usd_uah: fx.usd_uah, eur_uah: fx.eur_uah,
+        bid: num(f.bid) ?? undefined, market_price: num(f.market) || undefined, broker: num(f.broker) ?? 0, margin_pct: Math.min(60, num(f.margin) ?? 0), usd_uah: fx.usd_uah, eur_uah: fx.eur_uah,
       } }).then((r) => { setRes(r); setErr(null); }).catch((e: Error) => setErr(e.message));
     }, 300);
     return () => clearTimeout(timer);
@@ -67,6 +67,9 @@ export default function Auction() {
           <Field style={inRow} label="Est. Retail / ACV, $" keyboardType="numeric" value={f.retail} onChangeText={set("retail")} />
           <Field style={inRow} label="Поточна ставка, $" keyboardType="numeric" value={f.bid} onChangeText={set("bid")} />
         </Row>
+        <Field label="Ринкова ціна в Україні, $" keyboardType="numeric" value={f.market} onChangeText={set("market")}
+          placeholder={showPrices ? "оцінимо самі" : "такого ж авто з оголошень"} />
+        <T v="muted">{showPrices ? "Необов’язково: замінить нашу оцінку." : "Потрібна для рекомендованої ставки: ціна такого ж авто в доброму стані."}</T>
         <T v="label">Пошкодження</T>
         <Row>{(opts?.damage ?? []).map((d) => <Chip key={d.key} label={d.label} on={f.damage === d.key} onPress={() => set("damage")(d.key)} />)}</Row>
         <T v="label">Штат майданчика</T>

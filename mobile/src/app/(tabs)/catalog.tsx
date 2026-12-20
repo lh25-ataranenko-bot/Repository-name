@@ -13,6 +13,8 @@ import type { Car, Facets } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
 const SORTS: [string, string][] = [["reliability", "Надійність"], ["price", "Ціна"], ["cost", "Вартість 100 км"], ["tco", "Володіння 5 р."], ["acc", "Розгін"]];
+// without catalogue prices: no price sort, and "tco" orders by yearly running costs
+const SORTS_NO_PRICE: [string, string][] = [["reliability", "Надійність"], ["cost", "Вартість 100 км"], ["tco", "Утримання на рік"], ["acc", "Розгін"]];
 
 export default function Catalog() {
   const t = useTheme();
@@ -24,7 +26,7 @@ export default function Catalog() {
   const [model, setModel] = useState("");
   const [year, setYear] = useState<number | null>(null);
   const [current, setCurrent] = useState(false);
-  const { market } = useStore();
+  const { market, showPrices } = useStore();
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const years = facets?.year_min && facets.year_max
     ? Array.from({ length: facets.year_max - facets.year_min + 1 }, (_, i) => facets.year_max! - i) : [];
@@ -101,7 +103,7 @@ export default function Catalog() {
           {year !== null && <T v="muted">Модифікації, що випускалися у {year} році, з оцінкою ціни для цього року.</T>}
           <Row><Chip label="Будь-яке паливо" on={fuel === "any"} onPress={() => setFuel("any")} />{Object.entries(FUEL).map(([k, v]) => <Chip key={k} label={v} on={fuel === k} onPress={() => setFuel(k)} />)}</Row>
           <Row><Chip label="Будь-який кузов" on={body === "any"} onPress={() => setBody("any")} />{Object.entries(BODY).map(([k, v]) => <Chip key={k} label={v} on={body === k} onPress={() => setBody(k)} />)}</Row>
-          <Row><T v="label">Сортувати:</T>{SORTS.map(([k, v]) => <Chip key={k} label={v} on={sort === k} onPress={() => setSort(k)} />)}</Row>
+          <Row><T v="label">Сортувати:</T>{(showPrices ? SORTS : SORTS_NO_PRICE).map(([k, v]) => <Chip key={k} label={v} on={sort === k} onPress={() => setSort(k)} />)}</Row>
           {data ? <T v="muted">Знайдено: {data.count} з {data.total}</T> : <Loading error={error} />}
         </View>
       }

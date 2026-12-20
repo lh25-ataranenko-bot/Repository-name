@@ -9,7 +9,7 @@ import { Button, Card, ND, Row, Silhouette, T, useToast } from "./ui";
 
 export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode }) {
   const t = useTheme();
-  const { compare, toggleCompare } = useStore();
+  const { compare, toggleCompare, showPrices } = useStore();
   const toast = useToast();
   const inCmp = compare.includes(c.slug);
   const cons = c.cons_real ?? c.cons_pass;
@@ -34,8 +34,13 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
         </Row>
         <Row style={{ justifyContent: "space-between", borderTopWidth: 1, borderTopColor: t.line, paddingTop: 10 }}>
           <View>
-            <T v="num" style={{ fontSize: 19 }}>{(c.for_year ? c.price_for_year : c.price) != null ? usd(c.for_year ? c.price_for_year! : c.price!) : ND}</T>
-            <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
+            {showPrices ? <>
+              <T v="num" style={{ fontSize: 19 }}>{(c.for_year ? c.price_for_year : c.price) != null ? usd(c.for_year ? c.price_for_year! : c.price!) : ND}</T>
+              <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
+            </> : <>
+              <T v="num" style={{ fontSize: 19 }}>{c.running_per_year != null ? usd(c.running_per_year) : ND}</T>
+              <T v="label">утримання на рік, 15 000 км{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
+            </>}
           </View>
           {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />}
         </Row>

@@ -15,7 +15,7 @@ const COL = 150;
 export default function Compare() {
   const t = useTheme();
   const toast = useToast();
-  const { compare, toggleCompare, user, ready, years } = useStore();
+  const { compare, toggleCompare, user, ready, years, showPrices } = useStore();
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const { data, error } = useApi<CompareResult>(ready && compare.length >= 2 ? "/api/compare" : null, { method: "POST", json: { slugs: compare, years: chosen } });
 
@@ -77,7 +77,7 @@ export default function Compare() {
           ))}
         </View>
       </ScrollView>
-      <YearChooser cars={cars.map((c) => ({ slug: c.slug, name: `${c.brand} ${shortOf(c)}`, year_from: c.year_from, year_to: c.year_to, year_ref: c.year_ref }))} />
+      {showPrices && <YearChooser cars={cars.map((c) => ({ slug: c.slug, name: `${c.brand} ${shortOf(c)}`, year_from: c.year_from, year_to: c.year_to, year_ref: c.year_ref }))} />}
       <Card>
         <T v="h3">Оцінки за категоріями</T>
         <Row>{cars.map((c, i) => <Row key={c.slug} style={{ gap: 4 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: seriesColor(t, i) }} /><T v="small">{shortOf(c)}</T></Row>)}</Row>
@@ -90,7 +90,9 @@ export default function Compare() {
             <T v="small" style={{ fontWeight: "700", color: seriesColor(t, i) }}>{nameOf(cars[i])} · {s.score ?? "—"}/100</T>
             {s.leads.length > 0 && <T v="small">+ Найкраще: {s.leads.join(", ")}</T>}
             {s.weak.length > 0 && <T v="small" style={{ color: t.bad }}>− Найслабше: {s.weak.join(", ")}</T>}
-            <T v="muted">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</T>
+            {showPrices
+              ? <T v="muted">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</T>
+              : <T v="muted">Утримання на рік: {cars[i].running_per_year != null ? usd(cars[i].running_per_year!) : "немає даних"}</T>}
           </View>
         ))}
       </Card>

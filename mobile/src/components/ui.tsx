@@ -5,7 +5,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Line, Path } from "react-native-svg";
-import { CATS } from "@/lib/format";
+import { catsFor } from "@/lib/format";
+import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
 import type { Scores } from "@/lib/types";
 
@@ -125,9 +126,10 @@ export function Bar({ value, color, height = 8 }: { value: number | null; color?
 
 export function ScoreBars({ series }: { series: Scores[] }) {
   const t = useTheme();
+  const { showPrices } = useStore();
   return (
     <View style={{ gap: 10 }}>
-      {CATS.map(([k, label]) => (
+      {catsFor(showPrices).map(([k, label]) => (
         <View key={k} style={{ gap: 4 }}>
           <T v="small">{label}</T>
           {series.map((s, i) => (

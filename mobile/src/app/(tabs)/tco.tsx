@@ -2,7 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import { Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
 import { YearChooser } from "@/components/YearChooser";
-import { nf, usd, yearsWord } from "@/lib/format";
+import { convert, curSign, nf, toUsd, usd, yearsWord } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
 import type { Env, TcoNumbers, TcoResponse } from "@/lib/types";
@@ -13,14 +13,17 @@ interface ScenarioRow { label: string; per_month: number; diff_per_month: number
 
 export default function Tco() {
   const t = useTheme();
-  const { compare, ready, years } = useStore(); // also re-renders prices when the currency changes
+  const { compare, ready, years, showPrices, currency } = useStore(); // also re-renders prices when the currency changes
+  // purchase prices typed by the visitor, in US dollars; without catalogue prices the TCO needs them
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  const overrides = Object.fromEntries(Object.entries(prices).filter(([s]) => compare.includes(s)).map(([s, price]) => [s, { price }]));
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const [env, setEnv] = useState<Env>({ petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 });
   const [loan, setLoan] = useState<{ down_payment_pct: number; rate_pct: number; term_months: number } | null>(null);
-  const { data, error } = useApi<TcoResponse>(ready && compare.length ? "/api/tco" : null, { method: "POST", json: { slugs: compare, env, years: chosen, credit: loan } });
+  const { data, error } = useApi<TcoResponse>(ready && compare.length ? "/api/tco" : null, { method: "POST", json: { slugs: compare, env, years: chosen, credit: loan, overrides } });
   const first = compare[0];
   const scen = useApi<{ rows: ScenarioRow[] }>(ready && first ? "/api/tco/scenarios" : null,
-    { method: "POST", json: { slug: first, env, year: years[first] ?? null, credit: loan } }).data;
+    { method: "POST", json: { slug: first, env, year: years[first] ?? null, credit: loan, overrides: overrides[first] ?? {} } }).data;
   const segColors = [t.muted, t.c1, t.c3, t.c2, t.c4, t.line, t.bad];
   const num = (k: keyof Env) => (v: string) => { const n = parseFloat(v.replace(",", ".")); if (Number.isFinite(n) && n >= 0) setEnv({ ...env, [k]: n }); };
   const max = Math.max(1, ...(data?.results ?? []).map((r) => (r.result ? r.result.total : 0)));
@@ -43,7 +46,26 @@ export default function Tco() {
       {!compare.length ? <T v="muted">Додайте автомобілі до порівняння, щоб порахувати витрати.</T> : !data ? <Loading error={error} /> : (
         <>
           {data.comparison && <Notice tone="info">За {env.years} {yearsWord(env.years)} найдешевше обійдеться {byName(data.comparison.cheapest)} — на {usd(data.comparison.difference)} менше, ніж {byName(data.comparison.most_expensive)}.</Notice>}
-          {data.missing.length > 0 && <Notice>Не вистачає даних для розрахунку: {data.missing.map(byName).join(", ")}.</Notice>}
+          {!showPrices && (
+            <Card>
+              <T v="h3">Ціна купівлі</T>
+              <T v="muted">Ринкових цін у каталозі поки немає: введіть, за скільки купуєте кожне авто. Від ціни рахуються знецінення, страхування й ціна перепродажу.</T>
+              {data.results.map((r) => (
+                <Field key={r.slug} label={`${r.name}, ${curSign(currency)}`} keyboardType="numeric" placeholder="Наприклад, 20000"
+                  value={prices[r.slug] != null ? String(Math.round(convert(prices[r.slug], currency))) : ""}
+                  onChangeText={(v) => {
+                    const n = parseFloat(v.replace(/\s/g, "").replace(",", "."));
+                    const next = { ...prices };
+                    if (Number.isFinite(n) && n > 0) next[r.slug] = toUsd(n, currency); else delete next[r.slug];
+                    setPrices(next);
+                  }} />
+              ))}
+            </Card>
+          )}
+          {(() => {
+            const miss = showPrices ? data.missing : data.missing.filter((m) => prices[m] != null);
+            return miss.length > 0 && <Notice>Не вистачає даних для розрахунку: {miss.map(byName).join(", ")}.</Notice>;
+          })()}
           <Row>{SEG.map(([k, l], i) => <Row key={k} style={{ gap: 4 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: segColors[i] }} /><T v="label">{l}</T></Row>)}</Row>
           <Card>
             <Row style={{ justifyContent: "space-between" }}><T v="h3">Кредит</T>
@@ -73,7 +95,7 @@ export default function Tco() {
                   {r.result.credit && <T v="small">Кредит: {usd(r.result.credit.monthly_payment)} на місяць, відсотки за час володіння {usd(r.result.C)}</T>}
                   <T v="muted">Купівля {usd(r.result.P)} · пальне {usd(r.result.F)} · ТО {usd(r.result.M)} · ремонти {usd(r.result.R)} · страхування {usd(r.result.I)} · перепродаж −{usd(r.result.S)}{r.consumption_real ? "" : " · витрата паспортна"}{r.estimated?.length ? " · ТО й ремонти ≈ оцінка за класом авто" : ""}</T>
                 </>
-              ) : <T v="muted">Немає даних для розрахунку</T>}
+              ) : <T v="muted">{!showPrices && prices[r.slug] == null ? "Введіть ціну купівлі вище" : "Немає даних для розрахунку"}</T>}
             </Card>
           ))}
           {scen && data.results[0] && (

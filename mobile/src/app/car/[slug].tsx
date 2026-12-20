@@ -15,13 +15,13 @@ export default function CarScreen() {
   const [year, setYear] = useState<number | null>(yearParam ? Number(yearParam) : null);
   const t = useTheme();
   const toast = useToast();
-  const { compare, toggleCompare, setCompare, setYear: setCarYear, favs, toggleFav } = useStore();
+  const { compare, toggleCompare, setCompare, setYear: setCarYear, favs, toggleFav, showPrices } = useStore();
   const { data: c, error } = useApi<Car>(`/api/cars/${encodeURIComponent(slug)}`);
   useEffect(() => { api(`/api/cars/${encodeURIComponent(slug)}/view`, { method: "POST" }).catch(() => null); }, [slug]);
   const photos = useApi<CarPhoto[]>(`/api/cars/${encodeURIComponent(slug)}/photos`).data ?? [];
   const family = useApi<{ generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[] }[] }>(
     c ? `/api/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}` : null).data;
-  const similar = useApi<{ items: (Car & { diff: { price: number | null; tco_5y: number | null } })[] }>(`/api/cars/${encodeURIComponent(slug)}/similar`).data;
+  const similar = useApi<{ items: (Car & { diff: { price: number | null; tco_5y: number | null; running_per_year?: number | null } })[] }>(`/api/cars/${encodeURIComponent(slug)}/similar`).data;
   if (!c) return <Screen><Loading error={error} /></Screen>;
   const ND = "Немає даних";
   const v = (x: number | null, u = "", d = 0) => (x != null ? `${nf(x, d)}${u ? " " + u : ""}` : ND);
@@ -75,7 +75,7 @@ export default function CarScreen() {
         <Button title="Перевірити оголошення" onPress={() => router.push({ pathname: "/check", params: year ? { slug: c.slug, year: String(year) } : { slug: c.slug } })} />
         <Button title="Розмитнення" onPress={() => router.push({ pathname: "/customs", params: year ? { slug: c.slug, year: String(year) } : { slug: c.slug } })} />
       </Row>
-      {(c.years?.length ?? 0) > 0 && (
+      {showPrices && (c.years?.length ?? 0) > 0 && (
         <Card>
           <T v="h3">Ціна за роком випуску</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -86,9 +86,11 @@ export default function CarScreen() {
         </Card>
       )}
       <Row style={{ justifyContent: "space-between" }}>
-        <View><T v="label">Ціна ({year ?? c.year_ref} р.)</T><T v="num">{usd(year ? c.price_by_year?.[String(year)] ?? null : c.price)}</T></View>
+        {showPrices && <View><T v="label">Ціна ({year ?? c.year_ref} р.)</T><T v="num">{usd(year ? c.price_by_year?.[String(year)] ?? null : c.price)}</T></View>}
         <View><T v="label">100 км</T><T v="num">{c.cost_per_100km != null ? `$${nf(c.cost_per_100km, 2)}` : "—"}</T></View>
-        <View><T v="label">5 років</T><T v="num">{usd(c.tco_5y)}</T></View>
+        {showPrices
+          ? <View><T v="label">5 років</T><T v="num">{usd(c.tco_5y)}</T></View>
+          : <View><T v="label">Утримання на рік</T><T v="num">{usd(c.running_per_year ?? null)}</T></View>}
       </Row>
       {(() => {
         const y = year ?? c.year_ref;
@@ -132,13 +134,15 @@ export default function CarScreen() {
       )}
       {similar && similar.items.length > 0 && (
         <Card>
-          <T v="h3">Схожі за класом і ціною</T>
-          <T v="muted">Інші моделі того ж типу кузова з ціною в межах ±30 %.</T>
+          <T v="h3">{showPrices ? "Схожі за класом і ціною" : "Схожі за класом"}</T>
+          <T v="muted">{showPrices ? "Інші моделі того ж типу кузова з ціною в межах ±30 %." : "Інші моделі того ж типу кузова, схожі за розміром, потужністю й роками випуску."}</T>
           {similar.items.map((s) => (
             <Pressable key={s.slug} accessibilityRole="link" onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: s.slug } })}
               style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
               <T style={{ fontWeight: "700" }}>{s.brand} {s.model} {s.name}</T>
-              <T v="small">{usd(s.price)} · володіння 5 р.: {usd(s.tco_5y)}{s.diff.tco_5y != null ? ` (${s.diff.tco_5y < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.tco_5y))})` : ""} · надійність {s.reliability ?? "—"}</T>
+              {showPrices
+                ? <T v="small">{usd(s.price)} · володіння 5 р.: {usd(s.tco_5y)}{s.diff.tco_5y != null ? ` (${s.diff.tco_5y < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.tco_5y))})` : ""} · надійність {s.reliability ?? "—"}</T>
+                : <T v="small">утримання {usd(s.running_per_year ?? null)}/рік{s.diff.running_per_year != null && Math.abs(s.diff.running_per_year) >= 0.5 ? ` (${s.diff.running_per_year < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.running_per_year))})` : ""} · надійність {s.reliability ?? "—"} · {s.hp != null ? `${nf(s.hp)} к.с.` : "—"}</T>}
             </Pressable>
           ))}
         </Card>

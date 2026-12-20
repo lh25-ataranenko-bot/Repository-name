@@ -27,6 +27,8 @@ interface Store {
   market: Market;
   setMarket: (m: Market) => void;
   fx: { usd_uah: number; eur_uah: number };
+  /** Whether the API shows catalogue list prices (off by default: they mislead for used cars). */
+  showPrices: boolean;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -50,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("USD");
   const [market, setMarketState] = useState<Market>("all");
   const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  const [showPrices, setShowPrices] = useState(false);
   // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
   setFx(currency, fx.usd_uah, fx.eur_uah);
 
@@ -73,7 +76,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (s.years) setYears(s.years);
         if (["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
         if (["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
-        api<{ fx?: { usd_uah: number; eur_uah: number } }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); }).catch(() => null);
+        api<{ fx?: { usd_uah: number; eur_uah: number }; show_prices?: boolean }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); setShowPrices(!!m.show_prices); }).catch(() => null);
         const t = await secure.get();
         if (t) {
           setToken(t);
@@ -147,7 +150,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={{ ready, compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser: (u: User) => { setUser(u); persist({ user: u }); },
       currency, setCurrency: (c: Currency) => { setCurrencyState(c); persist({ currency: c }); },
-      market, setMarket: (m: Market) => { setMarketState(m); persist({ market: m }); }, fx }}>
+      market, setMarket: (m: Market) => { setMarketState(m); persist({ market: m }); }, fx, showPrices }}>
       {children}
     </Ctx.Provider>
   );
