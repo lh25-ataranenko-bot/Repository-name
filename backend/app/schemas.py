@@ -187,8 +187,8 @@ class CarFields(BaseModel):
     fuel: FuelT | None = None
     engine_code: str | None = Field(None, max_length=80)
     displacement: int | None = Field(None, ge=500, le=9000)
-    hp: int | None = Field(None, ge=30, le=2500)  # electric hypercars reach ~2000 hp
-    torque: int | None = Field(None, ge=50, le=3600)
+    hp: int | None = Field(None, ge=18, le=2500)  # from the 24 hp Fiat 126 to ~2000 hp electric hypercars
+    torque: int | None = Field(None, ge=30, le=3600)
     transmission: str | None = Field(None, max_length=80)
     trans_type: TransT | None = None
     drive: DriveT | None = None

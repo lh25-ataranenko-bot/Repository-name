@@ -297,6 +297,11 @@
    "alias": ""
   },
   {
+   "name": "Geo",
+   "country": "США",
+   "alias": ""
+  },
+  {
    "name": "GMC",
    "country": "США",
    "alias": ""
@@ -1003,7 +1008,7 @@
    "name": "NSX",
    "alias": null,
    "year_from": 1990,
-   "year_to": 2005,
+   "year_to": 2022,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -1623,7 +1628,7 @@
    "name": "DBS",
    "alias": null,
    "year_from": 2007,
-   "year_to": 2012,
+   "year_to": 2024,
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q181496"
@@ -1683,7 +1688,7 @@
    "name": "Virage",
    "alias": null,
    "year_from": 1988,
-   "year_to": 2000,
+   "year_to": 2012,
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q750056"
@@ -2253,7 +2258,7 @@
    "name": "Brooklands",
    "alias": null,
    "year_from": 1992,
-   "year_to": 1998,
+   "year_to": 2011,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q818283"
@@ -2403,7 +2408,7 @@
    "name": "6 Series",
    "alias": null,
    "year_from": 1976,
-   "year_to": 2019,
+   "year_to": 2023,
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q796427"
@@ -3059,6 +3064,26 @@
    "wikidata": null
   },
   {
+   "brand": "Buick",
+   "name": "Riviera",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1999,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Buick",
+   "name": "Roadmaster",
+   "alias": null,
+   "year_from": 1991,
+   "year_to": 1996,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "BYD",
    "name": "Atto 2",
    "alias": null,
@@ -3545,6 +3570,16 @@
    "year_from": 2025,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Cadillac",
+   "name": "Fleetwood",
+   "alias": null,
+   "year_from": 1993,
+   "year_to": 1996,
+   "body": "sedan",
    "years_note": null,
    "wikidata": null
   },
@@ -4153,7 +4188,7 @@
    "name": "Cobalt",
    "alias": null,
    "year_from": 2004,
-   "year_to": 2010,
+   "year_to": 2016,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q877345"
@@ -4271,7 +4306,7 @@
   {
    "brand": "Chevrolet",
    "name": "Lacetti",
-   "alias": null,
+   "alias": "Nubira/Optra",
    "year_from": 2004,
    "year_to": 2013,
    "body": "sedan",
@@ -4371,7 +4406,7 @@
   {
    "brand": "Chevrolet",
    "name": "Spark",
-   "alias": null,
+   "alias": "Matiz",
    "year_from": 1998,
    "year_to": 2022,
    "body": "hatch",
@@ -4629,6 +4664,36 @@
    "wikidata": null
   },
   {
+   "brand": "Chevrolet",
+   "name": "Metro",
+   "alias": null,
+   "year_from": 1998,
+   "year_to": 2001,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chevrolet",
+   "name": "Prizm",
+   "alias": null,
+   "year_from": 1998,
+   "year_to": 2002,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chevrolet",
+   "name": "C/K",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1999,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Chrysler",
    "name": "200",
    "alias": null,
@@ -4804,6 +4869,36 @@
    "alias": null,
    "year_from": 1990,
    "year_to": 1995,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chrysler",
+   "name": "Cirrus",
+   "alias": null,
+   "year_from": 1995,
+   "year_to": 2000,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chrysler",
+   "name": "LeBaron",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1995,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Chrysler",
+   "name": "Imperial",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -5993,7 +6088,7 @@
    "name": "Ram",
    "alias": null,
    "year_from": 1981,
-   "year_to": 2010,
+   "year_to": 2018,
    "body": "pickup",
    "years_note": null,
    "wikidata": "Q1211586"
@@ -6027,6 +6122,56 @@
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q644430"
+  },
+  {
+   "brand": "Dodge",
+   "name": "Shadow",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dodge",
+   "name": "Spirit",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1995,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dodge",
+   "name": "Dynasty",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dodge",
+   "name": "Daytona",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dodge",
+   "name": "Colt",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Dongfeng",
@@ -6245,6 +6390,16 @@
    "year_from": 1995,
    "year_to": 1998,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Eagle",
+   "name": "Vision",
+   "alias": null,
+   "year_from": 1993,
+   "year_to": 1997,
+   "body": "sedan",
    "years_note": null,
    "wikidata": null
   },
@@ -6523,7 +6678,7 @@
    "name": "LaFerrari",
    "alias": null,
    "year_from": 2013,
-   "year_to": 2016,
+   "year_to": 2018,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -6571,7 +6726,7 @@
   {
    "brand": "Ferrari",
    "name": "512 TR",
-   "alias": null,
+   "alias": "512 M",
    "year_from": 1992,
    "year_to": 1996,
    "body": "coupe",
@@ -7145,6 +7300,26 @@
    "year_from": 2023,
    "year_to": null,
    "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Fiat",
+   "name": "126",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 2000,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Fiat",
+   "name": "Topolino",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
@@ -7749,6 +7924,66 @@
    "wikidata": null
   },
   {
+   "brand": "Ford",
+   "name": "Aspire",
+   "alias": null,
+   "year_from": 1994,
+   "year_to": 1997,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ford",
+   "name": "Festiva",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ford",
+   "name": "Tempo",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ford",
+   "name": "ZX2",
+   "alias": null,
+   "year_from": 1997,
+   "year_to": 2003,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ford",
+   "name": "Aerostar",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1997,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Ford",
+   "name": "E-Series",
+   "alias": null,
+   "year_from": 1992,
+   "year_to": 2014,
+   "body": "van",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Foton",
    "name": "Tunland",
    "alias": null,
@@ -8219,6 +8454,46 @@
    "wikidata": "Q83111765"
   },
   {
+   "brand": "Geo",
+   "name": "Metro",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1997,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geo",
+   "name": "Prizm",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1997,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geo",
+   "name": "Storm",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Geo",
+   "name": "Tracker",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1997,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "GMC",
    "name": "Acadia",
    "alias": null,
@@ -8327,6 +8602,16 @@
    "body": "crossover",
    "years_note": null,
    "wikidata": "Q1485965"
+  },
+  {
+   "brand": "GMC",
+   "name": "Suburban",
+   "alias": null,
+   "year_from": 1992,
+   "year_to": 1999,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
   },
   {
    "brand": "Gordon Murray",
@@ -9211,7 +9496,7 @@
   {
    "brand": "Honda",
    "name": "CR-X",
-   "alias": null,
+   "alias": "del Sol",
    "year_from": 1990,
    "year_to": 1991,
    "body": "coupe",
@@ -9461,7 +9746,7 @@
   {
    "brand": "Hyundai",
    "name": "H-1",
-   "alias": "Starex",
+   "alias": "Starex/i800/Satellite",
    "year_from": 1997,
    "year_to": 2021,
    "body": "minivan",
@@ -9593,7 +9878,7 @@
    "name": "Kona Electric",
    "alias": null,
    "year_from": 2018,
-   "year_to": 2023,
+   "year_to": 2024,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -9631,7 +9916,7 @@
   {
    "brand": "Hyundai",
    "name": "Pony",
-   "alias": null,
+   "alias": "Excel",
    "year_from": 1975,
    "year_to": 1994,
    "body": "hatch",
@@ -9895,6 +10180,16 @@
    "year_from": 2018,
    "year_to": null,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Hyundai",
+   "name": "Entourage",
+   "alias": null,
+   "year_from": 2007,
+   "year_to": 2009,
+   "body": "minivan",
    "years_note": null,
    "wikidata": null
   },
@@ -10265,6 +10560,26 @@
    "year_from": 2004,
    "year_to": 2013,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Isuzu",
+   "name": "Impulse",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Isuzu",
+   "name": "Stylus",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "sedan",
    "years_note": null,
    "wikidata": null
   },
@@ -10689,6 +11004,16 @@
    "wikidata": null
   },
   {
+   "brand": "Jeep",
+   "name": "Comanche",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Jetour",
    "name": "Dashing",
    "alias": null,
@@ -10801,7 +11126,7 @@
   {
    "brand": "Kia",
    "name": "Carens",
-   "alias": null,
+   "alias": "Rondo",
    "year_from": 1999,
    "year_to": null,
    "body": "minivan",
@@ -10961,7 +11286,7 @@
   {
    "brand": "Kia",
    "name": "Niro EV",
-   "alias": null,
+   "alias": "e-Niro",
    "year_from": 2019,
    "year_to": 2022,
    "body": "crossover",
@@ -10971,7 +11296,7 @@
   {
    "brand": "Kia",
    "name": "Opirus",
-   "alias": null,
+   "alias": "Amanti",
    "year_from": 2003,
    "year_to": 2011,
    "body": "sedan",
@@ -11093,7 +11418,7 @@
    "name": "Spectra",
    "alias": null,
    "year_from": 2000,
-   "year_to": 2009,
+   "year_to": 2011,
    "body": "sedan",
    "years_note": null,
    "wikidata": "Q486890"
@@ -11751,7 +12076,7 @@
   {
    "brand": "Land Rover",
    "name": "Discovery",
-   "alias": null,
+   "alias": "LR3/LR4",
    "year_from": 1989,
    "year_to": null,
    "body": "crossover",
@@ -11771,7 +12096,7 @@
   {
    "brand": "Land Rover",
    "name": "Freelander",
-   "alias": null,
+   "alias": "LR2",
    "year_from": 1997,
    "year_to": 2014,
    "body": "crossover",
@@ -12409,6 +12734,16 @@
    "wikidata": "Q696344"
   },
   {
+   "brand": "Lincoln",
+   "name": "Blackwood",
+   "alias": null,
+   "year_from": 2002,
+   "year_to": 2002,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Lotus",
    "name": "Elan",
    "alias": null,
@@ -13001,7 +13336,7 @@
   {
    "brand": "Mazda",
    "name": "2",
-   "alias": null,
+   "alias": "Mazda2",
    "year_from": 2002,
    "year_to": null,
    "body": "hatch",
@@ -13011,7 +13346,7 @@
   {
    "brand": "Mazda",
    "name": "3",
-   "alias": null,
+   "alias": "Mazda3",
    "year_from": 2003,
    "year_to": null,
    "body": "hatch",
@@ -13031,7 +13366,7 @@
   {
    "brand": "Mazda",
    "name": "5",
-   "alias": "Premacy",
+   "alias": "Premacy/Mazda5",
    "year_from": 1999,
    "year_to": 2018,
    "body": "minivan",
@@ -13183,7 +13518,7 @@
    "name": "Demio",
    "alias": null,
    "year_from": 1996,
-   "year_to": 2002,
+   "year_to": 2007,
    "body": "hatch",
    "years_note": null,
    "wikidata": "Q500052"
@@ -13394,6 +13729,16 @@
    "alias": null,
    "year_from": 2016,
    "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mazda",
+   "name": "Navajo",
+   "alias": null,
+   "year_from": 1991,
+   "year_to": 1994,
    "body": "crossover",
    "years_note": null,
    "wikidata": null
@@ -13981,7 +14326,7 @@
   {
    "brand": "Mercedes-Benz",
    "name": "Vito",
-   "alias": null,
+   "alias": "Metris",
    "year_from": 1996,
    "year_to": null,
    "body": "van",
@@ -14035,6 +14380,16 @@
    "year_from": 2026,
    "year_to": null,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mercedes-Benz",
+   "name": "AMG GT 4-Door",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": null,
+   "body": "liftback",
    "years_note": null,
    "wikidata": null
   },
@@ -14154,6 +14509,26 @@
    "alias": null,
    "year_from": 2003,
    "year_to": 2004,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mercury",
+   "name": "Capri",
+   "alias": null,
+   "year_from": 1991,
+   "year_to": 1994,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Mercury",
+   "name": "Topaz",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -14441,7 +14816,7 @@
   {
    "brand": "Mini",
    "name": "Hatch",
-   "alias": "Cooper",
+   "alias": "Cooper/Hardtop",
    "year_from": 2001,
    "year_to": null,
    "body": "hatch",
@@ -14561,7 +14936,7 @@
   {
    "brand": "Mitsubishi",
    "name": "L200",
-   "alias": "Triton",
+   "alias": "Triton/Mighty Max",
    "year_from": 1978,
    "year_to": null,
    "body": "pickup",
@@ -14611,7 +14986,7 @@
   {
    "brand": "Mitsubishi",
    "name": "Pajero",
-   "alias": null,
+   "alias": "Montero",
    "year_from": 1982,
    "year_to": 2021,
    "body": "crossover",
@@ -14631,7 +15006,7 @@
   {
    "brand": "Mitsubishi",
    "name": "Pajero Sport",
-   "alias": null,
+   "alias": "Montero Sport",
    "year_from": 1996,
    "year_to": null,
    "body": "crossover",
@@ -14681,7 +15056,7 @@
   {
    "brand": "Mitsubishi",
    "name": "Space Wagon",
-   "alias": null,
+   "alias": "Expo",
    "year_from": 1983,
    "year_to": 2004,
    "body": "minivan",
@@ -14844,6 +15219,16 @@
    "alias": null,
    "year_from": 2004,
    "year_to": 2019,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Morgan",
+   "name": "Plus Six",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": 2023,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -15031,7 +15416,7 @@
   {
    "brand": "Nissan",
    "name": "100NX",
-   "alias": null,
+   "alias": "NX",
    "year_from": 1990,
    "year_to": 1996,
    "body": "coupe",
@@ -15041,7 +15426,7 @@
   {
    "brand": "Nissan",
    "name": "200SX",
-   "alias": null,
+   "alias": "240SX/Silvia",
    "year_from": 1988,
    "year_to": 2002,
    "body": "coupe",
@@ -15461,7 +15846,7 @@
   {
    "brand": "Nissan",
    "name": "Z",
-   "alias": null,
+   "alias": "400Z/Fairlady Z",
    "year_from": 2022,
    "year_to": null,
    "body": "coupe",
@@ -15639,6 +16024,16 @@
    "wikidata": null
   },
   {
+   "brand": "Nissan",
+   "name": "Stanza",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Noble",
    "name": "M600",
    "alias": null,
@@ -15695,6 +16090,86 @@
    "year_from": 1996,
    "year_to": 2004,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "88",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1999,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "98",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1996,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "Achieva",
+   "alias": null,
+   "year_from": 1992,
+   "year_to": 1998,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "Cutlass Ciera",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1996,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "Cutlass Supreme",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1997,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "Cutlass",
+   "alias": null,
+   "year_from": 1997,
+   "year_to": 1999,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "LSS",
+   "alias": null,
+   "year_from": 1996,
+   "year_to": 1999,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Oldsmobile",
+   "name": "Toronado",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },
@@ -16085,6 +16560,16 @@
    "year_from": 1990,
    "year_to": 1993,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Opel",
+   "name": "Rocks-e",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
@@ -16749,6 +17234,36 @@
    "wikidata": null
   },
   {
+   "brand": "Plymouth",
+   "name": "Prowler",
+   "alias": null,
+   "year_from": 1997,
+   "year_to": 2002,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Plymouth",
+   "name": "Acclaim",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1995,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Plymouth",
+   "name": "Sundance",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Polestar",
    "name": "1",
    "alias": null,
@@ -16959,6 +17474,26 @@
    "wikidata": null
   },
   {
+   "brand": "Pontiac",
+   "name": "LeMans",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1993,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Pontiac",
+   "name": "Sunbird",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Porsche",
    "name": "911",
    "alias": null,
@@ -17011,7 +17546,7 @@
   {
    "brand": "Porsche",
    "name": "Boxster",
-   "alias": null,
+   "alias": "718 Boxster",
    "year_from": 1996,
    "year_to": null,
    "body": "cabrio",
@@ -17041,7 +17576,7 @@
   {
    "brand": "Porsche",
    "name": "Cayman",
-   "alias": null,
+   "alias": "718 Cayman",
    "year_from": 2005,
    "year_to": null,
    "body": "coupe",
@@ -18089,6 +18624,16 @@
    "wikidata": null
   },
   {
+   "brand": "Rolls-Royce",
+   "name": "Silver Dawn",
+   "alias": null,
+   "year_from": 1995,
+   "year_to": 1998,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Rover",
    "name": "200",
    "alias": null,
@@ -18891,7 +19436,7 @@
   {
    "brand": "Smart",
    "name": "Fortwo",
-   "alias": null,
+   "alias": "City Coupe",
    "year_from": 1998,
    "year_to": 2024,
    "body": "hatch",
@@ -19051,7 +19596,7 @@
   {
    "brand": "Subaru",
    "name": "B9 Tribeca",
-   "alias": null,
+   "alias": "Tribeca",
    "year_from": 2005,
    "year_to": 2014,
    "body": "crossover",
@@ -19269,6 +19814,16 @@
    "wikidata": null
   },
   {
+   "brand": "Subaru",
+   "name": "Loyale",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1994,
+   "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Suzuki",
    "name": "Across",
    "alias": null,
@@ -19291,7 +19846,7 @@
   {
    "brand": "Suzuki",
    "name": "Baleno",
-   "alias": null,
+   "alias": "Esteem",
    "year_from": 1995,
    "year_to": null,
    "body": "hatch",
@@ -19361,7 +19916,7 @@
   {
    "brand": "Suzuki",
    "name": "Liana",
-   "alias": null,
+   "alias": "Aerio",
    "year_from": 2001,
    "year_to": 2007,
    "body": "hatch",
@@ -19431,7 +19986,7 @@
   {
    "brand": "Suzuki",
    "name": "Vitara",
-   "alias": null,
+   "alias": "Sidekick/Escudo",
    "year_from": 1988,
    "year_to": null,
    "body": "crossover",
@@ -20131,7 +20686,7 @@
   {
    "brand": "Toyota",
    "name": "Camry Solara",
-   "alias": null,
+   "alias": "Solara",
    "year_from": 1998,
    "year_to": 2008,
    "body": "coupe",
@@ -20441,7 +20996,7 @@
   {
    "brand": "Toyota",
    "name": "Previa",
-   "alias": null,
+   "alias": "Estima",
    "year_from": 1990,
    "year_to": 2019,
    "body": "minivan",
@@ -20889,6 +21444,36 @@
    "wikidata": null
   },
   {
+   "brand": "Toyota",
+   "name": "Cressida",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "T100",
+   "alias": null,
+   "year_from": 1993,
+   "year_to": 1998,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "Aurion",
+   "alias": null,
+   "year_from": 2006,
+   "year_to": 2017,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "TVR",
    "name": "Cerbera",
    "alias": null,
@@ -21201,7 +21786,7 @@
   {
    "brand": "Volkswagen",
    "name": "Golf",
-   "alias": null,
+   "alias": "Rabbit",
    "year_from": 1974,
    "year_to": null,
    "body": "hatch",
@@ -21481,7 +22066,7 @@
   {
    "brand": "Volkswagen",
    "name": "Transporter",
-   "alias": null,
+   "alias": "Eurovan",
    "year_from": 1950,
    "year_to": null,
    "body": "van",
@@ -21959,6 +22544,26 @@
    "wikidata": null
   },
   {
+   "brand": "Volvo",
+   "name": "740",
+   "alias": null,
+   "year_from": 1990,
+   "year_to": 1992,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Volvo",
+   "name": "EM90",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Voyah",
    "name": "Dream",
    "alias": null,
@@ -22414,6 +23019,26 @@
    "alias": null,
    "year_from": 2009,
    "year_to": 2017,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Zenvo",
+   "name": "TS1 GT",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": 2019,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Zenvo",
+   "name": "TSR-S",
+   "alias": null,
+   "year_from": 2019,
+   "year_to": null,
    "body": "coupe",
    "years_note": null,
    "wikidata": null

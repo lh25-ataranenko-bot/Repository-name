@@ -34,3 +34,12 @@ https://cdla.dev/permissive-2-0/ . Ця ліцензія дозволяє вик
 [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/), а також власних
 таблиць AutoWise для європейських форматів (`backend/scripts/vin/manual.py`). Файл `vin_vds.json` — похідний твір і
 поширюється під тією ж ліцензією CC BY-SA 4.0.
+
+## Звірка каталогу (грудень 2026)
+
+Повноту довідника звірено з двома відкритими наборами:
+[us-car-models-data](https://github.com/abhionlyone/us-car-models-data) (моделі ринку США 1992–2026, CC BY 4.0) і
+дампом autoevolution.com [automobile-models-and-specs](https://github.com/ilyasozkurt/automobile-models-and-specs)
+(124 марки, 7207 поколінь, ~30 тис. двигунів станом на жовтень 2024; ліцензію в репозиторії не вказано).
+З першого взято лише список назв для пошуку прогалин. З другого, крім звірки, перенесено фактичні характеристики
+63 модифікацій; у полі `source` вони позначені «Характеристики: autoevolution.com (дамп automobile-models-and-specs…)».
