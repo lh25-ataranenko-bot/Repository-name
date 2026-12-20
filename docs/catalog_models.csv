@@ -25,6 +25,7 @@ Acura,США,Vigor,,1991–1994,sedan,1,4,бензин
 Acura,США,ZDX,,2009–н.ч.,crossover,2,4,"бензин, електро"
 Aito,Китай,M5,,2022–н.ч.,crossover,1,3,"гібрид, електро"
 Aito,Китай,M7,,2022–н.ч.,crossover,1,3,"гібрид, електро"
+Aito,Китай,M8,,2025–н.ч.,crossover,1,2,"гібрид, електро"
 Aito,Китай,M9,,2023–н.ч.,crossover,1,2,"гібрид, електро"
 Aiways,Китай,U5,,2019–н.ч.,crossover,1,2,електро
 Aiways,Китай,U6,,2022–н.ч.,crossover,1,1,електро
@@ -138,7 +139,7 @@ Bentley,Велика Британія,Bacalar,,2020–н.ч.,cabrio,1,1,бенз
 Bentley,Велика Британія,Bentayga,,2015–н.ч.,crossover,1,5,"бензин, гібрид, дизель"
 Bentley,Велика Британія,Brooklands,,1992–2011,sedan,2,4,бензин
 Bentley,Велика Британія,Continental Flying Spur,,2005–2013,sedan,1,2,бензин
-Bentley,Велика Британія,Continental GT,,2003–н.ч.,coupe,4,19,"бензин, гібрид"
+Bentley,Велика Британія,Continental GT,,2003–н.ч.,coupe,4,20,"бензин, гібрид"
 Bentley,Велика Британія,Continental R,,1991–2003,coupe,1,3,бензин
 Bentley,Велика Британія,Flying Spur,,2013–н.ч.,sedan,2,9,"бензин, гібрид"
 Bentley,Велика Британія,Mulsanne,,2010–2020,sedan,1,3,бензин
@@ -231,9 +232,10 @@ BYD,Китай,Qin,,2012–н.ч.,sedan,3,9,"бензин, гібрид, еле�
 BYD,Китай,Qin L,,2024–н.ч.,sedan,1,1,гібрид
 BYD,Китай,Seagull,,2023–н.ч.,hatch,1,3,електро
 BYD,Китай,Seal,,2022–н.ч.,sedan,1,3,електро
-BYD,Китай,Seal 06,,2024–н.ч.,sedan,1,2,"гібрид, електро"
+BYD,Китай,Seal 06,Seal 6,2024–н.ч.,sedan,1,2,"гібрид, електро"
 BYD,Китай,Seal U,,2023–н.ч.,crossover,1,4,"гібрид, електро"
-BYD,Китай,Sealion 06,,2024–н.ч.,crossover,1,2,"гібрид, електро"
+BYD,Китай,Sealion 06,Sealion 6,2024–н.ч.,crossover,1,2,"гібрид, електро"
+BYD,Китай,Sealion 5,,2025–н.ч.,crossover,1,1,гібрид
 BYD,Китай,Sealion 7,,2024–н.ч.,crossover,1,4,електро
 BYD,Китай,Shark,,2026–н.ч.,pickup,1,1,гібрид
 BYD,Китай,Song L,,2023–н.ч.,crossover,1,2,електро
@@ -329,7 +331,7 @@ Chevrolet,США,Bolt EV,,2016–н.ч.,hatch,2,7,електро
 Chevrolet,США,C/K,,1990–1999,pickup,1,3,"бензин, дизель"
 Chevrolet,США,Camaro,,1966–2024,coupe,4,45,бензин
 Chevrolet,США,Caprice,,1965–1996,sedan,1,4,бензин
-Chevrolet,США,Captiva,,2006–н.ч.,crossover,3,22,"бензин, дизель"
+Chevrolet,США,Captiva,,2006–н.ч.,crossover,3,23,"бензин, дизель, електро"
 Chevrolet,США,Cavalier,,1981–2005,sedan,2,10,бензин
 Chevrolet,США,Celta,,2000–2015,hatch,1,1,бензин
 Chevrolet,США,Classic,,2002–2016,sedan,1,1,бензин
@@ -399,7 +401,7 @@ Chrysler,США,Saratoga,,1990–1995,sedan,1,3,бензин
 Chrysler,США,Sebring,,1995–2010,sedan,3,15,"бензин, дизель"
 Chrysler,США,Stratus,,1995–2001,sedan,1,4,бензин
 Chrysler,США,Town & Country,,1990–2016,minivan,5,16,"бензин, дизель"
-Chrysler,США,Voyager,,1988–н.ч.,minivan,4,14,"бензин, дизель"
+Chrysler,США,Voyager,Grand Caravan,1988–н.ч.,minivan,4,14,"бензин, дизель"
 Citroen,Франція,Ami,,2020–н.ч.,hatch,1,3,електро
 Citroen,Франція,AX,,1986–1998,hatch,1,11,"бензин, дизель"
 Citroen,Франція,Basalt,,2024–н.ч.,crossover,1,2,бензин
@@ -446,6 +448,7 @@ Cupra,Іспанія,Leon,,2020–н.ч.,hatch,1,14,"бензин, гібрид,
 Cupra,Іспанія,Raval,,2026–н.ч.,hatch,1,2,електро
 Cupra,Іспанія,Tavascan,,2024–н.ч.,crossover,1,2,електро
 Cupra,Іспанія,Terramar,,2024–н.ч.,crossover,1,5,"бензин, гібрид"
+Czinger,США,21C,,2024–н.ч.,coupe,1,1,гібрид
 Dacia,Румунія,1310,,1979–2004,sedan,1,5,бензин
 Dacia,Румунія,1325 Liberta,,1990–1996,hatch,1,2,бензин
 Dacia,Румунія,Bigster,,2025–н.ч.,crossover,1,6,"бензин, гібрид"
@@ -503,6 +506,8 @@ Datsun,Японія,mi-DO,,2014–2020,hatch,1,2,бензин
 Datsun,Японія,on-DO,,2014–2020,sedan,1,4,бензин
 Denza,Китай,D9,,2022–н.ч.,minivan,1,3,"гібрид, електро"
 Denza,Китай,N7,,2023–н.ч.,crossover,1,2,електро
+Denza,Китай,N9,,2025–н.ч.,crossover,1,1,гібрид
+Denza,Китай,Z9 GT,,2024–н.ч.,wagon,1,1,електро
 Dodge,США,Avenger,,1995–2014,sedan,2,10,"бензин, дизель"
 Dodge,США,Caliber,,2006–2012,hatch,1,8,"бензин, дизель"
 Dodge,США,Caravan,,1983–2020,minivan,3,16,бензин
@@ -556,7 +561,7 @@ Exeed,Китай,TXL,,2019–2024,crossover,1,1,бензин
 Exeed,Китай,VX,,2020–н.ч.,crossover,1,2,бензин
 Fangchengbao,Китай,Bao 5,,2023–н.ч.,crossover,1,2,гібрид
 Fangchengbao,Китай,Bao 8,,2024–н.ч.,crossover,1,1,гібрид
-Fangchengbao,Китай,Tai 3,,2025–н.ч.,crossover,1,2,електро
+Fangchengbao,Китай,Tai 3,,2025–н.ч.,crossover,1,3,електро
 Ferrari,Італія,12Cilindri,,2024–н.ч.,coupe,1,2,бензин
 Ferrari,Італія,296,,2021–н.ч.,coupe,1,5,гібрид
 Ferrari,Італія,348,,1989–1995,coupe,1,3,бензин
@@ -670,7 +675,7 @@ Ford,США,Explorer,,1990–н.ч.,crossover,6,30,"бензин, гібрид, 
 Ford,США,Explorer EV,,2024–н.ч.,crossover,1,3,електро
 Ford,США,F-150,,1975–н.ч.,pickup,7,47,"бензин, гібрид, дизель, електро"
 Ford,США,F-150 Lightning,,2022–н.ч.,pickup,1,8,електро
-Ford,США,F-Series Super Duty,,1999–н.ч.,pickup,2,9,"бензин, дизель"
+Ford,США,F-Series Super Duty,F-250/F-350/F-450,1999–н.ч.,pickup,2,9,"бензин, дизель"
 Ford,США,Festiva,,1990–1993,hatch,1,1,бензин
 Ford,США,Fiesta,,1976–2023,hatch,6,65,"бензин, дизель"
 Ford,США,Figo,,2010–н.ч.,hatch,4,13,"бензин, дизель"
@@ -735,7 +740,7 @@ Geely,Китай,EX2,,2024–н.ч.,hatch,1,2,електро
 Geely,Китай,EX5,,2024–н.ч.,crossover,1,4,електро
 Geely,Китай,FC,,2006–2013,sedan,1,1,бензин
 Geely,Китай,Galaxy E5,,2024–н.ч.,crossover,1,3,електро
-Geely,Китай,Galaxy E8,,2024–н.ч.,liftback,1,2,електро
+Geely,Китай,Galaxy E8,,2024–н.ч.,liftback,1,4,електро
 Geely,Китай,Galaxy L7,,2023–н.ч.,crossover,1,2,гібрид
 Geely,Китай,Galaxy Starship 7,,2024–н.ч.,crossover,1,2,гібрид
 Geely,Китай,GC6,,2014–2019,sedan,1,3,бензин
@@ -748,7 +753,7 @@ Geely,Китай,Panda Mini,,2023–н.ч.,hatch,1,1,електро
 Geely,Китай,Preface,,2020–н.ч.,sedan,1,2,бензин
 Geely,Китай,Starray,,2023–н.ч.,crossover,1,2,бензин
 Geely,Китай,Tugella,,2019–н.ч.,crossover,1,2,бензин
-Geely,Китай,Xingyuan,,2024–н.ч.,hatch,1,2,електро
+Geely,Китай,Xingyuan,,2024–н.ч.,hatch,1,3,електро
 Genesis,Південна Корея,G70,,2017–н.ч.,sedan,1,8,"бензин, дизель"
 Genesis,Південна Корея,G80,,2016–н.ч.,sedan,2,13,"бензин, дизель, електро"
 Genesis,Південна Корея,G90,,2016–н.ч.,sedan,2,8,"бензин, гібрид"
@@ -979,9 +984,9 @@ JAC,Китай,S3,,2014–н.ч.,crossover,1,2,бензин
 JAC,Китай,S5,,2013–2019,crossover,1,3,бензин
 JAC,Китай,T6,,2015–н.ч.,pickup,1,4,"бензин, дизель"
 JAC,Китай,T8,,2018–н.ч.,pickup,2,6,"бензин, дизель"
-Jaecoo,Китай,J5,,2025–н.ч.,crossover,1,2,"бензин, електро"
+Jaecoo,Китай,J5,5,2025–н.ч.,crossover,1,2,"бензин, електро"
 Jaecoo,Китай,J6,,2024–н.ч.,crossover,1,2,електро
-Jaecoo,Китай,J7,,2023–н.ч.,crossover,1,3,"бензин, гібрид"
+Jaecoo,Китай,J7,7,2023–н.ч.,crossover,1,3,"бензин, гібрид"
 Jaecoo,Китай,J8,,2024–н.ч.,crossover,1,2,"бензин, гібрид"
 Jaguar,Велика Британія,E-Pace,,2017–н.ч.,crossover,1,11,"бензин, гібрид, дизель"
 Jaguar,Велика Британія,F-Pace,,2016–н.ч.,crossover,1,15,"бензин, гібрид, дизель"
@@ -1067,12 +1072,14 @@ Kia,Південна Корея,Telluride,,2019–н.ч.,crossover,2,7,"бенз
 Kia,Південна Корея,Venga,,2009–2019,minivan,1,9,"бензин, дизель"
 Kia,Південна Корея,XCeed,,2019–н.ч.,crossover,1,15,"бензин, гібрид, дизель"
 Koenigsegg,Швеція,Agera,,2010–2016,coupe,2,3,бензин
+Koenigsegg,Швеція,CC850,,2024–н.ч.,coupe,1,1,бензин
 Koenigsegg,Швеція,CC8S,,2002–2005,coupe,1,1,бензин
 Koenigsegg,Швеція,CCR,,2004–2006,coupe,1,1,бензин
 Koenigsegg,Швеція,CCX,,2006–2010,coupe,1,2,бензин
 Koenigsegg,Швеція,Gemera,,2025–н.ч.,coupe,1,1,гібрид
 Koenigsegg,Швеція,Jesko,,2022–н.ч.,coupe,1,1,бензин
 Koenigsegg,Швеція,One:1,,2014–2015,coupe,1,1,бензин
+Koenigsegg,Швеція,Regera,,2016–2022,coupe,1,1,гібрид
 KTM,Австрія,X-Bow,,2008–н.ч.,cabrio,1,3,бензин
 Lada,Росія,110,2110/2111/2112,1995–2014,sedan,1,4,бензин
 Lada,Росія,2104,,1984–2012,wagon,1,4,бензин
@@ -1125,6 +1132,7 @@ Land Rover,Велика Британія,Range Rover Evoque,,2011–н.ч.,cross
 Land Rover,Велика Британія,Range Rover Sport,,2005–н.ч.,crossover,3,27,"бензин, гібрид, дизель"
 Land Rover,Велика Британія,Range Rover Velar,,2017–н.ч.,crossover,1,10,"бензин, гібрид, дизель"
 Leapmotor,Китай,B01,,2025–н.ч.,sedan,1,3,електро
+Leapmotor,Китай,B05,,2025–н.ч.,hatch,1,1,електро
 Leapmotor,Китай,B10,,2025–н.ч.,crossover,1,4,"гібрид, електро"
 Leapmotor,Китай,C01,,2022–н.ч.,sedan,1,2,"гібрид, електро"
 Leapmotor,Китай,C10,,2023–н.ч.,crossover,1,4,"гібрид, електро"
@@ -1152,6 +1160,7 @@ Lexus,Японія,SC,,1991–2010,coupe,2,4,бензин
 Lexus,Японія,TX,,2023–н.ч.,crossover,1,4,"бензин, гібрид"
 Lexus,Японія,TZ,,2026–н.ч.,crossover,1,1,електро
 Lexus,Японія,UX,,2018–н.ч.,crossover,1,6,"бензин, гібрид, електро"
+Li Auto,Китай,i6,,2025–н.ч.,crossover,1,1,електро
 Li Auto,Китай,i8,,2025–н.ч.,crossover,1,2,електро
 Li Auto,Китай,L6,,2024–н.ч.,crossover,1,3,гібрид
 Li Auto,Китай,L7,,2023–н.ч.,crossover,1,3,гібрид
@@ -1370,6 +1379,7 @@ MG,Велика Британія,GS,,2015–2019,crossover,1,3,бензин
 MG,Велика Британія,Hector,,2019–н.ч.,crossover,1,3,"бензин, дизель"
 MG,Велика Британія,HS,,2018–н.ч.,crossover,2,10,"бензин, гібрид"
 MG,Велика Британія,IM5,,2025–н.ч.,sedan,1,3,електро
+MG,Велика Британія,IM6,,2024–н.ч.,crossover,1,2,електро
 MG,Велика Британія,Marvel R,,2021–н.ч.,crossover,1,3,електро
 MG,Велика Британія,MG3,,2011–н.ч.,hatch,2,8,"бензин, гібрид"
 MG,Велика Британія,MG4,,2022–н.ч.,hatch,1,4,електро
@@ -1407,7 +1417,7 @@ Mitsubishi,Японія,Eclipse Cross,,2017–н.ч.,crossover,2,7,"бензин
 Mitsubishi,Японія,eK X,,2019–н.ч.,hatch,1,2,"гібрид, електро"
 Mitsubishi,Японія,Endeavor,,2002–2011,crossover,2,3,бензин
 Mitsubishi,Японія,Galant,,1969–2012,sedan,4,24,"бензин, дизель"
-Mitsubishi,Японія,Grandis,,2003–2011,minivan,1,3,"бензин, дизель"
+Mitsubishi,Японія,Grandis,,2003–н.ч.,minivan,2,5,"бензин, гібрид, дизель"
 Mitsubishi,Японія,i-MiEV,,2009–2021,hatch,1,2,електро
 Mitsubishi,Японія,L200,Triton/Mighty Max,1978–н.ч.,pickup,5,32,"бензин, дизель"
 Mitsubishi,Японія,Lancer,,1973–2017,sedan,4,46,"бензин, дизель"
@@ -1433,6 +1443,7 @@ Morgan,Велика Британія,Plus 8,,2012–2018,cabrio,1,1,бензин
 Morgan,Велика Британія,Plus Four,,2005–н.ч.,cabrio,1,2,бензин
 Morgan,Велика Британія,Plus Six,,2019–2023,cabrio,1,1,бензин
 Morgan,Велика Британія,Roadster,,2004–2019,cabrio,1,2,бензин
+Morgan,Велика Британія,SuperSport,,2025–н.ч.,cabrio,1,1,бензин
 Moskvich,Росія,2141,,1986–1998,hatch,1,4,"бензин, дизель"
 Moskvich,Росія,3,,2022–н.ч.,crossover,1,3,"бензин, електро"
 Moskvich,Росія,6,,2024–н.ч.,sedan,1,1,бензин
@@ -1528,8 +1539,8 @@ Oldsmobile,США,LSS,,1996–1999,sedan,1,2,бензин
 Oldsmobile,США,Silhouette,,1996–2004,minivan,1,1,бензин
 Oldsmobile,США,Toronado,,1990–1992,coupe,1,1,бензин
 Omoda,Китай,C5,5,2022–н.ч.,crossover,1,3,бензин
-Omoda,Китай,C7,,2025–н.ч.,crossover,1,2,"бензин, гібрид"
-Omoda,Китай,C9,,2024–н.ч.,crossover,1,2,"бензин, гібрид"
+Omoda,Китай,C7,7,2025–н.ч.,crossover,1,2,"бензин, гібрид"
+Omoda,Китай,C9,9,2024–н.ч.,crossover,1,2,"бензин, гібрид"
 Omoda,Китай,E5,,2023–н.ч.,crossover,1,2,електро
 Onvo,Китай,L60,,2024–н.ч.,crossover,1,3,електро
 Onvo,Китай,L90,,2025–н.ч.,crossover,1,2,електро
@@ -1637,9 +1648,9 @@ Plymouth,США,Prowler,,1997–2002,cabrio,1,1,бензин
 Plymouth,США,Sundance,,1990–1994,hatch,1,2,бензин
 Plymouth,США,Voyager,,1984–2000,minivan,2,4,бензин
 Polestar,Швеція,1,,2019–2021,coupe,1,2,гібрид
-Polestar,Швеція,2,,2020–н.ч.,liftback,1,8,електро
-Polestar,Швеція,3,,2024–н.ч.,crossover,1,3,електро
-Polestar,Швеція,4,,2024–н.ч.,crossover,1,3,електро
+Polestar,Швеція,2,Polestar 2,2020–н.ч.,liftback,1,8,електро
+Polestar,Швеція,3,Polestar 3,2024–н.ч.,crossover,1,3,електро
+Polestar,Швеція,4,Polestar 4,2024–н.ч.,crossover,1,3,електро
 Polestar,Швеція,5,,2025–н.ч.,liftback,1,2,електро
 Pontiac,США,Aztek,,2000–2005,crossover,1,2,бензин
 Pontiac,США,Bonneville,,1957–2005,sedan,2,5,бензин
@@ -1693,7 +1704,7 @@ Proton,Малайзія,X70,,2018–н.ч.,crossover,1,4,"бензин, гібр
 Proton,Малайзія,X90,,2023–н.ч.,crossover,1,2,гібрид
 Qoros,Китай,3,,2013–2022,sedan,1,4,бензин
 Ram,США,1500,,2009–н.ч.,pickup,2,26,"бензин, гібрид, дизель, електро"
-Ram,США,2500/3500,,2010–н.ч.,pickup,2,15,"бензин, дизель"
+Ram,США,2500/3500,2500/3500/HD,2010–н.ч.,pickup,2,15,"бензин, дизель"
 Ram,США,Dakota,,2025–н.ч.,pickup,1,3,бензин
 Ram,США,ProMaster,,2013–н.ч.,van,1,4,"бензин, дизель, електро"
 Ravon,Узбекистан,Gentra,,2015–2020,sedan,1,2,бензин
@@ -1946,10 +1957,10 @@ Tata,Індія,Nano,,2008–2018,hatch,1,1,бензин
 Tata,Індія,Nexon,,2017–н.ч.,crossover,1,6,"бензин, дизель, електро"
 Tata,Індія,Punch,,2024–н.ч.,crossover,1,4,"бензин, електро"
 Tata,Індія,Safari,,1998–н.ч.,crossover,4,12,"бензин, дизель"
-Tata,Індія,Sierra,,2025–н.ч.,crossover,1,3,"бензин, дизель"
+Tata,Індія,Sierra,,2025–н.ч.,crossover,1,4,"бензин, дизель, електро"
 Tata,Індія,Sumo,,2008–2019,crossover,1,2,дизель
 Tata,Індія,Telcoline,,1990–н.ч.,pickup,1,1,дизель
-Tata,Індія,Tiago,,2023–н.ч.,hatch,1,4,"бензин, електро"
+Tata,Індія,Tiago,,2023–н.ч.,hatch,1,5,"бензин, електро"
 Tata,Індія,Tigor,,2021–н.ч.,sedan,1,3,"бензин, електро"
 Tata,Індія,Xenon,,2006–2016,pickup,1,3,дизель
 Tata,Індія,Zest,,2014–2019,sedan,1,2,"бензин, дизель"
@@ -1980,7 +1991,7 @@ Toyota,Японія,Aygo X,,2022–н.ч.,crossover,1,3,"бензин, гібр�
 Toyota,Японія,bZ Woodland,,2026–н.ч.,crossover,1,1,електро
 Toyota,Японія,bZ3,,2023–н.ч.,sedan,1,4,електро
 Toyota,Японія,bZ3X,,2025–н.ч.,crossover,1,2,електро
-Toyota,Японія,bZ4X,,2022–н.ч.,crossover,1,6,електро
+Toyota,Японія,bZ4X,bZ,2022–н.ч.,crossover,1,6,електро
 Toyota,Японія,bZ5,,2025–н.ч.,crossover,1,2,електро
 Toyota,Японія,C-HR,,2016–н.ч.,crossover,2,13,"бензин, гібрид, електро"
 Toyota,Японія,C-HR+,,2025–н.ч.,crossover,1,4,електро
@@ -2090,7 +2101,7 @@ Volkswagen,Німеччина,Crafter,,2006–н.ч.,van,2,8,"дизель, ел
 Volkswagen,Німеччина,Eos,,2006–2015,cabrio,1,11,"бензин, дизель"
 Volkswagen,Німеччина,Fox,,2003–2011,hatch,1,3,"бензин, дизель"
 Volkswagen,Німеччина,Gol,,1980–2023,hatch,1,2,бензин
-Volkswagen,Німеччина,Golf,Rabbit,1974–н.ч.,hatch,6,184,"бензин, гібрид, дизель, електро"
+Volkswagen,Німеччина,Golf,Rabbit/GTI,1974–н.ч.,hatch,6,184,"бензин, гібрид, дизель, електро"
 Volkswagen,Німеччина,Golf Cabriolet,,1979–2016,cabrio,3,7,"бензин, дизель"
 Volkswagen,Німеччина,Golf Plus,,2005–2014,minivan,1,26,"бензин, дизель"
 Volkswagen,Німеччина,Golf Sportsvan,,2014–2020,minivan,1,11,"бензин, дизель"
@@ -2144,7 +2155,7 @@ Volvo,Швеція,740,,1990–1992,sedan,1,2,бензин
 Volvo,Швеція,850,,1991–1997,wagon,1,10,"бензин, дизель"
 Volvo,Швеція,940/960,,1990–1998,sedan,1,15,"бензин, дизель"
 Volvo,Швеція,C30,,2006–2013,hatch,1,19,"бензин, дизель"
-Volvo,Швеція,C40,,2021–н.ч.,crossover,1,4,електро
+Volvo,Швеція,C40,EC40,2021–н.ч.,crossover,1,4,електро
 Volvo,Швеція,C70,,1996–2013,cabrio,2,19,"бензин, дизель"
 Volvo,Швеція,EM90,,2023–н.ч.,minivan,1,1,електро
 Volvo,Швеція,ES90,,2025–н.ч.,sedan,1,4,електро
@@ -2164,7 +2175,7 @@ Volvo,Швеція,V70,,1996–2016,wagon,3,45,"бензин, дизель"
 Volvo,Швеція,V90,,1996–н.ч.,wagon,2,21,"бензин, гібрид, дизель"
 Volvo,Швеція,XC40,,2017–н.ч.,crossover,1,15,"бензин, гібрид, дизель, електро"
 Volvo,Швеція,XC60,,2008–н.ч.,crossover,2,35,"бензин, гібрид, дизель"
-Volvo,Швеція,XC70,,1997–2016,wagon,3,21,"бензин, дизель"
+Volvo,Швеція,XC70,,1997–н.ч.,wagon,4,22,"бензин, гібрид, дизель"
 Volvo,Швеція,XC90,,2002–н.ч.,crossover,2,22,"бензин, гібрид, дизель"
 Voyah,Китай,Courage,,2023–н.ч.,crossover,1,2,"гібрид, електро"
 Voyah,Китай,Dream,,2022–н.ч.,minivan,1,4,"гібрид, електро"

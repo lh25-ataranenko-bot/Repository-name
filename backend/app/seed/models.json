@@ -177,6 +177,11 @@
    "alias": ""
   },
   {
+   "name": "Czinger",
+   "country": "США",
+   "alias": ""
+  },
+  {
    "name": "Dacia",
    "country": "Румунія",
    "alias": ""
@@ -1158,6 +1163,16 @@
    "name": "M9",
    "alias": null,
    "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aito",
+   "name": "M8",
+   "alias": null,
+   "year_from": 2025,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -3276,7 +3291,7 @@
   {
    "brand": "BYD",
    "name": "Seal 06",
-   "alias": null,
+   "alias": "Seal 6",
    "year_from": 2024,
    "year_to": null,
    "body": "sedan",
@@ -3286,7 +3301,7 @@
   {
    "brand": "BYD",
    "name": "Sealion 06",
-   "alias": null,
+   "alias": "Sealion 6",
    "year_from": 2024,
    "year_to": null,
    "body": "crossover",
@@ -3298,6 +3313,16 @@
    "name": "Song L",
    "alias": null,
    "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "BYD",
+   "name": "Sealion 5",
+   "alias": null,
+   "year_from": 2025,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -4836,7 +4861,7 @@
   {
    "brand": "Chrysler",
    "name": "Voyager",
-   "alias": null,
+   "alias": "Grand Caravan",
    "year_from": 1988,
    "year_to": null,
    "body": "minivan",
@@ -5360,6 +5385,16 @@
    "year_from": 2026,
    "year_to": null,
    "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Czinger",
+   "name": "21C",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "coupe",
    "years_note": null,
    "wikidata": null
   },
@@ -5928,6 +5963,26 @@
    "name": "N7",
    "alias": null,
    "year_from": 2023,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Denza",
+   "name": "Z9 GT",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "wagon",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Denza",
+   "name": "N9",
+   "alias": null,
+   "year_from": 2025,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -7916,7 +7971,7 @@
   {
    "brand": "Ford",
    "name": "F-Series Super Duty",
-   "alias": null,
+   "alias": "F-250/F-350/F-450",
    "year_from": 1999,
    "year_to": null,
    "body": "pickup",
@@ -10696,7 +10751,7 @@
   {
    "brand": "Jaecoo",
    "name": "J7",
-   "alias": null,
+   "alias": "7",
    "year_from": 2023,
    "year_to": null,
    "body": "crossover",
@@ -10716,7 +10771,7 @@
   {
    "brand": "Jaecoo",
    "name": "J5",
-   "alias": null,
+   "alias": "5",
    "year_from": 2025,
    "year_to": null,
    "body": "crossover",
@@ -11634,6 +11689,26 @@
    "wikidata": null
   },
   {
+   "brand": "Koenigsegg",
+   "name": "Regera",
+   "alias": null,
+   "year_from": 2016,
+   "year_to": 2022,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Koenigsegg",
+   "name": "CC850",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "KTM",
    "name": "X-Bow",
    "alias": null,
@@ -12224,6 +12299,16 @@
    "wikidata": null
   },
   {
+   "brand": "Leapmotor",
+   "name": "B05",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Lexus",
    "name": "CT",
    "alias": null,
@@ -12486,6 +12571,16 @@
   {
    "brand": "Li Auto",
    "name": "i8",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Li Auto",
+   "name": "i6",
    "alias": null,
    "year_from": 2025,
    "year_to": null,
@@ -14764,6 +14859,16 @@
    "wikidata": null
   },
   {
+   "brand": "MG",
+   "name": "IM6",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Mini",
    "name": "Aceman",
    "alias": null,
@@ -14918,7 +15023,7 @@
    "name": "Grandis",
    "alias": null,
    "year_from": 2003,
-   "year_to": 2011,
+   "year_to": null,
    "body": "minivan",
    "years_note": null,
    "wikidata": "Q1140239"
@@ -15229,6 +15334,16 @@
    "alias": null,
    "year_from": 2019,
    "year_to": 2023,
+   "body": "cabrio",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Morgan",
+   "name": "SuperSport",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
    "body": "cabrio",
    "years_note": null,
    "wikidata": null
@@ -16196,7 +16311,7 @@
   {
    "brand": "Omoda",
    "name": "C7",
-   "alias": null,
+   "alias": "7",
    "year_from": 2025,
    "year_to": null,
    "body": "crossover",
@@ -16206,7 +16321,7 @@
   {
    "brand": "Omoda",
    "name": "C9",
-   "alias": null,
+   "alias": "9",
    "year_from": 2024,
    "year_to": null,
    "body": "crossover",
@@ -17276,7 +17391,7 @@
   {
    "brand": "Polestar",
    "name": "2",
-   "alias": null,
+   "alias": "Polestar 2",
    "year_from": 2020,
    "year_to": null,
    "body": "liftback",
@@ -17286,7 +17401,7 @@
   {
    "brand": "Polestar",
    "name": "3",
-   "alias": null,
+   "alias": "Polestar 3",
    "year_from": 2024,
    "year_to": null,
    "body": "crossover",
@@ -17296,7 +17411,7 @@
   {
    "brand": "Polestar",
    "name": "4",
-   "alias": null,
+   "alias": "Polestar 4",
    "year_from": 2024,
    "year_to": null,
    "body": "crossover",
@@ -17836,7 +17951,7 @@
   {
    "brand": "Ram",
    "name": "2500/3500",
-   "alias": null,
+   "alias": "2500/3500/HD",
    "year_from": 2010,
    "year_to": null,
    "body": "pickup",
@@ -20646,7 +20761,7 @@
   {
    "brand": "Toyota",
    "name": "bZ4X",
-   "alias": null,
+   "alias": "bZ",
    "year_from": 2022,
    "year_to": null,
    "body": "crossover",
@@ -21786,7 +21901,7 @@
   {
    "brand": "Volkswagen",
    "name": "Golf",
-   "alias": "Rabbit",
+   "alias": "Rabbit/GTI",
    "year_from": 1974,
    "year_to": null,
    "body": "hatch",
@@ -22336,7 +22451,7 @@
   {
    "brand": "Volvo",
    "name": "C40",
-   "alias": null,
+   "alias": "EC40",
    "year_from": 2021,
    "year_to": null,
    "body": "crossover",
@@ -22518,7 +22633,7 @@
    "name": "XC70",
    "alias": null,
    "year_from": 1997,
-   "year_to": 2016,
+   "year_to": null,
    "body": "wagon",
    "years_note": null,
    "wikidata": "Q2001521"
