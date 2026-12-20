@@ -11,7 +11,7 @@ from ..config import get_settings
 from ..db import get_db
 from ..schemas import AssistantIn, AuctionIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
 from ..services import assistant, auction, customs, delivery, listing, vin
-from ..services.calc import Credit, Env, Overrides, default_inputs, price_for_year, tco
+from ..services.calc import Credit, Env, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
 from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, comparison_table, load_cars, unit, with_scores
@@ -335,8 +335,7 @@ def get_car(slug: str, db: Session = Depends(get_db),
             raise HTTPException(422, f"Ця модифікація випускалася в {span(car['year_from'], car['year_to'], car.get('in_production', False))} роках")
         car.update(for_year=year, price_for_year=price_for_year(car, year))
         if car["price_for_year"] is not None:
-            car["tco_defaults"] = {**car["tco_defaults"], "price": car["price_for_year"],
-                                   "ins": round(car["price_for_year"] * 0.03)}
+            car["tco_defaults"] = default_inputs({**car, "price": car["price_for_year"]})
     return car
 
 
@@ -418,6 +417,15 @@ def compare(body: CompareIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"cars": cars, "table": comparison_table(cars), "summary": summary, "winner": cars[best]["slug"]}
 
 
+def purchase_age(car: dict[str, Any]) -> int | None:
+    """Age of the car when bought: from the chosen production year. Without catalogue prices the visitor types the
+    price of a used car, so the catalogue's reference year stands in until a year is chosen."""
+    year = car.get("for_year") or (None if get_settings().show_prices else car.get("year_ref"))
+    if not year:
+        return 0 if get_settings().show_prices else None  # a list price is the price of a new car
+    return max(0, this_year() - year)
+
+
 @router.post("/tco")
 def tco_calc(body: TcoIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     env = body.env.to_env()
@@ -425,9 +433,11 @@ def tco_calc(body: TcoIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     results = []
     for c in cars:
         ov = body.overrides.get(c["slug"])
-        r = tco(c, env, ov.to_overrides() if ov else None, Credit(**body.credit.model_dump()) if body.credit else None)
+        r = tco(c, env, ov.to_overrides() if ov else None, Credit(**body.credit.model_dump()) if body.credit else None,
+                age=purchase_age(c))
         results.append({"slug": c["slug"], "name": f"{c['brand']} {c['model']} {c['generation']} {c['name']}",
-                        "defaults": default_inputs(c), "consumption_real": c["cons_real"] is not None,
+                        "defaults": default_inputs(c, env.rate, env.kasko or body.credit is not None),
+                        "age": purchase_age(c), "consumption_real": c["cons_real"] is not None,
                         "estimated": c.get("estimated", []),
                         "unit": unit(c),
                         "year": c.get("for_year"), "year_ref": c["year_ref"],
@@ -449,10 +459,10 @@ def tco_scenarios(body: ScenariosIn, db: Session = Depends(get_db)) -> dict[str,
     car = as_of_year(pick(db, [body.slug])[0], body.year, base_env)
     credit = Credit(**body.credit.model_dump()) if body.credit else None
     ov = body.overrides.to_overrides()
-    base = tco(car, base_env, ov, credit)
+    age = purchase_age(car)
+    base = tco(car, base_env, ov, credit, age=age)
     if base is None:
         raise HTTPException(422, "Для цієї модифікації бракує даних для розрахунку")
-    repair = (ov.repair if ov.repair is not None else car["repair_per_year"]) or 0
 
     def env_with(**kw: Any) -> Env:
         e = Env(**base_env.__dict__)
@@ -464,18 +474,18 @@ def tco_scenarios(body: ScenariosIn, db: Session = Depends(get_db)) -> dict[str,
         return env_with(petrol=e.petrol * k, diesel=e.diesel * k, kwh=e.kwh * k, h2=e.h2 * k)
 
     cases = [
-        ("Як зараз", base_env, ov),
-        ("Пробіг 10 000 км на рік", env_with(km=10000), ov),
-        ("Пробіг 20 000 км на рік", env_with(km=20000), ov),
-        ("Пробіг 30 000 км на рік", env_with(km=30000), ov),
-        ("Пальне й електроенергія на 20 % дорожчі", fuel_up(base_env, 1.2), ov),
-        ("Ремонти вдвічі дорожчі (ризик)", base_env, Overrides(**{**ov.__dict__, "repair": repair * 2})),
-        ("Володіння 3 роки", env_with(years=3), ov),
-        ("Володіння 10 років", env_with(years=10), ov),
+        ("Як зараз", base_env, ov, 1.0),
+        ("Пробіг 10 000 км на рік", env_with(km=10000), ov, 1.0),
+        ("Пробіг 20 000 км на рік", env_with(km=20000), ov, 1.0),
+        ("Пробіг 30 000 км на рік", env_with(km=30000), ov, 1.0),
+        ("Пальне й електроенергія на 20 % дорожчі", fuel_up(base_env, 1.2), ov, 1.0),
+        ("Ремонти вдвічі дорожчі (ризик)", base_env, ov, 2.0),
+        ("Володіння 3 роки", env_with(years=3), ov, 1.0),
+        ("Володіння 10 років", env_with(years=10), ov, 1.0),
     ]
     rows = []
-    for label, e, o in cases:
-        r = tco(car, e, o, credit)
+    for label, e, o, rm in cases:
+        r = tco(car, e, o, credit, age=age, repair_mult=rm)
         rows.append({"label": label, "years": e.years, "km_per_year": e.km, "total": r.total, "per_month": r.per_month,
                      "per_km": r.per_km, "diff_per_month": r.per_month - base.per_month})
     return {"slug": car["slug"], "name": f"{car['brand']} {car['model']} {car['generation']} {car['name']}",

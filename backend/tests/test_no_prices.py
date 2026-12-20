@@ -46,7 +46,11 @@ def test_tco_needs_a_price_from_the_user(client, no_prices):
     body["overrides"] = {"toyota-camry-xv70": {"price": 18000}}
     res = client.post("/api/tco", json=body).json()["results"][0]["result"]
     assert res["P"] == 18000
-    assert res["I"] == pytest.approx(18000 * 0.03 * 5)  # insurance from the entered price
+    assert res["I"] == pytest.approx(res["assumptions"]["osago"] * 5, abs=5)  # compulsory policy only
+    assert res["assumptions"]["age"] is not None  # counted for a used car of the catalogue's year
+    body["env"]["kasko"] = True
+    full = client.post("/api/tco", json=body).json()["results"][0]["result"]
+    assert full["I"] - res["I"] == pytest.approx(18000 * 0.03 * 5, abs=5)  # full cover from the entered price
     assert 0 < res["depreciation"] < 18000
 
 

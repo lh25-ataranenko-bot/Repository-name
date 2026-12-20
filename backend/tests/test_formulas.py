@@ -102,7 +102,7 @@ def test_production_checks():
 def test_credit_adds_interest_only_while_owned():
     from app.services.calc import Credit, loan
 
-    no = tco(CAR, env(years=5))
+    no = tco(CAR, env(years=5, kasko=True))  # a bank lends only with full cover, so compare like with like
     cr = tco(CAR, env(years=5), credit=Credit(down_payment_pct=30, rate_pct=18, term_months=60))
     assert cr.C > 0 and abs(cr.total - no.total - cr.C) < 1e-6
     # annuity: 14 000 at 18 % for 60 months ≈ 355.5 a month
@@ -112,3 +112,34 @@ def test_credit_adds_interest_only_while_owned():
     short = loan(14000, Credit(30, 18, 60), 24)
     assert short["interest_in_period"] < ln["interest_total"] and short["balance_at_sale"] > 0
     assert loan(12000, Credit(0, 0, 24), 24)["monthly_payment"] == 500  # 0 % instalment plan
+
+
+def test_insurance_is_osago_plus_optional_kasko():
+    from app.services.calc import osago_usd
+    base = tco(CAR, env(years=1))
+    full = tco(CAR, env(years=1, kasko=True))
+    assert base.I == round(osago_usd(CAR, 41.0))  # the compulsory policy alone does not depend on the price
+    assert full.I == round(osago_usd(CAR, 41.0) + 20000 * 0.03)
+    big = {**CAR, "displacement": 3500}
+    assert osago_usd(big, 41.0) > osago_usd({**CAR, "displacement": 1400}, 41.0)
+
+
+def test_old_cars_lose_value_slower_and_need_more_repairs():
+    new, old = tco(CAR, env(), age=0), tco(CAR, env(), age=12)
+    assert new.depreciation / new.P > old.depreciation / old.P
+    assert old.R > new.R
+    # without an age the catalogue's flat yearly figures are used
+    flat = tco(CAR, env())
+    assert flat.R == 300 * 5 and abs(flat.S - 20000 * 0.9 ** 5) < 1e-6
+    # a new car over five years loses about what the catalogue rate says
+    assert abs(new.S - flat.S) / flat.S < 0.03
+
+
+def test_mileage_drives_service_and_repairs():
+    low, high = tco(CAR, env(km=10000), age=5), tco(CAR, env(km=30000), age=5)
+    assert high.M > low.M and high.R > low.R
+
+
+def test_typed_figures_are_taken_as_they_are():
+    r = tco(CAR, env(), Overrides(repair=500, maint=300, dep_pct=8), age=12)
+    assert r.R == 500 * 5 and r.M == 300 * 5 and abs(r.S - 20000 * 0.92 ** 5) < 1e-6

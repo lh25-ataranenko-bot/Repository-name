@@ -89,7 +89,7 @@ export interface Meta {
   current_year: number;
 }
 
-export interface Env { petrol: number; diesel: number; kwh: number; rate: number; km: number; years: number; other: number; h2?: number }
+export interface Env { petrol: number; diesel: number; kwh: number; rate: number; km: number; years: number; other: number; h2?: number; kasko?: boolean }
 
 export interface CompareRow { label: string; values: (string | null)[]; best: number[]; same: boolean }
 export interface CompareResult {
@@ -107,7 +107,7 @@ export interface TcoNumbers {
 export interface TcoInputs { price: number | null; cons: number | null; maint: number | null; repair: number | null; ins: number | null; dep_pct: number | null }
 export interface TcoResponse {
   env: Env;
-  results: { slug: string; name: string; defaults: TcoInputs; consumption_real: boolean; estimated?: string[]; unit: string; year: number | null; year_ref: number | null; years: number[]; result: TcoNumbers | null }[];
+  results: { slug: string; name: string; defaults: TcoInputs; consumption_real: boolean; estimated?: string[]; unit: string; year: number | null; year_ref: number | null; years: number[]; age?: number | null; result: TcoNumbers | null }[];
   comparison: { cheapest: string; most_expensive: string; difference: number } | null;
   missing: string[];
 }

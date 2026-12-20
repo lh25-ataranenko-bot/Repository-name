@@ -16,6 +16,7 @@ class EnvIn(BaseModel):
     km: int | None = Field(None, ge=0, le=200000)
     years: int | None = Field(None, ge=1, le=20)
     other: float | None = Field(None, ge=0, le=100000)
+    kasko: bool | None = None  # full cover on top of the compulsory ОСЦПВ
 
     def to_env(self) -> Env:
         env = Env.default()

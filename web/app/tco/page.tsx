@@ -54,7 +54,7 @@ function Tco() {
     return () => { stale = true; clearTimeout(t); };
   }, [compare, env, ov, ready, years, credit]);
 
-  const envField = (k: keyof Env, label: string, step: number) => (
+  const envField = (k: Exclude<keyof Env, "kasko">, label: string, step: number) => (
     <div className="field"><label htmlFor={`e-${k}`}>{label}</label>
       <input id={`e-${k}`} type="number" min={0} step={step} defaultValue={env[k]}
         onChange={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0) setEnv({ ...env, [k]: v }); }} /></div>
@@ -69,7 +69,8 @@ function Tco() {
       <div className="page-head"><p className="eyebrow">Калькулятор вартості володіння</p><h1>Скільки насправді коштує авто</h1>
         <p>Розрахунок за однакових умов для всіх автомобілів зі списку порівняння. Усі припущення можна змінити.</p></div>
       <div className="formula">TCO = P + F + M + R + I + O{loanOn ? " + К" : ""} − S &nbsp;·&nbsp; F = (D × C / 100) × Q</div>
-      <p className="small muted" style={{ marginTop: 6 }}>P — ціна купівлі; F — пальне; D — пробіг за період; C — витрата; Q — ціна пального; M — ТО; R — ремонти; I — страхування; O — інші витрати; S — прогнозована ціна перепродажу, S = P × (1 − d)<sup>роки</sup>.</p>
+      <p className="small muted" style={{ marginTop: 6 }}>P — ціна купівлі; F — пальне; D — пробіг за період; C — витрата; Q — ціна пального; M — ТО; R — ремонти; I — страхування; O — інші витрати; S — прогнозована ціна перепродажу.</p>
+      <p className="small muted">Враховано вік авто: молоде дешевшає швидше, старе — повільніше; ремонти ростуть з віком, а ТО й ремонти — з пробігом. Вік рахується від року випуску, обраного в припущеннях.</p>
       <div className="panel stack" style={{ marginTop: 18 }}>
         <div className="row" role="group" aria-label="Строк володіння"><span className="label">Строк володіння:</span>
           {[1, 3, 5, 10].map((y) => <button key={y} className="chip" aria-pressed={env.years === y} onClick={() => setEnv({ ...env, years: y })}>{y} {yearsWord(y)}</button>)}</div>
@@ -78,6 +79,10 @@ function Tco() {
           {envField("kwh", "Електроенергія, грн/кВт·год", 0.01)}{envField("h2", "Водень, грн/кг", 10)}{envField("rate", "Курс, грн за $", 0.1)}{envField("other", "Інші витрати, $/рік", 10)}
         </div>
         <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Ціни на пальне типові для жовтня 2026 р., замініть на свої. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
+        <div className="row" role="group" aria-label="Страхування"><span className="label">Страхування:</span>
+          <button className="chip" aria-pressed={!env.kasko && !loanOn} disabled={loanOn} onClick={() => setEnv({ ...env, kasko: false })}>Лише ОСЦПВ</button>
+          <button className="chip" aria-pressed={!!env.kasko || loanOn} onClick={() => setEnv({ ...env, kasko: true })}>ОСЦПВ + КАСКО</button></div>
+        <p className="small muted">ОСЦПВ обов’язкова, її ціна залежить від об’єму двигуна. КАСКО — добровільне, ≈ 3 % ціни авто на рік{loanOn ? "; для авто в кредит банк його вимагає, тому воно увімкнене" : ""}.</p>
         <label className="check"><input type="checkbox" checked={loanOn} onChange={(e) => setLoanOn(e.target.checked)} /> Купую в кредит</label>
         {loanOn && (
           <div className="fields">
@@ -171,6 +176,7 @@ function Tco() {
                         <option value="">Як у каталозі ({r.year_ref})</option>
                         {r.years.map((y) => <option key={y} value={y}>{y}</option>)}
                       </select>
+                      {r.age != null && <span className="small muted">вік при купівлі: {r.age} р.</span>}
                     </td>
                   ))}</tr>
                   {FIELDS.map(([k, label, step]) => {
@@ -198,7 +204,7 @@ function Tco() {
                 })}</tbody>
               </table></div>
               <Scenarios cars={data.results.map((r) => ({ slug: r.slug, name: r.name }))} env={env} years={years} overrides={ov} credit={credit} />
-              <p className="small muted">{showPrices ? "Рік випуску змінює ціну купівлі, страхування й ціну перепродажу. " : "Ціну купівлі вводите ви; від неї рахуються страхування й ціна перепродажу. "}Типові значення взято з каталогу. Страхування за замовчуванням: 3 % від ціни на рік. Ремонти — середня оцінка для цієї модифікації.</p>
+              <p className="small muted">{showPrices ? "Рік випуску змінює ціну купівлі, страхування й ціну перепродажу. " : "Ціну купівлі вводите ви; від неї рахуються страхування й ціна перепродажу. "}Типові значення взято з каталогу; ремонти — середня оцінка для авто цієї модифікації близько 5 років, у розрахунку вона змінюється з віком і пробігом. Значення, які ви ввели самі, беруться як є.</p>
             </section>
           )}
         </>

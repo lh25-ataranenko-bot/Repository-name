@@ -73,7 +73,7 @@ export default async function CarPage({ params, searchParams }: {
             <div className="stat"><span className="label">Вартість 100 км</span><span className="big-num">{c.cost_per_100km != null ? `$${nf(c.cost_per_100km, 2)}` : "—"}</span></div>
             {showPrices
               ? <div className="stat"><span className="label">Володіння 5 років</span><span className="big-num"><Money v={c.tco_5y} /></span><span className="small muted">15 000 км на рік</span></div>
-              : <div className="stat"><span className="label">Утримання на рік</span><span className="big-num"><Money v={c.running_per_year} /></span><span className="small muted">пальне, ТО, ремонти · 15 000 км</span></div>}
+              : <div className="stat"><span className="label">Утримання на рік</span><span className="big-num"><Money v={c.running_per_year} /></span><span className="small muted">пальне, ТО, ремонти, ОСЦПВ · 15 000 км</span></div>}
           </div>
           <ScoreBars series={[{ color: "var(--accent)", scores: c.scores }]} showPrices={showPrices} />
           <p className="small muted">Оцінки 0–100. Надійність і комфорт — експертні індекси, решта — відносно автомобілів у каталозі.</p>

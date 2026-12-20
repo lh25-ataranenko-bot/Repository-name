@@ -58,6 +58,11 @@ class Settings(BaseSettings):
     vin_online: bool = True
     vin_timeout: float = 6.0
     other_per_year: float = 250
+    # Compulsory motor liability (ОСЦПВ) for a car up to 1.6 L, UAH a year; bigger engines pay more
+    # (services/calc.osago_usd). A typical market figure: the visitor can type their own.
+    osago_uah: float = 2600
+    # Voluntary full cover (КАСКО), share of the car's price a year.
+    kasko_pct: float = 3.0
     # Catalogue prices are new-car list prices, which mislead for used and discontinued cars. Until a used-car price
     # source exists they are not shown: budget filters are off and the cost calculator asks for the price instead.
     show_prices: bool = False

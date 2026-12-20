@@ -43,6 +43,12 @@ export default function Tco() {
         <Field style={inRow} label="Курс, грн за $" keyboardType="decimal-pad" defaultValue={String(env.rate)} onChangeText={num("rate")} />
         <Field style={inRow} label="Інші витрати, $/рік" keyboardType="numeric" defaultValue={String(env.other)} onChangeText={num("other")} />
       </Row>
+      <T v="label">Страхування</T>
+      <Row>
+        <Chip label="Лише ОСЦПВ" on={!env.kasko && !loan} onPress={() => !loan && setEnv({ ...env, kasko: false })} />
+        <Chip label="ОСЦПВ + КАСКО" on={!!env.kasko || !!loan} onPress={() => setEnv({ ...env, kasko: true })} />
+      </Row>
+      <T v="muted">ОСЦПВ обов’язкова, її ціна залежить від об’єму двигуна. КАСКО ≈ 3 % ціни на рік{loan ? "; для кредиту банк його вимагає" : ""}. Знецінення й ремонти враховують вік авто, ТО й ремонти — пробіг.</T>
       {!compare.length ? <T v="muted">Додайте автомобілі до порівняння, щоб порахувати витрати.</T> : !data ? <Loading error={error} /> : (
         <>
           {data.comparison && <Notice tone="info">За {env.years} {yearsWord(env.years)} найдешевше обійдеться {byName(data.comparison.cheapest)} — на {usd(data.comparison.difference)} менше, ніж {byName(data.comparison.most_expensive)}.</Notice>}
@@ -82,6 +88,7 @@ export default function Tco() {
           {data.results.map((r, i) => (
             <Card key={r.slug}>
               <T v="h3" style={{ color: seriesColor(t, i) }}>{r.name}{r.year ? ` · ${r.year} р.` : ""}</T>
+              {r.age != null && <T v="muted">Вік при купівлі: {r.age} р.</T>}
               {r.result ? (
                 <>
                   <View style={{ flexDirection: "row", height: 18, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>
