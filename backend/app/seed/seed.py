@@ -140,6 +140,11 @@ def merge_alias(current: str | None, extra: str | None) -> str | None:
 NEW_FIELDS = ("weight", "engine_code")
 
 
+# Estimates the demo data recomputes (engine and gearbox faults, reliability); they follow the demo data while the
+# entry is an untouched demo one.
+ESTIMATES = ("reliability", "reliability_confidence")
+
+
 def fill_new_fields(mod: Modification, row: dict, edited: set[int]) -> bool:
     if mod.id in edited:
         return False
@@ -147,6 +152,15 @@ def fill_new_fields(mod: Modification, row: dict, edited: set[int]) -> bool:
     for k in NEW_FIELDS:
         if getattr(mod, k) is None and row.get(k) is not None:
             setattr(mod, k, row[k])
+            changed = True
+    if mod.status != "verified" and is_demo_source(mod.source):
+        for k in ESTIMATES:
+            if k in row and getattr(mod, k) != row[k]:
+                setattr(mod, k, row[k])
+                changed = True
+        new = [(i["part"], i["frequency"], i["cost"]) for i in row.get("issues") or []]
+        if new and new != [(i.part, i.frequency, i.cost) for i in mod.issues]:
+            mod.issues = [Issue(**i) for i in row["issues"]]
             changed = True
     return changed
 

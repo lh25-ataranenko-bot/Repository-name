@@ -170,7 +170,7 @@ def test_new_fields_fill_only_empty_unedited_entries():
 
     with SessionLocal() as db:
         mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
-        mod.weight, mod.engine_code = None, "B48 (редактор)"
+        mod.weight, mod.engine_code, mod.source = None, "B48 (редактор)", "Каталог виробника"
         row = {"weight": 1450, "engine_code": "N20"}
         assert not fill_new_fields(mod, row, {mod.id})  # edited: untouched
         assert fill_new_fields(mod, row, set())
@@ -185,3 +185,28 @@ def test_catalogue_weights_and_engine_codes_are_plausible():
     weights = [r["weight"] for r in rows if r.get("weight")]
     assert len(weights) > len(rows) / 2 and all(400 <= w <= 6000 for w in weights)
     assert sum(1 for r in rows if r.get("engine_code")) > len(rows) / 5
+
+
+def test_untouched_demo_entry_follows_new_faults():
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Modification
+    from app.seed.seed import fill_new_fields
+
+    with SessionLocal() as db:
+        mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
+        mod.status, mod.source = "partial", "Характеристики: тест (демо)"
+        row = {"reliability": 61, "reliability_confidence": "середня",
+               "issues": [{"part": "Ланцюг ГРМ (N20)", "frequency": "іноді", "cost": 1800}]}
+        assert not fill_new_fields(mod, row, {mod.id})  # edited: untouched
+        assert fill_new_fields(mod, row, set())
+        assert mod.reliability == 61 and [i.part for i in mod.issues] == ["Ланцюг ГРМ (N20)"]
+        assert not fill_new_fields(mod, row, set())  # already in step
+        db.rollback()
+
+
+def test_every_entry_has_engine_or_gearbox_faults():
+    import json
+    from pathlib import Path
+    rows = json.loads((Path(__file__).parents[1] / "app/seed/cars.json").read_text(encoding="utf-8"))
+    assert all(r["issues"] for r in rows)
