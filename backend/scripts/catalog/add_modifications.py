@@ -21,6 +21,7 @@ DRIVE = {"F": "FWD", "R": "RWD", "A": "AWD"}
 RNG = dict(displacement=(500, 9000), hp=(30, 2500), torque=(50, 3600), acc=(1.8, 30), vmax=(80, 500), cons_pass=(1, 40), tank=(10, 200),
            battery=(5, 250), length=(2000, 7000), width=(1200, 2600), height=(1000, 2500), wheelbase=(1500, 4500), clearance=(80, 400),
            trunk=(0, 20000), price=(500, 5_000_000), depreciation=(0, 0.6))
+H2_RNG = dict(cons_pass=(0.5, 3), tank=(2, 12))
 TR = dict(zip("абвгґдеєжзиіїйклмнопрстуфхцчшщьюя", ["a","b","v","h","g","d","e","ie","zh","z","y","i","i","i","k","l","m","n","o","p","r","s","t","u","f","kh","ts","ch","sh","shch","","iu","ia"]))
 
 
@@ -65,7 +66,8 @@ for f in files:
         if c["year_from"] < 1990 <= (c["year_to"] or 9999):  # the catalogue covers production from 1990
             c["year_from"] = 1990
         c["slug"] = slug(brand, model, gen, name)
-        bad = [f"{k}={c[k]}" for k, (lo, hi) in RNG.items() if c[k] is not None and not lo <= c[k] <= hi]
+        rng = {**RNG, **H2_RNG} if c["fuel"] == "hydrogen" else RNG  # hydrogen: kg tank, kg/100 km
+        bad = [f"{k}={c[k]}" for k, (lo, hi) in rng.items() if c[k] is not None and not lo <= c[k] <= hi]
         if c["year_from"] < 1990 or not c["year_from"] <= c["year_ref"] <= (c["year_to"] or 2027) or (c["year_to"] and c["year_to"] < c["year_from"]):
             bad.append("роки")
         if c["fuel"] == "electric" and (not c["battery"] or c["tank"]):

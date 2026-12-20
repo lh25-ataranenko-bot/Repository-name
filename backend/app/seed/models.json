@@ -1749,6 +1749,36 @@
    "wikidata": null
   },
   {
+   "brand": "Aston Martin",
+   "name": "Valhalla",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aston Martin",
+   "name": "Valour",
+   "alias": null,
+   "year_from": 2023,
+   "year_to": 2024,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Aston Martin",
+   "name": "Valiant",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": 2025,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Audi",
    "name": "100",
    "alias": null,
@@ -2825,6 +2855,16 @@
    "year_from": 2026,
    "year_to": null,
    "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Bugatti",
+   "name": "Mistral",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": 2026,
+   "body": "cabrio",
    "years_note": null,
    "wikidata": null
   },
@@ -7699,6 +7739,16 @@
    "wikidata": null
   },
   {
+   "brand": "Ford",
+   "name": "F-Series Super Duty",
+   "alias": null,
+   "year_from": 1999,
+   "year_to": null,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Foton",
    "name": "Tunland",
    "alias": null,
@@ -9174,6 +9224,16 @@
    "alias": null,
    "year_from": 2013,
    "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Honda",
+   "name": "Clarity",
+   "alias": null,
+   "year_from": 2008,
+   "year_to": 2021,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -10714,6 +10774,16 @@
    "alias": null,
    "year_from": 2019,
    "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Karma",
+   "name": "GS-6",
+   "alias": null,
+   "year_from": 2021,
+   "year_to": 2023,
    "body": "sedan",
    "years_note": null,
    "wikidata": null
@@ -12854,6 +12924,16 @@
    "alias": null,
    "year_from": 2004,
    "year_to": 2005,
+   "body": "coupe",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Maserati",
+   "name": "MCPura",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
    "body": "coupe",
    "years_note": null,
    "wikidata": null
@@ -20795,6 +20875,16 @@
    "year_from": 2016,
    "year_to": null,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Toyota",
+   "name": "bZ Woodland",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
