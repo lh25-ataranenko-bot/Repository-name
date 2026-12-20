@@ -129,7 +129,8 @@ MODEL_ALIASES: dict[tuple[str, str], list[str]] = {
     ("Kia", "Ceed"): ["сід", "сид"], ("Nissan", "Qashqai"): ["кашкай"], ("Nissan", "X-Trail"): ["ікс трейл", "икстрейл", "хтрейл"],
     ("Skoda", "Octavia"): ["октавія", "октавия", "октавка"], ("Renault", "Megane"): ["меган"], ("Renault", "Duster"): ["дастер"],
     ("Ford", "Focus"): ["фокус"], ("Ford", "Mondeo"): ["мондео"], ("Mazda", "CX-5"): ["сх5", "сх 5"],
-    ("ZAZ", "Таврія"): ["tavria", "tavriia", "таврия"], ("ZAZ", "Славута"): ["slavuta"], ("ZAZ", "Сенс"): ["sens"],
+    ("ZAZ", "Tavria"): ["таврія", "таврия", "tavriia"], ("ZAZ", "Slavuta"): ["славута"], ("ZAZ", "Sens"): ["сенс"],
+    ("GAZ", "Volga"): ["волга"], ("UAZ", "452"): ["буханка", "bukhanka"],
     ("Daewoo", "Lanos"): ["ланос"], ("Daewoo", "Matiz"): ["матіз", "матиз"], ("Chevrolet", "Aveo"): ["авео"],
     ("Lada", "Niva"): ["нива", "нива"], ("Chevrolet", "Niva"): ["шніва", "шнива"],
 }

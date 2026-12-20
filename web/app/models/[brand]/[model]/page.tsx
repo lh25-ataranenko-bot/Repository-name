@@ -86,7 +86,7 @@ export default async function Model({ params }: { params: Params }) {
         </div>
       </section>
 
-      <ModelGenerations model={d.model} generations={d.generations_list} />
+      <ModelGenerations brand={d.brand} model={d.model} generations={d.generations_list} />
       </>}
 
       {d.other_models.length > 0 && (

@@ -28,7 +28,7 @@ export default function Model() {
         <Notice tone="info">Характеристики цієї моделі ще не додані: у довіднику є роки випуску й тип кузова. Двигуни, витрата, надійність і ціни з’являться пізніше.</Notice>
       ) : d.generations_list.slice().reverse().map((g) => (
         <Card key={g.generation}>
-          <T v="h3">{d.model} {g.generation}</T>
+          <T v="h3">{d.brand} {d.model} {g.generation}</T>
           <T v="muted">{span(g.year_from, g.year_to, g.in_production)}</T>
           {g.modifications.map((c) => <CarRow key={c.slug} car={c} />)}
         </Card>

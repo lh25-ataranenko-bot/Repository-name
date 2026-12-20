@@ -17,5 +17,5 @@ Cupra;Іспанія;Ateca:2018-:c|Born:2021-:h|Formentor:2020-:c|Leon:2020-:h|T
 Dacia;Румунія;Duster:2010-:c|Jogger:2021-:w|Lodgy:2012-2022:m|Logan:2004-:s|Logan MCV:2006-2020:w|Dokker:2012-2021:v|Sandero:2008-:h|Spring:2021-:h|Bigster:2025-:c|Solenza:2003-2005:s|Nova:1995-2000:h|1310:1979-2004:s
 Daewoo;Південна Корея;Espero:1990-1999:s|Gentra:2013-2015:s|Lanos:1997-2009:s|Leganza:1997-2002:s|Matiz:1998-2015:h|Magnus:2000-2006:s|Nexia:1994-2016:s|Nubira:1997-2002:s|Tacuma:2000-2008:m|Kalos:2002-2008:h|Tico:1991-2001:h|Sens:2002-2009:s|Damas:1991-:v|Lacetti:2002-2008:s
 Daihatsu;Японія;Applause:1989-2000:l|Charade:1977-2000:h|Copen:2002-:r|Cuore:1980-2012:h|Feroza:1988-1999:c|Gran Move:1996-2002:m|Materia:2006-2012:m|Move:1995-:h|Rocky:1987-2002:c|Sirion:1998-2015:h|Terios:1997-2017:c|YRV:2000-2005:h
-DS;Франція;DS 3:2016-:c|DS 4:2015-:h|DS 5:2015-2018:l|DS 7:2017-:c|DS 9:2020-:s
+DS;Франція;3 (DS 3):2016-:c|4 (DS 4):2015-:h|5 (DS 5):2015-2018:l|7 (DS 7):2017-:c|9 (DS 9):2020-:s
 Dodge;США;Avenger:1995-2014:s|Caliber:2006-2012:h|Caravan:1983-2020:m|Challenger:2008-2023:k|Charger:2005-:s|Dakota:1987-2011:p|Dart:2012-2016:s|Durango:1997-:c|Grand Caravan:1984-2020:m|Intrepid:1993-2004:s|Journey:2008-2020:c|Magnum:2004-2008:w|Neon:1994-2005:s|Nitro:2006-2011:c|Ram:1981-2010:p|Stealth:1990-1996:k|Stratus:1995-2006:s|Viper:1992-2017:k|Hornet:2022-:c

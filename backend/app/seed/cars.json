@@ -8811,7 +8811,7 @@
  {
   "slug": "mg-mg4-64",
   "brand": "MG",
-  "model": "MG4",
+  "model": "4",
   "generation": "I",
   "name": "Long Range 64 кВт·год",
   "year_from": 2022,
@@ -15534,7 +15534,7 @@
  {
   "slug": "zaz-sens-t150-13",
   "brand": "ZAZ",
-  "model": "Сенс",
+  "model": "Sens",
   "generation": "T150",
   "name": "1.3 МКП-5",
   "year_from": 2009,
@@ -15786,7 +15786,7 @@
  {
   "slug": "zaz-tavria-1102-12",
   "brand": "ZAZ",
-  "model": "Таврія",
+  "model": "Tavria",
   "generation": "1102",
   "name": "1.2 МКП-5",
   "year_from": 1990,
@@ -15849,7 +15849,7 @@
  {
   "slug": "zaz-slavuta-1103-12",
   "brand": "ZAZ",
-  "model": "Славута",
+  "model": "Slavuta",
   "generation": "1103",
   "name": "1.2 МКП-5",
   "year_from": 1999,
@@ -38390,7 +38390,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-2-puretech-akp-8",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech АКП-8",
   "year_from": 2019,
@@ -38463,7 +38463,7 @@
  {
   "slug": "ds-ds-4-ii-1-6-puretech-akp-8",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "1.6 PureTech АКП-8",
   "year_from": 2021,
@@ -38532,7 +38532,7 @@
  {
   "slug": "ds-ds-5-i-2-0-bluehdi-akp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "2.0 BlueHDi АКП-6",
   "year_from": 2015,
@@ -38595,7 +38595,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-6-puretech-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.6 PureTech АКП-8",
   "year_from": 2017,
@@ -38669,7 +38669,7 @@
  {
   "slug": "ds-ds-9-i-e-tense-225-phev-akp-8",
   "brand": "DS",
-  "model": "DS 9",
+  "model": "9",
   "generation": "I",
   "name": "E-Tense 225 PHEV АКП-8",
   "year_from": 2020,
@@ -44893,7 +44893,7 @@
  {
   "slug": "gaz-volha-31105-2-3-mkp-5",
   "brand": "GAZ",
-  "model": "Волга",
+  "model": "Volga",
   "generation": "31105",
   "name": "2.3 МКП-5",
   "year_from": 2004,
@@ -44951,7 +44951,7 @@
  {
   "slug": "gaz-hazel-next-2-8-d-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "Next",
   "name": "2.8 D МКП-5",
   "year_from": 2013,
@@ -45014,7 +45014,7 @@
  {
   "slug": "gaz-sobol-2752-2-9-mkp-5",
   "brand": "GAZ",
-  "model": "Соболь",
+  "model": "Sobol",
   "generation": "2752",
   "name": "2.9 МКП-5",
   "year_from": 1998,
@@ -64447,7 +64447,7 @@
  {
   "slug": "mazda-mazda6e-i-long-range-80-kvt-hod",
   "brand": "Mazda",
-  "model": "Mazda6e",
+  "model": "6e",
   "generation": "I",
   "name": "Long Range 80 кВт·год",
   "year_from": 2024,
@@ -68287,7 +68287,7 @@
  {
   "slug": "mercedes-benz-w124-w124-e-220-akp-4",
   "brand": "Mercedes-Benz",
-  "model": "W124",
+  "model": "E-Class",
   "generation": "W124",
   "name": "E 220 АКП-4",
   "year_from": 1990,
@@ -69235,7 +69235,7 @@
  {
   "slug": "mg-mg3-iii-1-5-hybrid",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "III",
   "name": "1.5 Hybrid+",
   "year_from": 2024,
@@ -69298,7 +69298,7 @@
  {
   "slug": "mg-mg5-ii-1-5-cvt",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "II",
   "name": "1.5 CVT",
   "year_from": 2020,
@@ -69358,7 +69358,7 @@
  {
   "slug": "mg-mg6-ii-1-5-turbo-dct-7",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "II",
   "name": "1.5 Turbo DCT-7",
   "year_from": 2017,
@@ -69423,7 +69423,7 @@
  {
   "slug": "mg-mg7-i-2-0-turbo-akp-9",
   "brand": "MG",
-  "model": "MG7",
+  "model": "7",
   "generation": "I",
   "name": "2.0 Turbo АКП-9",
   "year_from": 2023,
@@ -69491,7 +69491,7 @@
  {
   "slug": "mg-mgf-i-1-8-mkp-5",
   "brand": "MG",
-  "model": "MGF",
+  "model": "F",
   "generation": "I",
   "name": "1.8 МКП-5",
   "year_from": 1995,
@@ -71318,7 +71318,7 @@
  {
   "slug": "moskvich-kniaz-vladymyr-2142-1-7-mkp-5",
   "brand": "Moskvich",
-  "model": "Князь Владимир",
+  "model": "Knyaz Vladimir",
   "generation": "2142",
   "name": "1.7 МКП-5",
   "year_from": 1997,
@@ -71381,7 +71381,7 @@
  {
   "slug": "moskvich-sviatohor-2141-02-2-0-mkp-5",
   "brand": "Moskvich",
-  "model": "Святогор",
+  "model": "Svyatogor",
   "generation": "2141-02",
   "name": "2.0 МКП-5",
   "year_from": 1997,
@@ -90769,7 +90769,7 @@
  {
   "slug": "uaz-bukhanka-452-2-7-mkp-5",
   "brand": "UAZ",
-  "model": "Буханка",
+  "model": "452",
   "generation": "452",
   "name": "2.7 МКП-5",
   "year_from": 1990,
@@ -94656,7 +94656,7 @@
  {
   "slug": "zaz-tavriia-nova-1102-1-2-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Нова",
+  "model": "Tavria Nova",
   "generation": "1102",
   "name": "1.2 МКП-5",
   "year_from": 1998,
@@ -94714,7 +94714,7 @@
  {
   "slug": "zaz-tavriia-pikap-11055-1-2-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Пікап",
+  "model": "Tavria Pickup",
   "generation": "11055",
   "name": "1.2 МКП-5",
   "year_from": 1993,
@@ -94772,7 +94772,7 @@
  {
   "slug": "zaz-shans-t150-1-5-mkp-5",
   "brand": "ZAZ",
-  "model": "Шанс",
+  "model": "Chance",
   "generation": "T150",
   "name": "1.5 МКП-5",
   "year_from": 2009,
@@ -113077,7 +113077,7 @@
   "brand": "Toyota",
   "model": "Yaris Cross",
   "generation": "XP210",
-  "name": "1.5 АКП-CVT AWD",
+  "name": "1.5 CVT AWD",
   "year_from": 2021,
   "year_to": null,
   "year_ref": 2022,
@@ -125459,7 +125459,7 @@
  {
   "slug": "mg-mg4-i-standard-51-kvt-hod",
   "brand": "MG",
-  "model": "MG4",
+  "model": "4",
   "generation": "I",
   "name": "Standard 51 кВт·год",
   "year_from": 2022,
@@ -144749,7 +144749,7 @@
  {
   "slug": "ds-ds-3-i-crossback-e-tense-50-kvt-hod",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "E-Tense 50 кВт·год",
   "year_from": 2019,
@@ -144822,7 +144822,7 @@
  {
   "slug": "ds-ds-4-ii-e-tense-225-phev-akp-8",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "E-Tense 225 PHEV АКП-8",
   "year_from": 2021,
@@ -144891,7 +144891,7 @@
  {
   "slug": "ds-ds-5-i-1-6-thp-akp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "1.6 THP АКП-6",
   "year_from": 2015,
@@ -144954,7 +144954,7 @@
  {
   "slug": "ds-ds-7-i-crossback-e-tense-4x4-300-phev-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "E-Tense 4x4 300 PHEV АКП-8",
   "year_from": 2019,
@@ -145028,7 +145028,7 @@
  {
   "slug": "ds-ds-9-i-e-tense-4x4-360-phev-akp-8",
   "brand": "DS",
-  "model": "DS 9",
+  "model": "9",
   "generation": "I",
   "name": "E-Tense 4x4 360 PHEV АКП-8",
   "year_from": 2022,
@@ -150376,7 +150376,7 @@
  {
   "slug": "gaz-volha-31105-2-4-chrysler-mkp-5",
   "brand": "GAZ",
-  "model": "Волга",
+  "model": "Volga",
   "generation": "31105",
   "name": "2.4 Chrysler МКП-5",
   "year_from": 2006,
@@ -150434,7 +150434,7 @@
  {
   "slug": "gaz-hazel-next-2-7-evotech-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "Next",
   "name": "2.7 Evotech МКП-5",
   "year_from": 2013,
@@ -150492,7 +150492,7 @@
  {
   "slug": "gaz-sobol-2752-2-8-cummins-mkp-5",
   "brand": "GAZ",
-  "model": "Соболь",
+  "model": "Sobol",
   "generation": "2752",
   "name": "2.8 Cummins МКП-5",
   "year_from": 2010,
@@ -167741,7 +167741,7 @@
  {
   "slug": "mazda-mazda6e-i-standard-68-8-kvt-hod",
   "brand": "Mazda",
-  "model": "Mazda6e",
+  "model": "6e",
   "generation": "I",
   "name": "Standard 68,8 кВт·год",
   "year_from": 2025,
@@ -170652,74 +170652,6 @@
   ]
  },
  {
-  "slug": "mercedes-benz-w124-w124-e-250-d-mkp-5",
-  "brand": "Mercedes-Benz",
-  "model": "W124",
-  "generation": "W124",
-  "name": "E 250 D МКП-5",
-  "year_from": 1993,
-  "year_to": 1995,
-  "year_ref": 1994,
-  "body": "sedan",
-  "fuel": "diesel",
-  "engine_code": null,
-  "displacement": 2497,
-  "hp": 113,
-  "torque": 171,
-  "transmission": "МКП-5",
-  "trans_type": "manual",
-  "drive": "RWD",
-  "acc": 14.0,
-  "vmax": 180,
-  "cons_pass": 7.0,
-  "cons_real": 8.0,
-  "tank": 70.0,
-  "battery": null,
-  "length": 4740,
-  "width": 1740,
-  "height": 1440,
-  "wheelbase": 2800,
-  "clearance": 150,
-  "trunk": 520,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 1,
-  "assists": [],
-  "comfort": 7.5,
-  "reliability": 74,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.03,
-  "liquidity": "середня",
-  "price": 3000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-11-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Корозія",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Проводка двигуна (біорозкладна)",
-    "frequency": "іноді",
-    "cost": 400
-   },
-   {
-    "part": "Паливна апаратура (ТНВД, форсунки)",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Корозія кузова (вік)",
-    "frequency": "часто",
-    "cost": 500
-   }
-  ]
- },
- {
   "slug": "mercedes-benz-x-class-470-x-350-d-4matic-akp-7",
   "brand": "Mercedes-Benz",
   "model": "X-Class",
@@ -171491,7 +171423,7 @@
  {
   "slug": "mg-mg3-iii-1-5-vti-tech-mkp-5",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "III",
   "name": "1.5 VTi-tech МКП-5",
   "year_from": 2024,
@@ -171549,7 +171481,7 @@
  {
   "slug": "mg-mg5-ii-1-5-turbo-dct-7",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "II",
   "name": "1.5 Turbo DCT-7",
   "year_from": 2021,
@@ -171614,7 +171546,7 @@
  {
   "slug": "mg-mg6-ii-1-5-turbo-mkp-6",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "II",
   "name": "1.5 Turbo МКП-6",
   "year_from": 2017,
@@ -171674,7 +171606,7 @@
  {
   "slug": "mg-mg7-i-1-5-turbo-dct-7",
   "brand": "MG",
-  "model": "MG7",
+  "model": "7",
   "generation": "I",
   "name": "1.5 Turbo DCT-7",
   "year_from": 2023,
@@ -171742,7 +171674,7 @@
  {
   "slug": "mg-mgf-i-1-8-vvc-mkp-5",
   "brand": "MG",
-  "model": "MGF",
+  "model": "F",
   "generation": "I",
   "name": "1.8 VVC МКП-5",
   "year_from": 1995,
@@ -173409,7 +173341,7 @@
  {
   "slug": "moskvich-kniaz-vladymyr-2142-2-0-renault-f3r-mkp-5",
   "brand": "Moskvich",
-  "model": "Князь Владимир",
+  "model": "Knyaz Vladimir",
   "generation": "2142",
   "name": "2.0 Renault F3R МКП-5",
   "year_from": 1998,
@@ -173467,7 +173399,7 @@
  {
   "slug": "moskvich-sviatohor-2141-02-1-7-uzam-mkp-5",
   "brand": "Moskvich",
-  "model": "Святогор",
+  "model": "Svyatogor",
   "generation": "2141-02",
   "name": "1.7 УЗАМ МКП-5",
   "year_from": 1997,
@@ -190841,7 +190773,7 @@
  {
   "slug": "uaz-bukhanka-452-2-4-umz-421-mkp-4",
   "brand": "UAZ",
-  "model": "Буханка",
+  "model": "452",
   "generation": "452",
   "name": "2.4 УМЗ-421 МКП-4",
   "year_from": 1990,
@@ -194049,7 +193981,7 @@
  {
   "slug": "zaz-sens-t150-1-3-mkp-5-khetchbek",
   "brand": "ZAZ",
-  "model": "Сенс",
+  "model": "Sens",
   "generation": "T150",
   "name": "1.3 МКП-5 хетчбек",
   "year_from": 2009,
@@ -194107,7 +194039,7 @@
  {
   "slug": "zaz-slavuta-1103-1-3-mkp-5",
   "brand": "ZAZ",
-  "model": "Славута",
+  "model": "Slavuta",
   "generation": "1103",
   "name": "1.3 МКП-5",
   "year_from": 2004,
@@ -194165,7 +194097,7 @@
  {
   "slug": "zaz-tavriia-1102-1-1-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія",
+  "model": "Tavria",
   "generation": "1102",
   "name": "1.1 МКП-5",
   "year_from": 1990,
@@ -194228,7 +194160,7 @@
  {
   "slug": "zaz-tavriia-nova-1102-1-3-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Нова",
+  "model": "Tavria Nova",
   "generation": "1102",
   "name": "1.3 МКП-5",
   "year_from": 1999,
@@ -194286,7 +194218,7 @@
  {
   "slug": "zaz-tavriia-pikap-11055-1-3-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Пікап",
+  "model": "Tavria Pickup",
   "generation": "11055",
   "name": "1.3 МКП-5",
   "year_from": 1999,
@@ -194344,7 +194276,7 @@
  {
   "slug": "zaz-shans-t150-1-3-mkp-5",
   "brand": "ZAZ",
-  "model": "Шанс",
+  "model": "Chance",
   "generation": "T150",
   "name": "1.3 МКП-5",
   "year_from": 2009,
@@ -210547,7 +210479,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-5-bluehdi-akp-8",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.5 BlueHDi АКП-8",
   "year_from": 2019,
@@ -210620,7 +210552,7 @@
  {
   "slug": "ds-ds-4-ii-1-5-bluehdi-akp-8",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "1.5 BlueHDi АКП-8",
   "year_from": 2021,
@@ -210689,7 +210621,7 @@
  {
   "slug": "ds-ds-5-i-2-0-bluehdi-180-akp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "2.0 BlueHDi 180 АКП-6",
   "year_from": 2015,
@@ -210752,7 +210684,7 @@
  {
   "slug": "ds-ds-7-i-crossback-2-0-bluehdi-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "2.0 BlueHDi АКП-8",
   "year_from": 2017,
@@ -210826,7 +210758,7 @@
  {
   "slug": "ds-ds-9-i-1-6-puretech-225-akp-8",
   "brand": "DS",
-  "model": "DS 9",
+  "model": "9",
   "generation": "I",
   "name": "1.6 PureTech 225 АКП-8",
   "year_from": 2021,
@@ -216503,7 +216435,7 @@
   "brand": "Fiat",
   "model": "Punto",
   "generation": "188",
-  "name": "1.2 16V АКП-CVT (Speedgear)",
+  "name": "1.2 16V CVT (Speedgear)",
   "year_from": 1999,
   "year_to": 2010,
   "year_ref": 2004,
@@ -219792,7 +219724,7 @@
  {
   "slug": "gaz-volha-31105-2-5-zmz-406-mkp-5",
   "brand": "GAZ",
-  "model": "Волга",
+  "model": "Volga",
   "generation": "31105",
   "name": "2.5 ЗМЗ-406 МКП-5",
   "year_from": 2004,
@@ -219850,7 +219782,7 @@
  {
   "slug": "gaz-hazel-next-2-8-d-cummins-furhon-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "Next",
   "name": "2.8 D Cummins (фургон) МКП-5",
   "year_from": 2014,
@@ -219918,7 +219850,7 @@
  {
   "slug": "gaz-sobol-2752-2-7-evotech-mkp-5",
   "brand": "GAZ",
-  "model": "Соболь",
+  "model": "Sobol",
   "generation": "2752",
   "name": "2.7 Evotech МКП-5",
   "year_from": 2016,
@@ -237394,7 +237326,7 @@
  {
   "slug": "mg-mg3-iii-1-5-hybrid-trophy",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "III",
   "name": "1.5 Hybrid+ Trophy",
   "year_from": 2025,
@@ -237457,7 +237389,7 @@
  {
   "slug": "mg-mg4-i-xpower-awd-64-kvt-hod",
   "brand": "MG",
-  "model": "MG4",
+  "model": "4",
   "generation": "I",
   "name": "XPOWER AWD 64 кВт·год",
   "year_from": 2023,
@@ -237531,7 +237463,7 @@
  {
   "slug": "mg-mg5-ii-1-5-mkp-5",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "II",
   "name": "1.5 МКП-5",
   "year_from": 2020,
@@ -237586,7 +237518,7 @@
  {
   "slug": "mg-mg6-ii-1-5-turbo-dct-7-trophy",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "II",
   "name": "1.5 Turbo DCT-7 Trophy",
   "year_from": 2019,
@@ -237651,7 +237583,7 @@
  {
   "slug": "mg-mg7-i-2-0-turbo-akp-9-trophy",
   "brand": "MG",
-  "model": "MG7",
+  "model": "7",
   "generation": "I",
   "name": "2.0 Turbo АКП-9 Trophy",
   "year_from": 2024,
@@ -237719,7 +237651,7 @@
  {
   "slug": "mg-mgf-i-1-6-mkp-5",
   "brand": "MG",
-  "model": "MGF",
+  "model": "F",
   "generation": "I",
   "name": "1.6 МКП-5",
   "year_from": 1999,
@@ -243361,69 +243293,6 @@
   ]
  },
  {
-  "slug": "mercedes-benz-w124-w124-e-320-akp-4",
-  "brand": "Mercedes-Benz",
-  "model": "W124",
-  "generation": "W124",
-  "name": "E 320 АКП-4",
-  "year_from": 1993,
-  "year_to": 1996,
-  "year_ref": 1995,
-  "body": "sedan",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 3199,
-  "hp": 220,
-  "torque": 310,
-  "transmission": "АКП-4",
-  "trans_type": "auto",
-  "drive": "RWD",
-  "acc": 8.0,
-  "vmax": 235,
-  "cons_pass": 11.5,
-  "cons_real": 13.8,
-  "tank": 80.0,
-  "battery": null,
-  "length": 4740,
-  "width": 1740,
-  "height": 1440,
-  "wheelbase": 2800,
-  "clearance": 150,
-  "trunk": 520,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 1,
-  "assists": [],
-  "comfort": 7.5,
-  "reliability": 76,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.03,
-  "liquidity": "середня",
-  "price": 4000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-11-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Корозія",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Проводка двигуна (біорозкладна)",
-    "frequency": "іноді",
-    "cost": 400
-   },
-   {
-    "part": "Корозія кузова (вік)",
-    "frequency": "часто",
-    "cost": 500
-   }
-  ]
- },
- {
   "slug": "mercedes-benz-x-class-470-x-220-d-4matic-mkp-6",
   "brand": "Mercedes-Benz",
   "model": "X-Class",
@@ -246043,7 +245912,7 @@
  {
   "slug": "moskvich-kniaz-vladymyr-2142-1-8-uzam-mkp-5",
   "brand": "Moskvich",
-  "model": "Князь Владимир",
+  "model": "Knyaz Vladimir",
   "generation": "2142",
   "name": "1.8 УЗАМ МКП-5",
   "year_from": 1997,
@@ -246106,7 +245975,7 @@
  {
   "slug": "moskvich-sviatohor-2141-02-2-0-renault-f3r-akp-4",
   "brand": "Moskvich",
-  "model": "Святогор",
+  "model": "Svyatogor",
   "generation": "2141-02",
   "name": "2.0 Renault F3R АКП-4",
   "year_from": 1999,
@@ -256854,7 +256723,7 @@
   "brand": "Rover",
   "model": "45",
   "generation": "RT",
-  "name": "1.8 АКП-CVT (Steptronic)",
+  "name": "1.8 CVT (Steptronic)",
   "year_from": 1999,
   "year_to": 2005,
   "year_ref": 2002,
@@ -266771,7 +266640,7 @@
  {
   "slug": "uaz-bukhanka-452-2-7-zmz-409-mkp-5-evro-5",
   "brand": "UAZ",
-  "model": "Буханка",
+  "model": "452",
   "generation": "452",
   "name": "2.7 ЗМЗ-409 МКП-5 (Евро-5)",
   "year_from": 2017,
@@ -271240,7 +271109,7 @@
  {
   "slug": "zaz-sens-t150-1-3-mkp-5-pickup",
   "brand": "ZAZ",
-  "model": "Сенс",
+  "model": "Sens",
   "generation": "T150",
   "name": "1.3 МКП-5 Pickup",
   "year_from": 2010,
@@ -271298,7 +271167,7 @@
  {
   "slug": "zaz-slavuta-1103-1-2i-mkp-5-evro-2",
   "brand": "ZAZ",
-  "model": "Славута",
+  "model": "Slavuta",
   "generation": "1103",
   "name": "1.2i МКП-5 (Евро-2)",
   "year_from": 2007,
@@ -271356,7 +271225,7 @@
  {
   "slug": "zaz-tavriia-1102-1-2i-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія",
+  "model": "Tavria",
   "generation": "1102",
   "name": "1.2i МКП-5",
   "year_from": 2004,
@@ -271414,7 +271283,7 @@
  {
   "slug": "zaz-tavriia-nova-1102-1-1-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Нова",
+  "model": "Tavria Nova",
   "generation": "1102",
   "name": "1.1 МКП-5",
   "year_from": 1998,
@@ -271472,7 +271341,7 @@
  {
   "slug": "zaz-tavriia-pikap-11055-1-1-mkp-5",
   "brand": "ZAZ",
-  "model": "Таврія Пікап",
+  "model": "Tavria Pickup",
   "generation": "11055",
   "name": "1.1 МКП-5",
   "year_from": 1993,
@@ -271535,7 +271404,7 @@
  {
   "slug": "zaz-shans-t150-1-5-akp-4",
   "brand": "ZAZ",
-  "model": "Шанс",
+  "model": "Chance",
   "generation": "T150",
   "name": "1.5 АКП-4",
   "year_from": 2010,
@@ -280952,7 +280821,7 @@
   "brand": "Chery",
   "model": "Bonus",
   "generation": "A13",
-  "name": "1.5 АКП-CVT",
+  "name": "1.5 CVT",
   "year_from": 2013,
   "year_to": 2016,
   "year_ref": 2014,
@@ -287524,7 +287393,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-2-puretech-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech МКП-6",
   "year_from": 2019,
@@ -287592,7 +287461,7 @@
  {
   "slug": "ds-ds-4-ii-e-tense-54-kvt-hod",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "E-Tense 54 кВт·год",
   "year_from": 2024,
@@ -287661,7 +287530,7 @@
  {
   "slug": "ds-ds-5-i-1-6-bluehdi-eat6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "1.6 BlueHDi EAT6",
   "year_from": 2015,
@@ -287724,7 +287593,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-5-bluehdi-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.5 BlueHDi АКП-8",
   "year_from": 2018,
@@ -287798,7 +287667,7 @@
  {
   "slug": "ds-ds-9-i-e-tense-250-phev-akp-8",
   "brand": "DS",
-  "model": "DS 9",
+  "model": "9",
   "generation": "I",
   "name": "E-Tense 250 PHEV АКП-8",
   "year_from": 2022,
@@ -295642,7 +295511,7 @@
  {
   "slug": "gaz-volha-3110-2-4-zmz-402-mkp-5",
   "brand": "GAZ",
-  "model": "Волга",
+  "model": "Volga",
   "generation": "3110",
   "name": "2.4 ЗМЗ-402 МКП-5",
   "year_from": 1997,
@@ -295700,7 +295569,7 @@
  {
   "slug": "gaz-hazel-3302-2-5-zmz-402-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "3302",
   "name": "2.5 ЗМЗ-402 МКП-5",
   "year_from": 1994,
@@ -295763,7 +295632,7 @@
  {
   "slug": "gaz-sobol-2752-2-9-umz-4216-4x4-mkp-5",
   "brand": "GAZ",
-  "model": "Соболь",
+  "model": "Sobol",
   "generation": "2752",
   "name": "2.9 УМЗ-4216 4x4 МКП-5",
   "year_from": 2010,
@@ -309654,7 +309523,7 @@
  {
   "slug": "mg-mg3-ii-1-5-vti-tech-mkp-5",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "II",
   "name": "1.5 VTi-tech МКП-5",
   "year_from": 2013,
@@ -309707,7 +309576,7 @@
  {
   "slug": "mg-mg4-i-long-range-77-kvt-hod-extended",
   "brand": "MG",
-  "model": "MG4",
+  "model": "4",
   "generation": "I",
   "name": "Long Range 77 кВт·год Extended",
   "year_from": 2023,
@@ -309781,7 +309650,7 @@
  {
   "slug": "mg-mg5-i-ev-mg5-ev-long-range-61-kvt-hod",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "I (EV)",
   "name": "MG5 EV Long Range 61 кВт·год",
   "year_from": 2021,
@@ -309849,7 +309718,7 @@
  {
   "slug": "mg-mg6-i-1-8-turbo-mkp-6",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "I",
   "name": "1.8 Turbo МКП-6",
   "year_from": 2010,
@@ -309907,7 +309776,7 @@
  {
   "slug": "mg-mgf-i-1-8-steptronic-cvt",
   "brand": "MG",
-  "model": "MGF",
+  "model": "F",
   "generation": "I",
   "name": "1.8 Steptronic CVT",
   "year_from": 1999,
@@ -314299,74 +314168,6 @@
     "part": "Паливна апаратура (ТНВД, форсунки)",
     "frequency": "іноді",
     "cost": 700
-   }
-  ]
- },
- {
-  "slug": "mercedes-benz-w124-w124-e-300-d-mkp-5",
-  "brand": "Mercedes-Benz",
-  "model": "W124",
-  "generation": "W124",
-  "name": "E 300 D МКП-5",
-  "year_from": 1993,
-  "year_to": 1995,
-  "year_ref": 1994,
-  "body": "sedan",
-  "fuel": "diesel",
-  "engine_code": null,
-  "displacement": 2996,
-  "hp": 136,
-  "torque": 210,
-  "transmission": "МКП-5",
-  "trans_type": "manual",
-  "drive": "RWD",
-  "acc": 11.5,
-  "vmax": 200,
-  "cons_pass": 7.5,
-  "cons_real": 8.6,
-  "tank": 80.0,
-  "battery": null,
-  "length": 4740,
-  "width": 1740,
-  "height": 1440,
-  "wheelbase": 2800,
-  "clearance": 150,
-  "trunk": 520,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 1,
-  "assists": [],
-  "comfort": 7.5,
-  "reliability": 74,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.02,
-  "liquidity": "середня",
-  "price": 3500.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-11-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Корозія",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Проводка двигуна (біорозкладна)",
-    "frequency": "іноді",
-    "cost": 400
-   },
-   {
-    "part": "Паливна апаратура (ТНВД, форсунки)",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Корозія кузова (вік)",
-    "frequency": "часто",
-    "cost": 500
    }
   ]
  },
@@ -345028,7 +344829,7 @@
  {
   "slug": "ds-ds-3-i-1-2-puretech-eat6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.2 PureTech EAT6",
   "year_from": 2016,
@@ -345093,7 +344894,7 @@
  {
   "slug": "ds-ds-4-i-1-6-thp-eat6",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "I",
   "name": "1.6 THP EAT6",
   "year_from": 2015,
@@ -345158,7 +344959,7 @@
  {
   "slug": "ds-ds-4-i-1-6-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "I",
   "name": "1.6 BlueHDi МКП-6",
   "year_from": 2015,
@@ -348944,7 +348745,7 @@
  {
   "slug": "gaz-hazel-biznes-2-9-umz-4216-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "Бізнес",
   "name": "2.9 УМЗ-4216 МКП-5",
   "year_from": 2010,
@@ -363240,7 +363041,7 @@
  {
   "slug": "mg-mg5-i-1-5-mkp-5",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "I",
   "name": "1.5 МКП-5",
   "year_from": 2012,
@@ -384368,7 +384169,7 @@
  {
   "slug": "zaz-sens-t100-1-3-mkp-5",
   "brand": "ZAZ",
-  "model": "Сенс",
+  "model": "Sens",
   "generation": "T100",
   "name": "1.3 МКП-5",
   "year_from": 2002,
@@ -417960,7 +417761,7 @@
  {
   "slug": "renault-4-e-tech-i-40-kvt-hod-120",
   "brand": "Renault",
-  "model": "4 E-Tech",
+  "model": "4",
   "generation": "I",
   "name": "40 кВт·год 120 к.с.",
   "year_from": 2024,
@@ -418028,7 +417829,7 @@
  {
   "slug": "renault-4-e-tech-i-52-kvt-hod-150",
   "brand": "Renault",
-  "model": "4 E-Tech",
+  "model": "4",
   "generation": "I",
   "name": "52 кВт·год 150 к.с.",
   "year_from": 2024,
@@ -477301,7 +477102,7 @@
  {
   "slug": "ds-ds-3-i-1-6-thp-mkp-6-165",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 THP МКП-6 165",
   "year_from": 2016,
@@ -477361,7 +477162,7 @@
  {
   "slug": "ds-ds-3-i-1-6-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 BlueHDi МКП-6",
   "year_from": 2016,
@@ -477421,7 +477222,7 @@
  {
   "slug": "ds-ds-3-i-performance-1-6-thp-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "Performance 1.6 THP МКП-6",
   "year_from": 2016,
@@ -477481,7 +477282,7 @@
  {
   "slug": "ds-ds-4-i-1-2-puretech-mkp-6",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "I",
   "name": "1.2 PureTech МКП-6",
   "year_from": 2015,
@@ -477541,7 +477342,7 @@
  {
   "slug": "ds-ds-4-i-2-0-bluehdi-eat6",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "I",
   "name": "2.0 BlueHDi EAT6",
   "year_from": 2015,
@@ -479949,7 +479750,7 @@
  {
   "slug": "mg-mg5-i-1-5-akp-4",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "I",
   "name": "1.5 АКП-4",
   "year_from": 2012,
@@ -480007,7 +479808,7 @@
  {
   "slug": "mg-mg6-i-1-8-turbo-dct-7",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "I",
   "name": "1.8 Turbo DCT-7",
   "year_from": 2014,
@@ -550013,7 +549814,7 @@
  {
   "slug": "gaz-volha-3110-2-3-zmz-406-mkp-5",
   "brand": "GAZ",
-  "model": "Волга",
+  "model": "Volga",
   "generation": "3110",
   "name": "2.3 ЗМЗ-406 МКП-5",
   "year_from": 1997,
@@ -550071,7 +549872,7 @@
  {
   "slug": "gaz-hazel-3302-2-3-zmz-406-mkp-5",
   "brand": "GAZ",
-  "model": "Газель",
+  "model": "Gazelle",
   "generation": "3302",
   "name": "2.3 ЗМЗ-406 МКП-5",
   "year_from": 1998,
@@ -553514,7 +553315,7 @@
  {
   "slug": "mg-mg3-ii-1-5-hybrid-3-stup",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "II",
   "name": "1.5 Hybrid+ 3-ступ",
   "year_from": 2024,
@@ -553572,7 +553373,7 @@
  {
   "slug": "mg-mg5-i-ev-mg5-ev-standard-range-50-3-kvt-hod",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "I (EV)",
   "name": "MG5 EV Standard Range 50,3 кВт·год",
   "year_from": 2021,
@@ -694981,7 +694782,7 @@
  {
   "slug": "ds-ds-3-i-crossback-electric-54-kvt-hod",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "Electric 54 кВт·год",
   "year_from": 2023,
@@ -695054,7 +694855,7 @@
  {
   "slug": "ds-ds-4-ii-1-2-puretech-akp-8",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "1.2 PureTech АКП-8",
   "year_from": 2021,
@@ -695123,7 +694924,7 @@
  {
   "slug": "ds-ds-4-ii-1-6-puretech-akp-8-225",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "1.6 PureTech АКП-8 225",
   "year_from": 2021,
@@ -695192,7 +694993,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-2-puretech-mkp-6",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech МКП-6",
   "year_from": 2017,
@@ -695261,7 +695062,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-2-puretech-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech АКП-8",
   "year_from": 2017,
@@ -695335,7 +695136,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-6-puretech-akp-8-180",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.6 Puretech АКП-8 180",
   "year_from": 2017,
@@ -695404,7 +695205,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-5-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.5 BlueHDi МКП-6",
   "year_from": 2017,
@@ -695478,7 +695279,7 @@
  {
   "slug": "ds-ds-7-i-crossback-2-0-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "2.0 BlueHDi МКП-6",
   "year_from": 2017,
@@ -695552,7 +695353,7 @@
  {
   "slug": "ds-ds-7-i-crossback-1-6-e-tense-puretech-phev-hybrid-akp-8",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "I (Crossback)",
   "name": "1.6 E-Tense PureTech PHEV Hybrid АКП-8",
   "year_from": 2017,
@@ -695626,7 +695427,7 @@
  {
   "slug": "ds-ds-3-i-1-2-puretech-akp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.2 PureTech АКП-5",
   "year_from": 2016,
@@ -695686,7 +695487,7 @@
  {
   "slug": "ds-ds-3-i-1-2-puretech-mkp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.2 PureTech МКП-5",
   "year_from": 2016,
@@ -695746,7 +695547,7 @@
  {
   "slug": "ds-ds-3-i-1-2-puretech-mkp-5-82",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.2 PureTech МКП-5 82",
   "year_from": 2016,
@@ -695806,7 +695607,7 @@
  {
   "slug": "ds-ds-3-i-1-2-puretech-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.2 PureTech МКП-6",
   "year_from": 2016,
@@ -695866,7 +695667,7 @@
  {
   "slug": "ds-ds-3-i-1-6-bluehdi-mkp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 BlueHDi МКП-5",
   "year_from": 2016,
@@ -695926,7 +695727,7 @@
  {
   "slug": "ds-ds-5-i-1-6-thp-akp-6-210",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "1.6 THP АКП-6 210",
   "year_from": 2016,
@@ -695989,7 +695790,7 @@
  {
   "slug": "ds-ds-5-i-1-6-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "1.6 BlueHDi МКП-6",
   "year_from": 2016,
@@ -696057,7 +695858,7 @@
  {
   "slug": "ds-ds-5-i-2-0-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "2.0 BlueHDi МКП-6",
   "year_from": 2016,
@@ -696125,7 +695926,7 @@
  {
   "slug": "ds-ds-5-i-2-0-bluehdi-mkp-6-180",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "2.0 BlueHDi МКП-6 180",
   "year_from": 2016,
@@ -696193,7 +695994,7 @@
  {
   "slug": "ds-ds-5-i-2-0-hybrid-akp-6",
   "brand": "DS",
-  "model": "DS 5",
+  "model": "5",
   "generation": "I",
   "name": "2.0 Hybrid АКП-6",
   "year_from": 2016,
@@ -864817,7 +864618,7 @@
  {
   "slug": "mg-mg6-ii-1-8-tci-mkp-5",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "II",
   "name": "1.8 TCI МКП-5",
   "year_from": 2017,
@@ -864872,7 +864673,7 @@
  {
   "slug": "mg-mg6-ii-1-8-dti-mkp-6",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "II",
   "name": "1.8 DTi МКП-6",
   "year_from": 2017,
@@ -1091759,7 +1091560,7 @@
  {
   "slug": "ds-ds-5ls-20142014-1-6-thp-akp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "1.6 THP АКП-6",
   "year_from": 2014,
@@ -1091812,7 +1091613,7 @@
  {
   "slug": "ds-ds-5ls-20142014-1-6-thp-mkp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "1.6 THP МКП-6",
   "year_from": 2014,
@@ -1091865,7 +1091666,7 @@
  {
   "slug": "ds-ds-5ls-20142014-1-6-bluehdi-akp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "1.6 BlueHDi АКП-6",
   "year_from": 2014,
@@ -1091918,7 +1091719,7 @@
  {
   "slug": "ds-ds-5ls-20142014-1-6-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "1.6 BlueHDi МКП-6",
   "year_from": 2014,
@@ -1091976,7 +1091777,7 @@
  {
   "slug": "ds-ds-5ls-20142014-2-0-bluehdi-akp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "2.0 BlueHDi АКП-6",
   "year_from": 2014,
@@ -1092029,7 +1091830,7 @@
  {
   "slug": "ds-ds-5ls-20142014-2-0-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "2.0 BlueHDi МКП-6",
   "year_from": 2014,
@@ -1092087,7 +1091888,7 @@
  {
   "slug": "ds-ds-5ls-20142014-2-0-etg-hybrid-akp-6",
   "brand": "DS",
-  "model": "DS 5LS",
+  "model": "5LS",
   "generation": "2014–2018",
   "name": "2.0 ETG Hybrid АКП-6",
   "year_from": 2014,
@@ -1112872,7 +1112673,7 @@
  {
   "slug": "dr-dr2-20102014-1-3-mkp-5",
   "brand": "DR",
-  "model": "DR2",
+  "model": "2",
   "generation": "2010–2014",
   "name": "1.3 МКП-5",
   "year_from": 2010,
@@ -1112919,7 +1112720,7 @@
  {
   "slug": "dr-dr5-20072020-1-6-mkp-5",
   "brand": "DR",
-  "model": "DR5",
+  "model": "5",
   "generation": "2007–2020",
   "name": "1.6 МКП-5",
   "year_from": 2007,
@@ -1112966,7 +1112767,7 @@
  {
   "slug": "dr-dr5-20072020-1-8-mkp-5",
   "brand": "DR",
-  "model": "DR5",
+  "model": "5",
   "generation": "2007–2020",
   "name": "1.8 МКП-5",
   "year_from": 2007,
@@ -1113013,7 +1112814,7 @@
  {
   "slug": "dr-dr5-20072020-2-0-akp-4",
   "brand": "DR",
-  "model": "DR5",
+  "model": "5",
   "generation": "2007–2020",
   "name": "2.0 АКП-4",
   "year_from": 2007,
@@ -1113060,7 +1112861,7 @@
  {
   "slug": "dr-dr5-20072020-2-0-mkp-5",
   "brand": "DR",
-  "model": "DR5",
+  "model": "5",
   "generation": "2007–2020",
   "name": "2.0 МКП-5",
   "year_from": 2007,
@@ -1162242,7 +1162043,7 @@
  {
   "slug": "mg-mg3-ii-1-3-akp-5",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "II",
   "name": "1.3 АКП-5",
   "year_from": 2013,
@@ -1162295,7 +1162096,7 @@
  {
   "slug": "mg-mg3-ii-1-3-mkp-5",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "II",
   "name": "1.3 МКП-5",
   "year_from": 2013,
@@ -1162348,7 +1162149,7 @@
  {
   "slug": "mg-mg3-ii-1-5-akp-5",
   "brand": "MG",
-  "model": "MG3",
+  "model": "3",
   "generation": "II",
   "name": "1.5 АКП-5",
   "year_from": 2013,
@@ -1162401,7 +1162202,7 @@
  {
   "slug": "mg-mg6-i-1-8-dti-mkp-6",
   "brand": "MG",
-  "model": "MG6",
+  "model": "6",
   "generation": "I",
   "name": "1.8 DTi МКП-6",
   "year_from": 2011,
@@ -1181923,7 +1181724,7 @@
  {
   "slug": "ds-ds-3-i-1-4-vti-mkp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.4 VTi МКП-5",
   "year_from": 2016,
@@ -1181978,7 +1181779,7 @@
  {
   "slug": "ds-ds-3-i-1-6-thp-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 THP МКП-6",
   "year_from": 2016,
@@ -1182038,7 +1181839,7 @@
  {
   "slug": "ds-ds-3-i-1-6-vti-akp-4",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 VTi АКП-4",
   "year_from": 2016,
@@ -1182093,7 +1181894,7 @@
  {
   "slug": "ds-ds-3-i-1-6-vti-mkp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 VTi МКП-5",
   "year_from": 2016,
@@ -1182148,7 +1181949,7 @@
  {
   "slug": "ds-ds-3-i-1-6-hdi-mkp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 HDi МКП-5",
   "year_from": 2016,
@@ -1182208,7 +1182009,7 @@
  {
   "slug": "ds-ds-3-i-1-6-hdi-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 HDi МКП-6",
   "year_from": 2016,
@@ -1182268,7 +1182069,7 @@
  {
   "slug": "ds-ds-3-i-1-6-ehdi-akp-5",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I",
   "name": "1.6 eHDi АКП-5",
   "year_from": 2016,
@@ -1182328,7 +1182129,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-2-puretech-akp-8-102",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech АКП-8 102",
   "year_from": 2019,
@@ -1182401,7 +1182202,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-2-puretech-akp-8-155",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.2 PureTech АКП-8 155",
   "year_from": 2019,
@@ -1182474,7 +1182275,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-5-bluehdi-mkp-6",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.5 BlueHDi МКП-6",
   "year_from": 2019,
@@ -1182542,7 +1182343,7 @@
  {
   "slug": "ds-ds-3-i-crossback-1-5-bluehdi-mkp-6-110",
   "brand": "DS",
-  "model": "DS 3",
+  "model": "3",
   "generation": "I (Crossback)",
   "name": "1.5 BlueHDi МКП-6 110",
   "year_from": 2019,
@@ -1189611,7 +1189412,7 @@
  {
   "slug": "ds-ds-7-ii-electric-97-2-kvt-hod",
   "brand": "DS",
-  "model": "DS 7",
+  "model": "7",
   "generation": "II",
   "name": "Electric 97,2 кВт·год",
   "year_from": 2026,
@@ -1193240,7 +1193041,7 @@
  {
   "slug": "volkswagen-id-cross-i-electric-37-kvt-hod",
   "brand": "Volkswagen",
-  "model": "ID.Cross",
+  "model": "ID. Cross",
   "generation": "I",
   "name": "Electric 37 кВт·год",
   "year_from": 2026,
@@ -1193303,7 +1193104,7 @@
  {
   "slug": "volkswagen-id-cross-i-electric-37-kvt-hod-135",
   "brand": "Volkswagen",
-  "model": "ID.Cross",
+  "model": "ID. Cross",
   "generation": "I",
   "name": "Electric 37 кВт·год 135 к.с.",
   "year_from": 2026,
@@ -1193366,7 +1193167,7 @@
  {
   "slug": "volkswagen-id-cross-i-electric-52-kvt-hod",
   "brand": "Volkswagen",
-  "model": "ID.Cross",
+  "model": "ID. Cross",
   "generation": "I",
   "name": "Electric 52 кВт·год",
   "year_from": 2026,
@@ -1195066,7 +1194867,7 @@
  {
   "slug": "ds-ds-4-ii-base-54-kvt-hod",
   "brand": "DS",
-  "model": "DS 4",
+  "model": "4",
   "generation": "II",
   "name": "Base 54 кВт·год",
   "year_from": 2023,
@@ -1199864,7 +1199665,7 @@
  {
   "slug": "renault-4-e-tech-i-base-50-kvt-hod",
   "brand": "Renault",
-  "model": "4 E-Tech",
+  "model": "4",
   "generation": "I",
   "name": "Base 50 кВт·год",
   "year_from": 2025,
@@ -1231041,253 +1230842,6 @@
   ]
  },
  {
-  "slug": "mazda-xedos-9-i-ta-2-5-v6-akp-4",
-  "brand": "Mazda",
-  "model": "Xedos 9",
-  "generation": "I (TA)",
-  "name": "2.5 V6 АКП-4",
-  "year_from": 1993,
-  "year_to": 2002,
-  "year_ref": 1997,
-  "body": "sedan",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 2497,
-  "hp": 170,
-  "torque": 211,
-  "transmission": "АКП-4",
-  "trans_type": "auto",
-  "drive": "FWD",
-  "acc": 10.5,
-  "vmax": 210,
-  "cons_pass": 10.8,
-  "cons_real": 13.0,
-  "tank": 68.0,
-  "battery": null,
-  "length": 4825,
-  "width": 1770,
-  "height": 1395,
-  "wheelbase": 2750,
-  "clearance": null,
-  "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 2,
-  "assists": [],
-  "comfort": 6.0,
-  "reliability": 66,
-  "reliability_confidence": "середня",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.14,
-  "liquidity": "низька",
-  "price": 30000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "АКП",
-    "frequency": "іноді",
-    "cost": 1200
-   },
-   {
-    "part": "Кузов (корозія)",
-    "frequency": "іноді",
-    "cost": 600
-   },
-   {
-    "part": "Корозія кузова (вік)",
-    "frequency": "часто",
-    "cost": 500
-   }
-  ]
- },
- {
-  "slug": "mazda-xedos-9-i-ta-2-3-v6-miller-akp-4",
-  "brand": "Mazda",
-  "model": "Xedos 9",
-  "generation": "I (TA)",
-  "name": "2.3 V6 Miller АКП-4",
-  "year_from": 1994,
-  "year_to": 2002,
-  "year_ref": 1997,
-  "body": "sedan",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 2255,
-  "hp": 211,
-  "torque": 280,
-  "transmission": "АКП-4",
-  "trans_type": "auto",
-  "drive": "FWD",
-  "acc": 8.9,
-  "vmax": 230,
-  "cons_pass": 10.5,
-  "cons_real": 12.6,
-  "tank": 68.0,
-  "battery": null,
-  "length": 4825,
-  "width": 1770,
-  "height": 1395,
-  "wheelbase": 2750,
-  "clearance": null,
-  "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 2,
-  "assists": [],
-  "comfort": 6.0,
-  "reliability": 66,
-  "reliability_confidence": "середня",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.14,
-  "liquidity": "низька",
-  "price": 34000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "АКП",
-    "frequency": "іноді",
-    "cost": 1200
-   },
-   {
-    "part": "Кузов (корозія)",
-    "frequency": "іноді",
-    "cost": 600
-   },
-   {
-    "part": "Корозія кузова (вік)",
-    "frequency": "часто",
-    "cost": 500
-   }
-  ]
- },
- {
-  "slug": "mazda-premacy-i-cp-1-8-mkp-5",
-  "brand": "Mazda",
-  "model": "Premacy",
-  "generation": "I (CP)",
-  "name": "1.8 МКП-5",
-  "year_from": 1999,
-  "year_to": 2005,
-  "year_ref": 2001,
-  "body": "minivan",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 1840,
-  "hp": 100,
-  "torque": 152,
-  "transmission": "МКП-5",
-  "trans_type": "manual",
-  "drive": "FWD",
-  "acc": 12.4,
-  "vmax": 180,
-  "cons_pass": 8.2,
-  "cons_real": 9.8,
-  "tank": 55.0,
-  "battery": null,
-  "length": 4295,
-  "width": 1705,
-  "height": 1570,
-  "wheelbase": 2670,
-  "clearance": null,
-  "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 4,
-  "assists": [],
-  "comfort": 5.0,
-  "reliability": 74,
-  "reliability_confidence": "середня",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.13,
-  "liquidity": "середня",
-  "price": 16000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Кузов (корозія)",
-    "frequency": "іноді",
-    "cost": 500
-   },
-   {
-    "part": "Підвіска",
-    "frequency": "іноді",
-    "cost": 250
-   }
-  ]
- },
- {
-  "slug": "mazda-premacy-i-cp-2-0-ditd-mkp-5",
-  "brand": "Mazda",
-  "model": "Premacy",
-  "generation": "I (CP)",
-  "name": "2.0 DiTD МКП-5",
-  "year_from": 1999,
-  "year_to": 2005,
-  "year_ref": 2001,
-  "body": "minivan",
-  "fuel": "diesel",
-  "engine_code": null,
-  "displacement": 1998,
-  "hp": 90,
-  "torque": 220,
-  "transmission": "МКП-5",
-  "trans_type": "manual",
-  "drive": "FWD",
-  "acc": 13.6,
-  "vmax": 172,
-  "cons_pass": 6.4,
-  "cons_real": 7.4,
-  "tank": 55.0,
-  "battery": null,
-  "length": 4295,
-  "width": 1705,
-  "height": 1570,
-  "wheelbase": 2670,
-  "clearance": null,
-  "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 4,
-  "assists": [],
-  "comfort": 5.0,
-  "reliability": 72,
-  "reliability_confidence": "середня",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.13,
-  "liquidity": "середня",
-  "price": 17500.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-17",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Кузов (корозія)",
-    "frequency": "іноді",
-    "cost": 500
-   },
-   {
-    "part": "Підвіска",
-    "frequency": "іноді",
-    "cost": 250
-   },
-   {
-    "part": "Паливна апаратура (ТНВД, форсунки)",
-    "frequency": "іноді",
-    "cost": 700
-   }
-  ]
- },
- {
   "slug": "mitsubishi-diamante-ii-3-0-v6-akp-4",
   "brand": "Mitsubishi",
   "model": "Diamante",
@@ -1247206,7 +1246760,7 @@
  {
   "slug": "mg-mg5-i-ev-mg5-ev-standard-50-3-kvt-hod",
   "brand": "MG",
-  "model": "MG5",
+  "model": "5",
   "generation": "I (EV)",
   "name": "MG5 EV Standard 50,3 кВт·год",
   "year_from": 2021,
@@ -1262774,7 +1262328,7 @@
  {
   "slug": "ds-ds-9-i-1-6-hybrid-akp-8-awd-360-k-s",
   "brand": "DS",
-  "model": "DS 9",
+  "model": "9",
   "generation": "I",
   "name": "1.6 Hybrid АКП-8 AWD 360 к.с.",
   "year_from": 2020,
@@ -1265750,214 +1265304,6 @@
   ]
  },
  {
-  "slug": "aston-martin-dbs-ii-superleggera-5-2-v12-twin-turbo-akp-8",
-  "brand": "Aston Martin",
-  "model": "DBS",
-  "generation": "II (Superleggera)",
-  "name": "5.2 V12 Twin-Turbo АКП-8",
-  "year_from": 2018,
-  "year_to": 2023,
-  "year_ref": 2019,
-  "body": "coupe",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 5204,
-  "hp": 725,
-  "torque": 900,
-  "transmission": "АКП-8",
-  "trans_type": "auto",
-  "drive": "RWD",
-  "acc": 3.4,
-  "vmax": 340,
-  "cons_pass": 12.3,
-  "cons_real": 15.4,
-  "tank": 78.0,
-  "battery": null,
-  "length": 4712,
-  "width": 1968,
-  "height": 1280,
-  "wheelbase": 2805,
-  "clearance": 110,
-  "trunk": 270,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 8,
-  "assists": [
-   "AEB",
-   "BSM"
-  ],
-  "comfort": 7.0,
-  "reliability": 64,
-  "reliability_confidence": "низька",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.12,
-  "liquidity": "низька",
-  "price": 316000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-20",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Електроніка",
-    "frequency": "іноді",
-    "cost": 1500
-   },
-   {
-    "part": "Мультимедіа",
-    "frequency": "іноді",
-    "cost": 800
-   },
-   {
-    "part": "Заміна оливи АКП (регламент)",
-    "frequency": "рідко",
-    "cost": 350
-   },
-   {
-    "part": "Турбіна / нагнітач",
-    "frequency": "рідко",
-    "cost": 1000
-   }
-  ]
- },
- {
-  "slug": "aston-martin-dbs-ii-superleggera-volante-5-2-v12-twin-turbo-akp-8",
-  "brand": "Aston Martin",
-  "model": "DBS",
-  "generation": "II (Superleggera)",
-  "name": "Volante 5.2 V12 Twin-Turbo АКП-8",
-  "year_from": 2019,
-  "year_to": 2023,
-  "year_ref": 2020,
-  "body": "coupe",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 5204,
-  "hp": 725,
-  "torque": 900,
-  "transmission": "АКП-8",
-  "trans_type": "auto",
-  "drive": "RWD",
-  "acc": 3.6,
-  "vmax": 340,
-  "cons_pass": 12.4,
-  "cons_real": 15.5,
-  "tank": 78.0,
-  "battery": null,
-  "length": 4712,
-  "width": 1968,
-  "height": 1295,
-  "wheelbase": 2805,
-  "clearance": 110,
-  "trunk": 260,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 8,
-  "assists": [
-   "AEB",
-   "BSM"
-  ],
-  "comfort": 7.0,
-  "reliability": 64,
-  "reliability_confidence": "низька",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.12,
-  "liquidity": "низька",
-  "price": 335000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-20",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Електроніка",
-    "frequency": "іноді",
-    "cost": 1500
-   },
-   {
-    "part": "Мультимедіа",
-    "frequency": "іноді",
-    "cost": 800
-   },
-   {
-    "part": "Заміна оливи АКП (регламент)",
-    "frequency": "рідко",
-    "cost": 350
-   },
-   {
-    "part": "Турбіна / нагнітач",
-    "frequency": "рідко",
-    "cost": 1000
-   }
-  ]
- },
- {
-  "slug": "aston-martin-dbs-ii-superleggera-770-ultimate-5-2-v12-akp-8",
-  "brand": "Aston Martin",
-  "model": "DBS",
-  "generation": "II (Superleggera)",
-  "name": "770 Ultimate 5.2 V12 АКП-8",
-  "year_from": 2023,
-  "year_to": 2024,
-  "year_ref": 2023,
-  "body": "coupe",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 5204,
-  "hp": 770,
-  "torque": 900,
-  "transmission": "АКП-8",
-  "trans_type": "auto",
-  "drive": "RWD",
-  "acc": 3.4,
-  "vmax": 340,
-  "cons_pass": 12.6,
-  "cons_real": 15.8,
-  "tank": 78.0,
-  "battery": null,
-  "length": 4712,
-  "width": 1968,
-  "height": 1280,
-  "wheelbase": 2805,
-  "clearance": 110,
-  "trunk": 270,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 8,
-  "assists": [
-   "AEB",
-   "BSM"
-  ],
-  "comfort": 7.0,
-  "reliability": 66,
-  "reliability_confidence": "низька",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.1,
-  "liquidity": "низька",
-  "price": 380000.0,
-  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
-  "updated_at": "2026-12-20",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Електроніка",
-    "frequency": "іноді",
-    "cost": 1500
-   },
-   {
-    "part": "Мультимедіа",
-    "frequency": "іноді",
-    "cost": 800
-   },
-   {
-    "part": "Заміна оливи АКП (регламент)",
-    "frequency": "рідко",
-    "cost": 350
-   }
-  ]
- },
- {
   "slug": "tesla-model-s-i-70d-70-kvt-hod",
   "brand": "Tesla",
   "model": "Model S",
@@ -1266649,7 +1265995,7 @@
   "slug": "volvo-xc70-iii-t5-phev-1-5t-39-6-kvt-hod",
   "brand": "Volvo",
   "model": "XC70",
-  "generation": "III",
+  "generation": "IV",
   "name": "T5 PHEV 1.5T 39,6 кВт·год",
   "year_from": 2025,
   "year_to": null,

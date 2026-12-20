@@ -1406,7 +1406,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": null,
-   "wikidata": "Q61983172"
+   "wikidata": null
   },
   {
    "brand": "Alfa Romeo",
@@ -1643,7 +1643,7 @@
    "name": "DBS",
    "alias": null,
    "year_from": 2007,
-   "year_to": 2024,
+   "year_to": 2012,
    "body": "coupe",
    "years_note": null,
    "wikidata": "Q181496"
@@ -1806,7 +1806,7 @@
    "year_to": 1994,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q758715"
+   "wikidata": null
   },
   {
    "brand": "Audi",
@@ -3386,7 +3386,7 @@
    "year_to": 2005,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q90097877"
+   "wikidata": null
   },
   {
    "brand": "Cadillac",
@@ -3466,7 +3466,7 @@
    "year_to": 2011,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q1025217"
+   "wikidata": null
   },
   {
    "brand": "Cadillac",
@@ -4136,7 +4136,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": "1969–2005, 2018–досі",
-   "wikidata": "Q113152524"
+   "wikidata": null
   },
   {
    "brand": "Chevrolet",
@@ -6320,8 +6320,8 @@
   },
   {
    "brand": "DR",
-   "name": "DR2",
-   "alias": null,
+   "name": "2",
+   "alias": "DR2",
    "year_from": 2010,
    "year_to": 2014,
    "body": "hatch",
@@ -6330,8 +6330,8 @@
   },
   {
    "brand": "DR",
-   "name": "DR5",
-   "alias": null,
+   "name": "5",
+   "alias": "DR5",
    "year_from": 2007,
    "year_to": 2020,
    "body": "crossover",
@@ -6340,8 +6340,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 3",
-   "alias": null,
+   "name": "3",
+   "alias": "DS 3/DS3",
    "year_from": 2016,
    "year_to": null,
    "body": "crossover",
@@ -6350,8 +6350,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 4",
-   "alias": null,
+   "name": "4",
+   "alias": "DS 4/DS4",
    "year_from": 2015,
    "year_to": null,
    "body": "hatch",
@@ -6360,8 +6360,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 5",
-   "alias": null,
+   "name": "5",
+   "alias": "DS 5/DS5",
    "year_from": 2015,
    "year_to": 2018,
    "body": "liftback",
@@ -6370,8 +6370,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 7",
-   "alias": null,
+   "name": "7",
+   "alias": "DS 7/DS7",
    "year_from": 2017,
    "year_to": null,
    "body": "crossover",
@@ -6380,8 +6380,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 9",
-   "alias": null,
+   "name": "9",
+   "alias": "DS 9/DS9",
    "year_from": 2020,
    "year_to": null,
    "body": "sedan",
@@ -6390,8 +6390,8 @@
   },
   {
    "brand": "DS",
-   "name": "DS 5LS",
-   "alias": null,
+   "name": "5LS",
+   "alias": "DS 5LS",
    "year_from": 2014,
    "year_to": 2018,
    "body": "sedan",
@@ -6636,7 +6636,7 @@
    "year_to": 2012,
    "body": "coupe",
    "years_note": null,
-   "wikidata": "Q2671675"
+   "wikidata": null
   },
   {
    "brand": "Ferrari",
@@ -7076,7 +7076,7 @@
    "year_to": 2018,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q3603133"
+   "wikidata": null
   },
   {
    "brand": "Fiat",
@@ -7146,7 +7146,7 @@
    "year_to": 2018,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q3744467"
+   "wikidata": null
   },
   {
    "brand": "Fiat",
@@ -7576,7 +7576,7 @@
    "year_to": null,
    "body": "pickup",
    "years_note": null,
-   "wikidata": "Q99642802"
+   "wikidata": null
   },
   {
    "brand": "Ford",
@@ -7726,7 +7726,7 @@
    "year_to": null,
    "body": "coupe",
    "years_note": null,
-   "wikidata": "Q5467866"
+   "wikidata": null
   },
   {
    "brand": "Ford",
@@ -8170,33 +8170,33 @@
   },
   {
    "brand": "GAZ",
-   "name": "Волга",
-   "alias": "3110",
+   "name": "Volga",
+   "alias": "Волга/3110",
    "year_from": 1997,
    "year_to": 2010,
    "body": "sedan",
    "years_note": "1997–2004, 2004–2010",
-   "wikidata": "Q2391487"
+   "wikidata": null
   },
   {
    "brand": "GAZ",
-   "name": "Газель",
-   "alias": null,
+   "name": "Gazelle",
+   "alias": "Газель/GAZelle",
    "year_from": 1994,
    "year_to": null,
    "body": "van",
    "years_note": null,
-   "wikidata": "Q2391487"
+   "wikidata": null
   },
   {
    "brand": "GAZ",
-   "name": "Соболь",
-   "alias": null,
+   "name": "Sobol",
+   "alias": "Соболь",
    "year_from": 1998,
    "year_to": null,
    "body": "van",
    "years_note": null,
-   "wikidata": "Q2391487"
+   "wikidata": null
   },
   {
    "brand": "Geely",
@@ -9746,7 +9746,7 @@
    "year_to": null,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q107526590"
+   "wikidata": null
   },
   {
    "brand": "Hyundai",
@@ -10866,7 +10866,7 @@
    "year_to": 2024,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q2054675"
+   "wikidata": null
   },
   {
    "brand": "Jaguar",
@@ -11466,7 +11466,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": null,
-   "wikidata": "Q15915742"
+   "wikidata": null
   },
   {
    "brand": "Kia",
@@ -11916,7 +11916,7 @@
    "year_to": 2024,
    "body": "coupe",
    "years_note": null,
-   "wikidata": "Q108811029"
+   "wikidata": null
   },
   {
    "brand": "Lamborghini",
@@ -12156,7 +12156,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": null,
-   "wikidata": "Q18111920"
+   "wikidata": null
   },
   {
    "brand": "Land Rover",
@@ -12196,7 +12196,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": null,
-   "wikidata": "Q90702239"
+   "wikidata": null
   },
   {
    "brand": "Land Rover",
@@ -13620,8 +13620,8 @@
   },
   {
    "brand": "Mazda",
-   "name": "Mazda6e",
-   "alias": "EZ-6",
+   "name": "6e",
+   "alias": "EZ-6/Mazda6e/Mazda 6e",
    "year_from": 2024,
    "year_to": null,
    "body": "liftback",
@@ -13800,26 +13800,6 @@
   },
   {
    "brand": "Mazda",
-   "name": "Xedos 9",
-   "alias": null,
-   "year_from": 1993,
-   "year_to": 2002,
-   "body": "sedan",
-   "years_note": null,
-   "wikidata": null
-  },
-  {
-   "brand": "Mazda",
-   "name": "Premacy",
-   "alias": null,
-   "year_from": 1999,
-   "year_to": 2005,
-   "body": "minivan",
-   "years_note": null,
-   "wikidata": null
-  },
-  {
-   "brand": "Mazda",
    "name": "CX-4",
    "alias": null,
    "year_from": 2016,
@@ -13986,7 +13966,7 @@
    "year_to": 1993,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q1511468"
+   "wikidata": null
   },
   {
    "brand": "Mercedes-Benz",
@@ -14076,7 +14056,7 @@
    "year_to": 2010,
    "body": "coupe",
    "years_note": null,
-   "wikidata": "Q9288407"
+   "wikidata": null
   },
   {
    "brand": "Mercedes-Benz",
@@ -14091,7 +14071,7 @@
   {
    "brand": "Mercedes-Benz",
    "name": "E-Class",
-   "alias": null,
+   "alias": "W124",
    "year_from": 1993,
    "year_to": null,
    "body": "sedan",
@@ -14430,16 +14410,6 @@
   },
   {
    "brand": "Mercedes-Benz",
-   "name": "W124",
-   "alias": "E",
-   "year_from": 1984,
-   "year_to": 1997,
-   "body": "sedan",
-   "years_note": null,
-   "wikidata": "Q56358441"
-  },
-  {
-   "brand": "Mercedes-Benz",
    "name": "X-Class",
    "alias": null,
    "year_from": 2017,
@@ -14670,8 +14640,8 @@
   },
   {
    "brand": "MG",
-   "name": "MG3",
-   "alias": null,
+   "name": "3",
+   "alias": "MG3",
    "year_from": 2011,
    "year_to": null,
    "body": "hatch",
@@ -14680,8 +14650,8 @@
   },
   {
    "brand": "MG",
-   "name": "MG4",
-   "alias": null,
+   "name": "4",
+   "alias": "MG4",
    "year_from": 2022,
    "year_to": null,
    "body": "hatch",
@@ -14690,8 +14660,8 @@
   },
   {
    "brand": "MG",
-   "name": "MG5",
-   "alias": null,
+   "name": "5",
+   "alias": "MG5",
    "year_from": 2012,
    "year_to": null,
    "body": "sedan",
@@ -14700,8 +14670,8 @@
   },
   {
    "brand": "MG",
-   "name": "MG6",
-   "alias": null,
+   "name": "6",
+   "alias": "MG6",
    "year_from": 2010,
    "year_to": null,
    "body": "liftback",
@@ -14710,8 +14680,8 @@
   },
   {
    "brand": "MG",
-   "name": "MG7",
-   "alias": null,
+   "name": "7",
+   "alias": "MG7",
    "year_from": 2023,
    "year_to": null,
    "body": "liftback",
@@ -14720,8 +14690,8 @@
   },
   {
    "brand": "MG",
-   "name": "MGF",
-   "alias": null,
+   "name": "F",
+   "alias": "MGF",
    "year_from": 1995,
    "year_to": 2002,
    "body": "cabrio",
@@ -14996,7 +14966,7 @@
    "year_to": 2012,
    "body": "coupe",
    "years_note": null,
-   "wikidata": "Q28956871"
+   "wikidata": null
   },
   {
    "brand": "Mitsubishi",
@@ -15370,23 +15340,23 @@
   },
   {
    "brand": "Moskvich",
-   "name": "Князь Владимир",
-   "alias": null,
+   "name": "Knyaz Vladimir",
+   "alias": "Князь Владимир",
    "year_from": 1997,
    "year_to": 2001,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q115595901"
+   "wikidata": null
   },
   {
    "brand": "Moskvich",
-   "name": "Святогор",
-   "alias": "2141-02",
+   "name": "Svyatogor",
+   "alias": "Святогор/2141-02",
    "year_from": 1997,
    "year_to": 2002,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q115595901"
+   "wikidata": null
   },
   {
    "brand": "Moskvich",
@@ -17946,7 +17916,7 @@
    "year_to": null,
    "body": "pickup",
    "years_note": null,
-   "wikidata": "Q56278186"
+   "wikidata": null
   },
   {
    "brand": "Ram",
@@ -18020,8 +17990,8 @@
   },
   {
    "brand": "Renault",
-   "name": "4 E-Tech",
-   "alias": "Renault 4",
+   "name": "4",
+   "alias": "4 E-Tech/Renault 4",
    "year_from": 2024,
    "year_to": null,
    "body": "crossover",
@@ -18116,7 +18086,7 @@
    "year_to": null,
    "body": "crossover",
    "years_note": null,
-   "wikidata": "Q126085256"
+   "wikidata": null
   },
   {
    "brand": "Renault",
@@ -18336,7 +18306,7 @@
    "year_to": 2022,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q114167875"
+   "wikidata": null
   },
   {
    "brand": "Renault",
@@ -18406,7 +18376,7 @@
    "year_to": null,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q127788985"
+   "wikidata": null
   },
   {
    "brand": "Renault",
@@ -21690,13 +21660,13 @@
   },
   {
    "brand": "UAZ",
-   "name": "Буханка",
-   "alias": "452",
+   "name": "452",
+   "alias": "Буханка/Bukhanka/452",
    "year_from": 1965,
    "year_to": null,
    "body": "van",
    "years_note": null,
-   "wikidata": "Q372081"
+   "wikidata": null
   },
   {
    "brand": "VinFast",
@@ -22270,8 +22240,8 @@
   },
   {
    "brand": "Volkswagen",
-   "name": "ID.Cross",
-   "alias": null,
+   "name": "ID. Cross",
+   "alias": "ID.Cross",
    "year_from": 2026,
    "year_to": null,
    "body": "crossover",
@@ -22986,7 +22956,7 @@
    "year_to": 2017,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q12104980"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
@@ -23000,63 +22970,63 @@
   },
   {
    "brand": "ZAZ",
-   "name": "Сенс",
-   "alias": null,
+   "name": "Sens",
+   "alias": "Сенс",
    "year_from": 2002,
    "year_to": 2014,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
-   "name": "Славута",
-   "alias": "1103",
+   "name": "Slavuta",
+   "alias": "Славута/1103",
    "year_from": 1999,
    "year_to": 2011,
    "body": "liftback",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
-   "name": "Таврія",
-   "alias": "1102",
+   "name": "Tavria",
+   "alias": "Таврія/Tavriya/1102",
    "year_from": 1987,
    "year_to": 2007,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
-   "name": "Таврія Нова",
-   "alias": null,
+   "name": "Tavria Nova",
+   "alias": "Таврія Нова",
    "year_from": 1998,
    "year_to": 2007,
    "body": "hatch",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
-   "name": "Таврія Пікап",
-   "alias": null,
+   "name": "Tavria Pickup",
+   "alias": "Таврія Пікап",
    "year_from": 1993,
    "year_to": 2007,
    "body": "pickup",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "ZAZ",
-   "name": "Шанс",
-   "alias": null,
+   "name": "Chance",
+   "alias": "Шанс",
    "year_from": 2009,
    "year_to": 2014,
    "body": "sedan",
    "years_note": null,
-   "wikidata": "Q3574354"
+   "wikidata": null
   },
   {
    "brand": "Zeekr",

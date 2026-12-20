@@ -34,6 +34,7 @@ def get_or_create(db: Session, model, **kw):
 def seed(db: Session, demo_catalogue: bool = True) -> int:
     added = 0
     edited = set(db.scalars(select(ChangeLog.modification_id).where(ChangeLog.modification_id.is_not(None))))
+    rename_models(db)
     for row in (json.loads(DATA.read_text(encoding="utf-8")) if demo_catalogue else []):
         existing = db.scalar(select(Modification).where(Modification.slug == row["slug"]))
         if existing is not None:
@@ -54,6 +55,7 @@ def seed(db: Session, demo_catalogue: bool = True) -> int:
     if demo_catalogue:
         prune_demo_rows(db, {row["slug"] for row in json.loads(DATA.read_text(encoding="utf-8"))}, edited)
         prune_empty_generations(db)
+        prune_dropped_models(db)
     seed_directory(db)
     s = get_settings()
     if not db.scalar(select(User).where(User.email == s.admin_email)):
@@ -82,16 +84,74 @@ def refresh_demo_row(mod: Modification, row: dict, edited: set[int]) -> bool:
     return True
 
 
+# Model names corrected in the catalogue: (brand, old name) -> new name. The old name stays in the alias, so
+# searching for it still works. A model is renamed only while the new name is free.
+MODEL_RENAMES = {
+    ("Mazda", "Mazda6e"): "6e",
+    ("MG", "MG3"): "3", ("MG", "MG4"): "4", ("MG", "MG5"): "5", ("MG", "MG6"): "6", ("MG", "MG7"): "7", ("MG", "MGF"): "F",
+    ("DS", "DS 3"): "3", ("DS", "DS 4"): "4", ("DS", "DS 5"): "5", ("DS", "DS 5LS"): "5LS", ("DS", "DS 7"): "7",
+    ("DS", "DS 9"): "9", ("DR", "DR2"): "2", ("DR", "DR5"): "5",
+    ("Renault", "4 E-Tech"): "4", ("Volkswagen", "ID.Cross"): "ID. Cross",
+    ("GAZ", "Волга"): "Volga", ("GAZ", "Газель"): "Gazelle", ("GAZ", "Соболь"): "Sobol",
+    ("Moskvich", "Князь Владимир"): "Knyaz Vladimir", ("Moskvich", "Святогор"): "Svyatogor", ("UAZ", "Буханка"): "452",
+    ("ZAZ", "Сенс"): "Sens", ("ZAZ", "Славута"): "Slavuta", ("ZAZ", "Таврія"): "Tavria", ("ZAZ", "Таврія Нова"): "Tavria Nova",
+    ("ZAZ", "Таврія Пікап"): "Tavria Pickup", ("ZAZ", "Шанс"): "Chance",
+}
+# Models that duplicated another one and were merged into it; removed once nothing is left in them.
+DROPPED_MODELS = {("Mazda", "Premacy"), ("Mazda", "Xedos 9"), ("Mercedes-Benz", "W124")}
+
+
+def rename_models(db: Session) -> int:
+    renamed = 0
+    for (brand_name, old), new in MODEL_RENAMES.items():
+        brand = db.scalar(select(Brand).where(Brand.name == brand_name))
+        if brand is None:
+            continue
+        model = db.scalar(select(CarModel).where(CarModel.brand_id == brand.id, CarModel.name == old))
+        if model is None or db.scalar(select(CarModel.id).where(CarModel.brand_id == brand.id, CarModel.name == new)):
+            continue
+        model.name = new
+        model.alias = merge_alias(model.alias, old)
+        renamed += 1
+    db.flush()
+    return renamed
+
+
+def prune_dropped_models(db: Session) -> int:
+    removed = 0
+    for brand_name, name in DROPPED_MODELS:
+        model = db.scalar(select(CarModel).join(CarModel.brand).where(Brand.name == brand_name, CarModel.name == name))
+        if model is not None and not db.scalar(select(Generation.id).where(Generation.model_id == model.id).limit(1)):
+            db.delete(model)
+            removed += 1
+    db.flush()
+    return removed
+
+
+def merge_alias(current: str | None, extra: str | None) -> str | None:
+    """Adds the names from `extra` that `current` lacks («A/B» + «B/C» -> «A/B/C»)."""
+    names = [a for a in (current or "").split("/") if a]
+    names += [a for a in (extra or "").split("/") if a and a not in names]
+    return "/".join(names) or None
+
+
 def move_to_generation(db: Session, mod: Modification, row: dict, edited: set[int]) -> bool:
-    """Follows a generation or modification renamed in the demo data (e.g. «QL» became «IV (QL)»). Only for
-    entries no editor touched, and only when the target generation has no other modification of that name."""
+    """Follows a generation or modification renamed in the demo data (e.g. «QL» became «IV (QL)»), or moved to
+    another model of the same brand (a merged duplicate). Only for entries no editor touched, and only when the
+    target generation has no other modification of that name."""
     gen = mod.generation
     name = row.get("name", mod.name)
-    if mod.id in edited or gen.model.name != row["model"] or gen.model.brand.name != row["brand"]:
+    if mod.id in edited or gen.model.brand.name != row["brand"]:
         return False
-    if gen.name == row["generation"] and mod.name == name:
+    if gen.model.name == row["model"] and gen.name == row["generation"] and mod.name == name:
         return False
-    target = gen if gen.name == row["generation"] else get_or_create(db, Generation, model_id=gen.model_id, name=row["generation"])
+    model = gen.model
+    if model.name != row["model"]:
+        model = db.scalar(select(CarModel).where(CarModel.brand_id == model.brand_id, CarModel.name == row["model"]))
+        if model is None:
+            return False
+    same = model.id == gen.model_id and gen.name == row["generation"]
+    target = gen if same else get_or_create(db, Generation, model_id=model.id, name=row["generation"])
     if db.scalar(select(Modification.id).where(Modification.generation_id == target.id, Modification.name == name,
                                               Modification.id != mod.id)):
         return False
@@ -154,6 +214,10 @@ def seed_directory(db: Session) -> int:
         if model.year_from is None:  # never filled: take the directory record
             for k in ("alias", "year_from", "year_to", "body", "years_note", "wikidata"):
                 setattr(model, k, m[k])
+        else:  # names the directory learned later (e.g. a former name) are added, nothing is removed
+            model.alias = merge_alias(model.alias, m["alias"])
+            if model.wikidata and model.wikidata != m["wikidata"]:
+                model.wikidata = m["wikidata"]  # a corrected link (the old one pointed at another car)
     db.flush()
     return added
 

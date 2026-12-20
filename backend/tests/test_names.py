@@ -7,7 +7,7 @@ CASES = [
     ("тойота камри", "Toyota Camry"), ("камри тойота", "Toyota Camry"), ("сфькн", "Toyota Camry"),
     ("фольксваген пасат", "Volkswagen Passat"), ("шкода октавия", "Skoda Octavia"), ("octvia", "Skoda Octavia"),
     ("хендай туксон", "Hyundai Tucson"), ("бмв х5", "BMW X5"), ("мазда сх5", "Mazda CX-5"), ("ауди ку7", "Audi Q7"),
-    ("крузак", "Toyota Land Cruiser"), ("таврія", "ZAZ Таврія"), ("tavria", "ZAZ Таврія"), ("кашкай", "Nissan Qashqai"),
+    ("крузак", "Toyota Land Cruiser"), ("таврія", "ZAZ Tavria"), ("tavria", "ZAZ Tavria"), ("буханка", "UAZ 452"), ("mazda 6e", "Mazda 6e"), ("ds 7", "DS 7"), ("кашкай", "Nissan Qashqai"),
 ]
 
 

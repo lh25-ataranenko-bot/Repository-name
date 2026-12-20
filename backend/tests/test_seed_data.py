@@ -123,3 +123,40 @@ def test_renamed_modification_is_followed():
         assert move_to_generation(db, mod, row, set()) and mod.name == "320i (тест)"
         assert not move_to_generation(db, mod, row, set())  # already in place
         db.rollback()
+
+
+def test_renamed_model_keeps_old_name_as_alias():
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Brand, CarModel
+    from app.seed.seed import get_or_create, merge_alias, rename_models
+
+    assert merge_alias("EZ-6/Mazda6e", "Mazda6e/Mazda 6e") == "EZ-6/Mazda6e/Mazda 6e"
+    assert merge_alias(None, "") is None
+    with SessionLocal() as db:
+        brand = get_or_create(db, Brand, name="Mazda")
+        for m in db.scalars(select(CarModel).where(CarModel.brand_id == brand.id, CarModel.name == "6e")):
+            m.name = "6e (тест)"
+        db.add(CarModel(brand_id=brand.id, name="Mazda6e", alias="EZ-6"))
+        db.flush()
+        assert rename_models(db) >= 1
+        m = db.scalar(select(CarModel).where(CarModel.brand_id == brand.id, CarModel.name == "6e"))
+        assert m is not None and m.alias == "EZ-6/Mazda6e"
+        db.rollback()
+
+
+def test_entry_follows_merge_into_another_model():
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import CarModel, Modification
+    from app.seed.seed import move_to_generation
+
+    with SessionLocal() as db:
+        mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
+        other = db.scalar(select(CarModel).where(CarModel.brand_id == mod.generation.model.brand_id,
+                                                 CarModel.id != mod.generation.model_id))
+        row = {"brand": "BMW", "model": other.name, "generation": "F30 (тест)"}
+        assert move_to_generation(db, mod, row, set())
+        assert mod.generation.model_id == other.id and mod.generation.name == "F30 (тест)"
+        assert not move_to_generation(db, mod, {**row, "model": "Немає такої"}, set())
+        db.rollback()
