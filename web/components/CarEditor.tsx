@@ -25,7 +25,7 @@ const GROUPS: [string, Def[]][] = [
     ["cons_pass", "Витрата паспортна, л, кВт·год або кг водню на 100 км", "float"], ["cons_real", "Витрата реальна", "float"],
     ["tank", "Бак, л", "float"], ["battery", "Батарея (корисна), кВт·год", "float"]]],
   ["Габарити", [["length", "Довжина, мм", "int"], ["width", "Ширина, мм", "int"], ["height", "Висота, мм", "int"],
-    ["wheelbase", "Колісна база, мм", "int"], ["clearance", "Кліренс, мм", "int"], ["trunk", "Багажник, л", "int"]]],
+    ["wheelbase", "Колісна база, мм", "int"], ["clearance", "Кліренс, мм", "int"], ["trunk", "Багажник, л", "int"], ["weight", "Споряджена маса, кг", "int"]]],
   ["Безпека і комфорт", [["ncap", "Euro NCAP, зірок", "int"], ["ncap_year", "Рік тесту NCAP", "int"], ["airbags", "Подушки безпеки", "int"],
     ["comfort", "Індекс комфорту (0–10)", "float"]]],
   ["Експлуатація і ринок", [["reliability", "Надійність (0–100)", "int"], ["reliability_confidence", "Упевненість оцінки", "select", LEVEL],

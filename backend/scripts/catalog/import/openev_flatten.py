@@ -18,7 +18,7 @@ for base in glob.glob(os.path.join(SRC, '*', '*', 'base.json')):
             variant=(v.get('variant') or {}).get('name'), kw=pt.get('system_power_kw'), nm=pt.get('system_torque_nm'), drive=pt.get('drivetrain'),
             kwh_net=bat.get('pack_capacity_kwh_net'), kwh_gross=bat.get('pack_capacity_kwh_gross'), acc=perf.get('acceleration_0_100_kmh_s'),
             vmax=perf.get('top_speed_kmh'), length=dim.get('length_mm'), width=dim.get('width_mm'), height=dim.get('height_mm'),
-            wheelbase=dim.get('wheelbase_mm'), body=(v.get('body') or {}).get('style'), wltp=rng.get('wltp'), epa=rng.get('epa'), cltc=rng.get('cltc'),
+            wheelbase=dim.get('wheelbase_mm'), weight=(v.get('weights') or {}).get('curb_weight_kg'), body=(v.get('body') or {}).get('style'), wltp=rng.get('wltp'), epa=rng.get('epa'), cltc=rng.get('cltc'),
             eff=eff, markets=v.get('markets'), status=(v.get('availability') or {}).get('status'), file=os.path.relpath(f, SRC)))
 json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=0)
 print(len(out))

@@ -139,7 +139,7 @@ class CatalogTools:
             raise LookupError(f"Модифікацію «{slug}» не знайдено. Спершу знайди її через search_catalog.")
         self._note([slug])
         return {**_brief(c), "engine_code": c["engine_code"], "torque_nm": c["torque"], "vmax_kmh": c["vmax"],
-                "trunk_l": c["trunk"], "clearance_mm": c["clearance"], "ncap_stars": c["ncap"], "ncap_year": c["ncap_year"],
+                "trunk_l": c["trunk"], "clearance_mm": c["clearance"], "weight_kg": c.get("weight"), "ncap_stars": c["ncap"], "ncap_year": c["ncap_year"],
                 "maintenance_per_year_usd": c["maint_per_year"], "repairs_per_year_usd": c["repair_per_year"],
                 "typical_issues": c["issues"], "scores_0_100": c["scores"], "source": c["source"]}
 

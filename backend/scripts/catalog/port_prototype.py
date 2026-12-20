@@ -25,7 +25,7 @@ def car_row(c):
         "hp": c["hp"], "torque": c["torque"], "trans": c["transmission"], "transType": c["trans_type"],
         "drive": c["drive"], "acc": c["acc"], "vmax": c["vmax"], "consPass": c["cons_pass"],
         "consReal": c["cons_real"], "tank": c["tank"], "battery": c["battery"], "length": c["length"],
-        "width": c["width"], "height": c["height"], "wb": c["wheelbase"], "clr": c["clearance"],
+        "width": c["width"], "height": c["height"], "wb": c["wheelbase"], "clr": c["clearance"], "wt": c.get("weight"),
         "trunk": c["trunk"], "ncap": c["ncap"], "ncapYear": c["ncap_year"], "airbags": c["airbags"],
         "assists": c["assists"] or [], "comfort": c["comfort"], "rel": c["reliability"],
         "relConf": c["reliability_confidence"],

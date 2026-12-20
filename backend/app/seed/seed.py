@@ -39,6 +39,7 @@ def seed(db: Session, demo_catalogue: bool = True) -> int:
         existing = db.scalar(select(Modification).where(Modification.slug == row["slug"]))
         if existing is not None:
             refresh_demo_row(existing, row, edited)
+            fill_new_fields(existing, row, edited)
             move_to_generation(db, existing, row, edited)
             continue
         row = dict(row)
@@ -133,6 +134,21 @@ def merge_alias(current: str | None, extra: str | None) -> str | None:
     names = [a for a in (current or "").split("/") if a]
     names += [a for a in (extra or "").split("/") if a and a not in names]
     return "/".join(names) or None
+
+
+# Fields the demo data gained later; an entry nobody edited gets them where it has none yet.
+NEW_FIELDS = ("weight", "engine_code")
+
+
+def fill_new_fields(mod: Modification, row: dict, edited: set[int]) -> bool:
+    if mod.id in edited:
+        return False
+    changed = False
+    for k in NEW_FIELDS:
+        if getattr(mod, k) is None and row.get(k) is not None:
+            setattr(mod, k, row[k])
+            changed = True
+    return changed
 
 
 def move_to_generation(db: Session, mod: Modification, row: dict, edited: set[int]) -> bool:

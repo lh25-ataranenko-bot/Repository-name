@@ -35,6 +35,7 @@ export interface Car {
   height: number | null;
   wheelbase: number | null;
   clearance: number | null;
+  weight: number | null;
   trunk: number | null;
   ncap: number | null;
   ncap_year: number | null;

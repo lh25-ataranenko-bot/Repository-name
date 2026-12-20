@@ -204,6 +204,7 @@ class CarFields(BaseModel):
     height: int | None = Field(None, ge=1000, le=2500)
     wheelbase: int | None = Field(None, ge=1500, le=4500)
     clearance: int | None = Field(None, ge=80, le=400)
+    weight: int | None = Field(None, ge=400, le=6000)  # curb weight, kg
     trunk: int | None = Field(None, ge=0, le=20000)  # vans: cargo volume
     ncap: int | None = Field(None, ge=0, le=5)
     ncap_year: int | None = Field(None, ge=1997, le=2100)

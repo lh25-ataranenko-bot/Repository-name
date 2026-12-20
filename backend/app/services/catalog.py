@@ -124,6 +124,9 @@ ROWS: list[tuple[str, list[Row]]] = [
         ("Колісна база, мм", lambda c: c["wheelbase"], {"num": 0, "best": "max"}),
         ("Кліренс, мм", lambda c: c["clearance"], {"num": 0, "best": "max"}),
         ("Багажник, л", lambda c: c["trunk"], {"num": 0, "best": "max"}),
+        ("Споряджена маса, кг", lambda c: c.get("weight"), {"num": 0}),
+        ("Маса на 1 к.с., кг", lambda c: round(c["weight"] / c["hp"], 1) if c.get("weight") and c.get("hp") else None,
+         {"num": 1, "best": "min"}),
     ]),
     ("Безпека і комфорт", [
         ("Euro NCAP, зірок", lambda c: c["ncap"],

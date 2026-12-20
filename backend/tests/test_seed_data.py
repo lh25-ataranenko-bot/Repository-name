@@ -160,3 +160,28 @@ def test_entry_follows_merge_into_another_model():
         assert mod.generation.model_id == other.id and mod.generation.name == "F30 (тест)"
         assert not move_to_generation(db, mod, {**row, "model": "Немає такої"}, set())
         db.rollback()
+
+
+def test_new_fields_fill_only_empty_unedited_entries():
+    from sqlalchemy import select
+    from app.db import SessionLocal
+    from app.models import Modification
+    from app.seed.seed import fill_new_fields
+
+    with SessionLocal() as db:
+        mod = db.scalar(select(Modification).where(Modification.slug == "bmw-f30-320i"))
+        mod.weight, mod.engine_code = None, "B48 (редактор)"
+        row = {"weight": 1450, "engine_code": "N20"}
+        assert not fill_new_fields(mod, row, {mod.id})  # edited: untouched
+        assert fill_new_fields(mod, row, set())
+        assert mod.weight == 1450 and mod.engine_code == "B48 (редактор)"  # a set code is never replaced
+        db.rollback()
+
+
+def test_catalogue_weights_and_engine_codes_are_plausible():
+    import json
+    from pathlib import Path
+    rows = json.loads((Path(__file__).parents[1] / "app/seed/cars.json").read_text(encoding="utf-8"))
+    weights = [r["weight"] for r in rows if r.get("weight")]
+    assert len(weights) > len(rows) / 2 and all(400 <= w <= 6000 for w in weights)
+    assert sum(1 for r in rows if r.get("engine_code")) > len(rows) / 5

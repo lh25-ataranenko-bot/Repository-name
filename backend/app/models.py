@@ -75,6 +75,7 @@ class Modification(Base):
     height: Mapped[int | None] = mapped_column(Integer)
     wheelbase: Mapped[int | None] = mapped_column(Integer)
     clearance: Mapped[int | None] = mapped_column(Integer)
+    weight: Mapped[int | None] = mapped_column(Integer)  # curb weight, kg
     trunk: Mapped[int | None] = mapped_column(Integer)
     ncap: Mapped[int | None] = mapped_column(Integer)
     ncap_year: Mapped[int | None] = mapped_column(Integer)
