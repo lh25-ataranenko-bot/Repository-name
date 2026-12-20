@@ -6,14 +6,34 @@ import { usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 /** Production-year picker: the estimated market price follows the chosen year. */
-export function YearPicker({ slug, years, prices, year, refYear }: {
-  slug: string; years: number[]; prices: Record<string, number | null>; year: number | null; refYear: number | null;
+export function YearPicker({ slug, years, prices, year, refYear, showPrices = true }: {
+  slug: string; years: number[]; prices: Record<string, number | null>; year: number | null; refYear: number | null; showPrices?: boolean;
 }) {
   useStore(); // re-render prices when the currency changes
   const router = useRouter();
   if (!years.length) return null;
   const chosen = year ?? refYear ?? years[years.length - 1];
   const price = prices[String(chosen)];
+  const go = (y: string | number) => router.replace(`/cars/${slug}?year=${y}`, { scroll: false });
+  if (!showPrices) return (
+    <section className="panel stack">
+      <div className="spread">
+        <h3>Рік випуску</h3>
+        <div className="row">
+          <label htmlFor="car-year">Рік</label>
+          <select id="car-year" value={chosen} style={{ width: "auto" }} onChange={(e) => go(e.target.value)}>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </div>
+      </div>
+      <p className="small muted">Ринкові ціни поки не показуємо: ціни нових авто вводять в оману щодо вживаних. Вартість володіння порахуйте зі своєю ціною.</p>
+      <div className="row">
+        <Link className="btn" href={`/tco?add=${slug}&year=${chosen}`}>Витрати на авто {chosen} року</Link>
+        <Link className="btn" href={`/check?slug=${slug}&year=${chosen}`}>Перевірити оголошення {chosen} року</Link>
+        <Link className="btn" href={`/customs?slug=${slug}&year=${chosen}`}>Розмитнення авто {chosen} року</Link>
+      </div>
+    </section>
+  );
   const max = Math.max(...years.map((y) => prices[String(y)] ?? 0), 1);
   return (
     <section className="panel stack">

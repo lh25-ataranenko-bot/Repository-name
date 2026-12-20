@@ -378,6 +378,9 @@ class AuctionIn(BaseModel):
     run_drive: bool = True
     clean_title: bool = False
     retail_value: float | None = Field(None, gt=0, le=2_000_000)
+    # What the same car in good condition sells for in Ukraine, USD: needed for the recommended bid when the catalogue
+    # has no prices (see Settings.show_prices); when given it replaces the catalogue estimate.
+    market_price: float | None = Field(None, gt=0, le=2_000_000)
     bid: float | None = Field(None, ge=0, le=2_000_000)
     fees_override: float | None = Field(None, ge=0, le=100_000)
     delivery_override: float | None = Field(None, ge=0, le=100_000)

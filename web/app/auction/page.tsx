@@ -12,7 +12,7 @@ type Options = { damage: { key: string; label: string }[]; states: string[]; por
 const num = (s: string) => (s.trim() === "" ? null : Math.max(0, Number(s) || 0));
 
 export default function AuctionPage() {
-  const { currency } = useStore();
+  const { currency, showPrices } = useStore();
   const [opts, setOpts] = useState<Options | null>(null);
   const [auction, setAuction] = useState<"copart" | "iaai">("copart");
   const [lot, setLot] = useState("");
@@ -28,6 +28,7 @@ export default function AuctionPage() {
   const [odo, setOdo] = useState("");
   const [retail, setRetail] = useState("");
   const [bid, setBid] = useState("");
+  const [market, setMarket] = useState("");
   const [ex, setEx] = useState({ broker: "400", certification: "250", registration: "150", margin_pct: "10" });
   const [res, setRes] = useState<AuctionResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function AuctionPage() {
     const body = {
       slug: car.slug, year: year ?? undefined, auction, lot: lot.trim() || undefined, vin: vin ?? undefined, state, port, damage,
       run_drive: runDrive, clean_title: cleanTitle, odometer_mi: num(odo) ?? undefined, retail_value: num(retail) || undefined,
-      bid: num(bid) ?? undefined, broker: num(ex.broker) ?? 0, certification: num(ex.certification) ?? 0,
+      bid: num(bid) ?? undefined, market_price: num(market) || undefined, broker: num(ex.broker) ?? 0, certification: num(ex.certification) ?? 0,
       registration: num(ex.registration) ?? 0, margin_pct: Math.min(60, num(ex.margin_pct) ?? 0), usd_uah: fx.usd_uah, eur_uah: fx.eur_uah,
     };
     let stale = false;
@@ -50,7 +51,7 @@ export default function AuctionPage() {
         .catch((e) => { if (!stale) setErr(e.message); });
     }, 250);
     return () => { stale = true; clearTimeout(t); };
-  }, [car, year, auction, lot, vin, state, port, damage, runDrive, cleanTitle, odo, retail, bid, ex, currency]);
+  }, [car, year, auction, lot, vin, state, port, damage, runDrive, cleanTitle, odo, retail, bid, market, ex, currency]);
 
   const pickFromVin = (c: VinCandidate, y: number | null, v: string) => { setCar(c); setVin(v); setYear(y ?? c.year_ref); };
   const pickFromCatalog = (slug: string) => api<Car>(`/api/cars/${slug}`).then((c) => { setCar(c as unknown as VinCandidate); setVin(null); setYear(c.year_ref); });
@@ -99,6 +100,10 @@ export default function AuctionPage() {
               <input id="auRetail" type="number" min={0} value={retail} onChange={(e) => setRetail(e.target.value)} placeholder="якщо вказано" /></div>
             <div className="field"><label htmlFor="auBid">Поточна ставка, $</label>
               <input id="auBid" type="number" min={0} step={25} value={bid} onChange={(e) => setBid(e.target.value)} placeholder="необов’язково" /></div>
+            <div className="field"><label htmlFor="auMarket">Ринкова ціна в Україні, $</label>
+              <input id="auMarket" type="number" min={0} step={100} value={market} onChange={(e) => setMarket(e.target.value)}
+                placeholder={showPrices ? "оцінимо самі" : "такого ж авто з оголошень"} aria-describedby="auMarketHint" />
+              <span id="auMarketHint" className="small muted">{showPrices ? "Необов’язково: замінить нашу оцінку." : "Потрібна для рекомендованої ставки: ціна такого ж авто в доброму стані."}</span></div>
             <div className="field"><label htmlFor="auPort">Порт прибуття</label>
               <select id="auPort" value={port} onChange={(e) => setPort(e.target.value)}>{(opts?.ports ?? []).map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}</select></div>
           </div>

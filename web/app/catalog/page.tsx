@@ -18,11 +18,12 @@ export default function Catalog() {
   const [data, setData] = useState<{ total: number; count: number; items: Car[] } | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { market, setMarket, currency } = useStore();
+  const { market, setMarket, currency, showPrices } = useStore();
   // The budget is typed in the chosen currency; the API filters in US dollars.
   const query = (offset = 0) => {
     const p = new URLSearchParams();
-    Object.entries(f).forEach(([k, v]) => v && v !== "any" && p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v));
+    Object.entries(f).forEach(([k, v]) => v && v !== "any" && (showPrices || k !== "max_price")
+      && p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v));
     if (market !== "all") p.set("market", market);
     p.set("limit", String(PAGE));
     if (offset) p.set("offset", String(offset));
@@ -68,12 +69,12 @@ export default function Catalog() {
           <div className="field"><label htmlFor="f-q">Пошук</label><input id="f-q" placeholder="Модель, покоління, код двигуна" value={f.q} onChange={set("q")} /></div>
           <ModelYearFields idPrefix="f" value={{ brand: f.brand, model: f.model, year: f.year }} onChange={(v) => setF({ ...f, ...v })} />
           {f.brand && f.model && <Link className="btn btn-sm" href={`/models/${encodeURIComponent(f.brand)}/${encodeURIComponent(f.model)}`}>Сторінка моделі {f.model}: усі покоління</Link>}
-          {f.year && <p className="small muted">Показано модифікації, що випускалися у {f.year} році, з оцінкою ціни саме для цього року.</p>}
+          {f.year && <p className="small muted">Показано модифікації, що випускалися у {f.year} році{showPrices ? ", з оцінкою ціни саме для цього року" : ""}.</p>}
           {sel("f-body", "Кузов", "body", [["any", "Будь-який"], ...Object.entries(BODY)])}
           {sel("f-fuel", "Паливо", "fuel", [["any", "Будь-яке"], ...Object.entries(FUEL)])}
           {sel("f-trans", "Коробка", "trans", [["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]])}
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
-          <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>
+          {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
           <button className="btn-ghost" onClick={() => setF(INIT)}>Скинути фільтри</button>
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year, query: f.q }} />
@@ -90,7 +91,9 @@ export default function Catalog() {
             <div className="row">
               <label htmlFor="f-sort">Сортувати</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
-                {[["reliability", "Надійність"], ["price", "Ціна: спершу дешевші"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["cost", "Вартість 100 км"], ["tco", "Вартість володіння 5 р."]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {(showPrices
+                  ? [["reliability", "Надійність"], ["price", "Ціна: спершу дешевші"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["cost", "Вартість 100 км"], ["tco", "Вартість володіння 5 р."]]
+                  : [["reliability", "Надійність"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["cost", "Вартість 100 км"], ["tco", "Утримання на рік"]]).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>
           </div>

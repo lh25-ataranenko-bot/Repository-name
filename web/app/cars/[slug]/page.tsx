@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = await getCar((await params).slug);
   return {
     title: `${nameOf(c)} (${c.generation})`,
-    description: `Характеристики, надійність і вартість володіння ${nameOf(c)}.`,
+    description: `Характеристики, надійність і витрати на утримання ${nameOf(c)}.`,
     alternates: { canonical: `${SITE_URL}/cars/${c.slug}` },
   };
 }
@@ -51,6 +51,8 @@ export default async function CarPage({ params, searchParams }: {
   const c = await getCar((await params).slug);
   const asked = Number((await searchParams).year);
   const year = c.years?.includes(asked) ? asked : null;
+  // The API drops list prices when they are switched off for the public site.
+  const showPrices = c.price != null || c.tco_5y != null;
   return (
     <div className="stack-lg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(c) }} />
@@ -67,16 +69,18 @@ export default async function CarPage({ params, searchParams }: {
         </div>
         <div className="stack">
           <div className="stats">
-            <div className="stat"><span className="label">Ціна ({year ?? c.year_ref ?? "—"} р.)</span><span className="big-num"><Money v={year ? c.price_by_year?.[String(year)] : c.price} /></span></div>
+            {showPrices && <div className="stat"><span className="label">Ціна ({year ?? c.year_ref ?? "—"} р.)</span><span className="big-num"><Money v={year ? c.price_by_year?.[String(year)] : c.price} /></span></div>}
             <div className="stat"><span className="label">Вартість 100 км</span><span className="big-num">{c.cost_per_100km != null ? `$${nf(c.cost_per_100km, 2)}` : "—"}</span></div>
-            <div className="stat"><span className="label">Володіння 5 років</span><span className="big-num"><Money v={c.tco_5y} /></span><span className="small muted">15 000 км на рік</span></div>
+            {showPrices
+              ? <div className="stat"><span className="label">Володіння 5 років</span><span className="big-num"><Money v={c.tco_5y} /></span><span className="small muted">15 000 км на рік</span></div>
+              : <div className="stat"><span className="label">Утримання на рік</span><span className="big-num"><Money v={c.running_per_year} /></span><span className="small muted">пальне, ТО, ремонти · 15 000 км</span></div>}
           </div>
-          <ScoreBars series={[{ color: "var(--accent)", scores: c.scores }]} />
+          <ScoreBars series={[{ color: "var(--accent)", scores: c.scores }]} showPrices={showPrices} />
           <p className="small muted">Оцінки 0–100. Надійність і комфорт — експертні індекси, решта — відносно автомобілів у каталозі.</p>
         </div>
       </div>
       <ViewPing slug={c.slug} />
-      <YearPicker slug={c.slug} years={c.years ?? []} prices={c.price_by_year ?? {}} year={year} refYear={c.year_ref} />
+      <YearPicker slug={c.slug} years={c.years ?? []} prices={c.price_by_year ?? {}} year={year} refYear={c.year_ref} showPrices={showPrices} />
       {(() => {
         const y = year ?? c.year_ref;
         const p = y ? c.price_by_year?.[String(y)] : null;
@@ -91,7 +95,7 @@ export default async function CarPage({ params, searchParams }: {
       {c.assists.length > 0 && (
         <div><h3 style={{ marginBottom: 8 }}>Асистенти водія</h3><div className="chips">{c.assists.map((a) => <span className="chip" key={a}>{ASSIST[a] ?? a}</span>)}</div></div>
       )}
-      <Similar slug={c.slug} />
+      <Similar slug={c.slug} showPrices={showPrices} />
       <Reviews slug={c.slug} years={c.years ?? []} />
       <div className="stack">
         <h3>Типові несправності цієї модифікації</h3>

@@ -60,6 +60,8 @@ export interface Car {
   cost_per_100km: number | null;
   range_km: number | null;
   tco_5y: number | null;
+  /** Yearly fuel, maintenance, repairs and other costs at 15 000 km, USD (no price-based items) */
+  running_per_year?: number | null;
   photo?: CarPhotoRef | null;
   /** Present when a production year was requested */
   for_year?: number;

@@ -121,6 +121,15 @@ def real_range_km(car: Car) -> float | None:
     return None if c is None or not cap else cap * 100 / c[0]
 
 
+def running_per_year(car: Car, env: Env, km: int = 15000) -> float | None:
+    """Yearly cost of keeping the car on the road without the items that depend on its price
+    (depreciation, insurance): energy, maintenance, repairs and other costs."""
+    c = consumption(car)
+    if c is None or car.get("maint_per_year") is None or car.get("repair_per_year") is None:
+        return None
+    return km * c[0] / 100 * energy_price_uah(car, env) / env.rate + car["maint_per_year"] + car["repair_per_year"] + env.other
+
+
 def default_inputs(car: Car) -> dict[str, float | None]:
     price = car.get("price")
     cons = consumption(car)
@@ -139,6 +148,8 @@ def tco(car: Car, env: Env, ov: Overrides | None = None, credit: Credit | None =
     d = default_inputs(car)
     if ov:
         d.update({k: v for k, v in asdict(ov).items() if v is not None})
+    if d["ins"] is None and d["price"] is not None:  # the price was entered by the user
+        d["ins"] = round(d["price"] * 0.03)
     if any(d[k] is None for k in ("price", "cons", "maint", "repair", "ins", "dep_pct")):
         return None
     years, km = env.years, env.km

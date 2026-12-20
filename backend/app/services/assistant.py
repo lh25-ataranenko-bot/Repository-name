@@ -18,7 +18,7 @@ from ..config import get_settings
 from .calc import Car, Env, price_for_year
 from .query_parser import parse_query
 from ..years import span
-from .scoring import CATEGORIES, PRESETS, passes, weighted
+from .scoring import CATEGORIES, PRESETS, categories, passes, weighted
 
 log = logging.getLogger("autowise.assistant")
 
@@ -151,7 +151,7 @@ class CatalogTools:
         if missing:
             raise LookupError(f"Не знайдено: {', '.join(missing)}")
         self._note(slugs)
-        labels = dict(CATEGORIES)
+        labels = dict(categories())
         return {"cars": [{**_brief(self.by_slug[s]), "scores": {labels[k]: v for k, v in self.by_slug[s]["scores"].items()}}
                          for s in slugs]}
 

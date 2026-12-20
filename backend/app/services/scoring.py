@@ -8,7 +8,8 @@ Mandatory criteria (budget, gearbox, …) are filters, never part of the score.
 from typing import Any
 
 from ..years import span
-from .calc import Car, Env, cost_per_100km, price_for_year, tco
+from ..config import get_settings
+from .calc import Car, Env, cost_per_100km, price_for_year, running_per_year, tco
 
 CATEGORIES: list[tuple[str, str]] = [
     ("economy", "Економічність"),
@@ -19,6 +20,15 @@ CATEGORIES: list[tuple[str, str]] = [
     ("practicality", "Практичність"),
     ("tco", "Вартість володіння"),
 ]
+
+
+def categories() -> list[tuple[str, str]]:
+    """Category labels as shown: without prices the "tco" category counts only the yearly running costs."""
+    if get_settings().show_prices:
+        return CATEGORIES
+    return [(k, "Витрати на утримання" if k == "tco" else label) for k, label in CATEGORIES]
+
+
 LOWER_BETTER = {"economy", "dynamics", "tco"}
 ABSOLUTE = {"reliability", "comfort"}
 
@@ -46,7 +56,7 @@ def raw_metrics(car: Car, env: Env) -> dict[str, float | None]:
         # Cargo volume counts up to 900 l, so a van's 6 m³ does not squash every other car to zero.
         "practicality": min(trunk, 900) / 600 * 50 + clr / 210 * 25 + wb / 2900 * 25
         if None not in (trunk, clr, wb) else None,
-        "tco": t.total if t else None,
+        "tco": (t.total if t else None) if get_settings().show_prices else running_per_year(car, env),
     }
 
 
@@ -89,7 +99,7 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
     year = f.get("year")
     if year and car.get("year_from") and not car["year_from"] <= year <= (car.get("year_to") or year):
         reasons.append(f"не випускалася у {year} році ({span(car['year_from'], car['year_to'], car.get('in_production', False))})")
-    max_price = f.get("max_price")
+    max_price = f.get("max_price") if get_settings().show_prices else None
     if max_price and not reasons:
         # With a year chosen the budget is compared with the price of a car of that year.
         price = price_for_year(car, year) if year else car.get("price")
@@ -127,7 +137,7 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
 def explain(car: Car, score: dict[str, int | None], weights: dict[str, float], used: int,
             max_price: float | None, env: Env) -> list[dict[str, str]]:
     """Concrete reasons behind a rank, not just the total."""
-    labels = dict(CATEGORIES)
+    labels = dict(categories())
     out: list[dict[str, str]] = []
     strong = sorted(
         (k for k, _ in CATEGORIES if (score.get(k) or 0) >= 70 and weights.get(k, 0) >= 5),

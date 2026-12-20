@@ -67,6 +67,9 @@ export const CATS: [import("./types").CategoryKey, string][] = [
   ["economy", "Економічність"], ["dynamics", "Динаміка"], ["reliability", "Надійність"], ["comfort", "Комфорт"],
   ["safety", "Безпека"], ["practicality", "Практичність"], ["tco", "Вартість володіння"],
 ];
+/** Category labels as shown: without catalogue prices the "tco" score counts only the yearly running costs. */
+export const catsFor = (showPrices: boolean): typeof CATS =>
+  showPrices ? CATS : CATS.map(([k, l]) => [k, k === "tco" ? "Витрати на утримання" : l]);
 export const PRESETS: Record<string, string> = {
   balanced: "Збалансовано", city: "Місто", highway: "Траса", family: "Сім’я", sport: "Активне водіння", budget: "Мінімальні витрати",
 };

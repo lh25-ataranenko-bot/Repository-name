@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     vin_online: bool = True
     vin_timeout: float = 6.0
     other_per_year: float = 250
+    # Catalogue prices are new-car list prices, which mislead for used and discontinued cars. Until a used-car price
+    # source exists they are not shown: budget filters are off and the cost calculator asks for the price instead.
+    show_prices: bool = False
     # Empty: the calendar year. Set only to pin a year (tests, recalculating old reports).
     current_year: int | None = None
 

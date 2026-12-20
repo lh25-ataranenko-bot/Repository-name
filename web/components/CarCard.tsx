@@ -34,7 +34,10 @@ export function CarCard({ car: c }: { car: Car }) {
         <div><dt>Надійність</dt><dd>{c.reliability != null ? `${c.reliability}/100` : ND}</dd></div>
       </dl>
       <div />
-      {c.for_year ? (
+      {c.price == null && c.price_for_year == null ? (
+        // prices hidden: the yearly running costs are the money figure that does not depend on the car's price
+        <div className="car-foot"><span className="price">{c.running_per_year != null ? usd(c.running_per_year) : ND}</span><span className="small muted">утримання на рік, 15 000 км</span></div>
+      ) : c.for_year ? (
         <div className="car-foot"><span className="price">{c.price_for_year != null ? usd(c.price_for_year) : ND}</span><span className="small muted">оцінка для {c.for_year} р.</span></div>
       ) : (
         <div className="car-foot"><span className="price">{c.price != null ? usd(c.price) : ND}</span><span className="small muted">ціна, {c.year_ref ?? "—"} р.</span></div>

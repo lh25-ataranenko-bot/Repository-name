@@ -18,7 +18,7 @@ from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, compari
 from ..models import Brand, CarModel
 from ..services.names import NameIndex
 from ..services.query_parser import parse_query
-from ..services.scoring import CATEGORIES, PRESETS, explain, passes, weighted
+from ..services.scoring import CATEGORIES, PRESETS, categories, explain, passes, weighted
 from ..years import MIN_YEAR, max_year, span, this_year
 
 router = APIRouter(prefix="/api", tags=["public"])
@@ -52,7 +52,9 @@ def meta() -> dict[str, Any]:
     env = Env.default()
     return {
         "fuel": FUEL, "body": BODY, "drive": DRIVE, "trans": TRANS, "assists": ASSIST, "status": STATUS,
-        "categories": CATEGORIES, "presets": PRESETS,
+        "categories": categories(), "presets": PRESETS,
+        # False: catalogue prices are hidden, budget filters are off and the cost calculator needs a price from the user.
+        "show_prices": get_settings().show_prices,
         "env": {**env.__dict__}, "current_year": this_year(), "year_min": MIN_YEAR, "year_max": max_year(),
         "fx": {"usd_uah": get_settings().usd_rate, "eur_uah": get_settings().eur_rate},
     }
@@ -83,7 +85,9 @@ SORTS = {
     "hp": lambda c: -(c["hp"] or 0),
     "acc": lambda c: c["acc"] if c["acc"] is not None else 99,
     "cost": lambda c: c["cost_per_100km"] if c["cost_per_100km"] is not None else 1e9,
-    "tco": lambda c: c["tco_5y"] if c["tco_5y"] is not None else 1e12,
+    # without prices (Settings.show_prices) the 5-year cost is unknown: the yearly running costs order the list instead
+    "tco": lambda c: (c["tco_5y"] if c["tco_5y"] is not None else c.get("running_per_year") or 1e12)
+    if c["tco_5y"] is not None or c["price"] is None else 1e12,
 }
 
 
@@ -256,12 +260,14 @@ def model_page(brand: str, model: str, db: Session = Depends(get_db),
           "modifications": sorted(cs, key=lambda c: (c["price"] is None, c["price"] or 0))} for g, cs in gens.items()),
         key=lambda g: g["year_from"])
     rel = [c for c in cars if c["reliability"] is not None]
-    cheap = [c for c in cars if c.get("tco_5y") is not None]
+    # without catalogue prices (Settings.show_prices) the yearly running costs pick the cheapest version
+    own = "tco_5y" if any(c.get("tco_5y") is not None for c in cars) else "running_per_year"
+    cheap = [c for c in cars if c.get(own) is not None]
     return {
         **_directory_row(d, cars, brand, model),
         "generations_list": generations,
         "most_reliable": max(rel, key=lambda c: c["reliability"])["slug"] if rel else None,
-        "cheapest_to_own": min(cheap, key=lambda c: c["tco_5y"])["slug"] if cheap else None,
+        "cheapest_to_own": min(cheap, key=lambda c: c[own])["slug"] if cheap else None,
         "other_models": [r["model"] for r in models(db, brand) if r["model"] != model],
         "other_markets": len(every) - len(cars),
     }
@@ -339,7 +345,7 @@ BODY_GROUP = {"sedan": "car", "liftback": "car", "hatch": "hatch", "wagon": "wag
               "minivan": "minivan", "van": "van", "pickup": "pickup"}
 SIMILAR_FIELDS = ("slug", "brand", "model", "generation", "name", "year_from", "year_to", "in_production", "year_ref",
                   "body", "fuel", "trans_type", "transmission", "drive", "hp", "acc", "cons_pass", "cons_real", "reliability",
-                  "price", "tco_5y", "scores", "photo")
+                  "price", "tco_5y", "running_per_year", "scores", "photo")
 
 
 @router.get("/cars/{slug}/similar")
@@ -347,14 +353,26 @@ def similar(slug: str, db: Session = Depends(get_db), limit: int = Query(6, ge=1
     """Alternatives of the same class and price (±30 %) from other models, closest price first,
     each with what it does better or worse than this car."""
     car = pick(db, [slug])[0]
-    if car["price"] is None:
-        return {"items": [], "price_band": None}
-    lo, hi = car["price"] * 0.7, car["price"] * 1.3
     group = BODY_GROUP.get(car["body"])
-    found = [c for c in scored(db)
-             if c["slug"] != slug and (c["brand"], c["model"]) != (car["brand"], car["model"])
-             and BODY_GROUP.get(c["body"]) == group and c["price"] is not None and lo <= c["price"] <= hi]
-    found.sort(key=lambda c: (abs(c["price"] - car["price"]), c["slug"]))
+    others = [c for c in scored(db)
+              if c["slug"] != slug and (c["brand"], c["model"]) != (car["brand"], car["model"]) and BODY_GROUP.get(c["body"]) == group]
+    if car["price"] is not None:
+        lo, hi = car["price"] * 0.7, car["price"] * 1.3
+        found = [c for c in others if c["price"] is not None and lo <= c["price"] <= hi]
+        found.sort(key=lambda c: (abs(c["price"] - car["price"]), c["slug"]))
+    else:
+        # Without prices: the same class by size and power, from cars of overlapping production years.
+        lo = hi = None
+        if car["length"] is None or car["hp"] is None:
+            return {"items": [], "price_band": None}
+        y0, y1 = car["year_from"] or 0, car["year_to"] or this_year()
+
+        def overlaps(c: dict[str, Any]) -> bool:
+            return (c["year_from"] or 0) <= y1 and (c["year_to"] or this_year()) >= y0
+
+        found = [c for c in others if c["length"] is not None and c["hp"] is not None and overlaps(c)
+                 and abs(c["length"] - car["length"]) <= 200 and 0.75 <= c["hp"] / car["hp"] <= 1.33]
+        found.sort(key=lambda c: (abs(c["length"] - car["length"]) / 200 + abs(c["hp"] / car["hp"] - 1) * 3, c["slug"]))
     # one modification per model, so the list shows different choices
     seen: set[tuple[str, str]] = set()
     picked = []
@@ -371,9 +389,10 @@ def similar(slug: str, db: Session = Depends(get_db), limit: int = Query(6, ge=1
 
     items = [{**{k: c.get(k) for k in SIMILAR_FIELDS},
               "diff": {"price": delta(c["price"], car["price"]), "tco_5y": delta(c.get("tco_5y"), car.get("tco_5y")),
+                       "running_per_year": delta(c.get("running_per_year"), car.get("running_per_year")),
                        "reliability": delta(c["reliability"], car["reliability"]), "hp": delta(c["hp"], car["hp"])}}
              for c in picked]
-    return {"items": items, "price_band": [lo, hi]}
+    return {"items": items, "price_band": [lo, hi] if lo is not None else None}
 
 
 @router.post("/compare")
@@ -385,7 +404,7 @@ def compare(body: CompareIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     summary = []
     for i, c in enumerate(cars):
         leads, weak = [], []
-        for k, label in CATEGORIES:
+        for k, label in categories():
             vals = [x["scores"][k] for x in cars if x["scores"][k] is not None]
             v = c["scores"][k]
             if v is None or not vals:
@@ -495,6 +514,8 @@ def rating(body: RatingIn, db: Session = Depends(get_db)) -> dict[str, Any]:
 @router.post("/search/parse")
 def search_parse(body: ParseIn, db: Session = Depends(get_db)) -> dict[str, Any]:
     out = parse_query(body.q, Env.default().rate)
+    if not get_settings().show_prices and out["filters"].pop("max_price", None) is not None:
+        out["tags"] = [t for t in out["tags"] if not t.startswith("бюджет")]  # no prices to compare a budget with
     named = name_index(db).find_in_text(body.q)  # "тойота камри до 20 тисяч", "шкода дизель"
     if named:
         out["filters"].update(named)
@@ -695,6 +716,9 @@ def auction_calc(body: AuctionIn, db: Session = Depends(get_db)) -> dict[str, An
     region = body.region or auction.STATE_REGION.get((body.state or "").upper()) or "northeast"
     km = round(body.odometer_mi * 1.609) if body.odometer_mi is not None else 15000 * max(0, this_year() - year)
     mv = listing.market_value(car, year, km, "good", this_year())
+    if body.market_price:
+        mv = {"value": body.market_price, "low": body.market_price, "high": body.market_price, "expected_km": km,
+              "mileage_adj": 0.0, "entered": True}
     extras = auction.Extras(body.broker, body.certification, body.registration, body.margin_pct)
     try:
         est = auction.estimate(auction=body.auction, car=car, year=year, market_value=mv["value"] if mv else None, region=region,
@@ -705,7 +729,9 @@ def auction_calc(body: AuctionIn, db: Session = Depends(get_db)) -> dict[str, An
     except ValueError as e:
         raise HTTPException(422, str(e)) from None
     if not mv:
-        warnings.append("Для цієї модифікації немає ринкової ціни, тож рекомендовану ставку не пораховано.")
+        warnings.append("Впишіть ринкову ціну такого авто в Україні, щоб порахувати рекомендовану ставку."
+                        if not get_settings().show_prices else
+                        "Для цієї модифікації немає ринкової ціни, тож рекомендовану ставку не пораховано.")
     return {"car": _brief(car), "year": year, "km": km, "region": region, "market": mv, **est, "warnings": warnings,
             "links": auction.lot_links(body.auction, body.lot, vin.clean(body.vin or "") or None),
             "disclaimer": "Орієнтовний розрахунок. Збори аукціонів, фрахт і ставки мита змінюються; ціна ремонту не врахована. "

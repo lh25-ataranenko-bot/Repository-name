@@ -13,7 +13,7 @@ import { useStore } from "@/lib/store";
 import type { CompareResult } from "@/lib/types";
 
 function Compare() {
-  const { compare, setCompare, toggleCompare, years, setYear, user, toast, ready } = useStore();
+  const { compare, setCompare, toggleCompare, years, setYear, user, toast, ready, showPrices } = useStore();
   const [data, setData] = useState<CompareResult | null>(null);
   const [group, setGroup] = useState("all");
   const [hideSame, setHideSame] = useState(false);
@@ -104,7 +104,7 @@ function Compare() {
             <thead><tr><th>Характеристика</th>{cars.map((c, i) => (
               <th key={c.slug}><div className="colhead">
                 <span className="row" style={{ gap: 6 }}><span className="dot" style={{ background: COLORS[i] }} /><span className="nm">{c.brand} {shortOf(c)}</span></span>
-                {c.year_from && c.year_to && (
+                {showPrices && c.year_from && c.year_to && (
                   <select aria-label={`Рік випуску ${c.brand} ${shortOf(c)}`} value={c.for_year ?? ""} style={{ width: "auto", padding: "3px 6px", fontSize: 13 }}
                     onChange={(e) => setYear(c.slug, e.target.value ? Number(e.target.value) : null)}>
                     <option value="">Рік ціни: {c.year_ref}</option>
@@ -140,7 +140,7 @@ function Compare() {
         <div className="panel stack">
           <h3>Оцінки за категоріями</h3>
           <div className="legend">{cars.map((c, i) => <span key={c.slug}><span className="dot" style={{ background: COLORS[i] }} />{shortOf(c)}</span>)}</div>
-          <ScoreBars series={cars.map((c, i) => ({ color: COLORS[i], scores: c.scores }))} />
+          <ScoreBars series={cars.map((c, i) => ({ color: COLORS[i], scores: c.scores }))} showPrices={showPrices} />
         </div>
         <div className="panel stack">
           <h3>Підсумок</h3>
@@ -155,7 +155,9 @@ function Compare() {
               <ul className="reasons" style={{ margin: 0 }}>
                 {s.leads.length > 0 && <li>Найкраще серед обраних: {s.leads.join(", ")}</li>}
                 {s.weak.length > 0 && <li className="minus">Найслабше: {s.weak.join(", ")}</li>}
-                <li className="note">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</li>
+                {showPrices
+                  ? <li className="note">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</li>
+                  : <li className="note">Утримання на рік: {cars[i].running_per_year != null ? usd(cars[i].running_per_year) : "немає даних"}</li>}
               </ul>
             </div>
           ))}

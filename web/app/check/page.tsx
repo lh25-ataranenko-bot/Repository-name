@@ -11,7 +11,7 @@ import { useStore } from "@/lib/store";
 const CURRENT_YEAR = thisYear();
 
 function Check() {
-  const { currency } = useStore();
+  const { currency, showPrices } = useStore();
   const p = useSearchParams();
   const [form, setForm] = useState({ slug: p.get("slug") ?? "vw-passat-b8-20tdi", year: 2017, km: 198000, price: 13900, condition: "good", vin: "WVWZZZ3CZHE000000" });
   const [data, setData] = useState<CheckResponse | null>(null);
@@ -22,7 +22,7 @@ function Check() {
   const pick = async (slug: string, wantYear?: number) => {
     const c = await api<Car>(`/api/cars/${slug}`);
     const year = wantYear && c.years?.includes(wantYear) ? wantYear : c.year_ref ?? c.year_from ?? CURRENT_YEAR;
-    setForm({ slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price_by_year?.[String(year)] ?? c.price ?? 0, condition: "good", vin: "" });
+    setForm({ slug, year, km: 15000 * (CURRENT_YEAR - year), price: c.price_by_year?.[String(year)] ?? c.price ?? form.price, condition: "good", vin: "" });
     setDone({});
   };
   useEffect(() => {
@@ -58,7 +58,7 @@ function Check() {
   return (
     <>
       <div className="page-head"><p className="eyebrow">Аналіз автомобіля перед купівлею</p><h1>Перевірте оголошення</h1>
-        <p>Оберіть модифікацію з оголошення й вкажіть рік, пробіг і ціну. Сервіс зіставить ціну з аналогами, покаже типові проблеми й складе чекліст огляду.</p></div>
+        <p>{showPrices ? "Оберіть модифікацію з оголошення й вкажіть рік, пробіг і ціну. Сервіс зіставить ціну з аналогами, покаже типові проблеми й складе чекліст огляду." : "Оберіть модифікацію з оголошення й вкажіть рік і пробіг. Сервіс перевірить VIN, покаже типові проблеми й складе чекліст огляду."}</p></div>
       <div className="split split-result">
         <form className="panel stack" onSubmit={(e) => e.preventDefault()}>
           <div className="field"><label htmlFor="c-id">Модифікація</label><CarPicker id="c-id" value={form.slug} onChange={(s) => pick(s)} /></div>
@@ -91,7 +91,7 @@ function Check() {
                 <span><span className="dot" style={{ background: "var(--needle)" }} /> ціна в оголошенні {usd(form.price)}</span></div>
               <p className="small muted">Очікуваний пробіг для {form.year} р.: {nf(data.market.expected_km)} км. Поправка за пробіг: {data.market.mileage_adj > 0 ? "+" : ""}{nf(data.market.mileage_adj * 100, 1)} %. Базова ціна: {usd(data.car.price)} за {data.car.year_ref} р.</p>
             </div>
-          ) : <div className="notice">Немає даних для оцінки ціни цієї модифікації.</div>)}
+          ) : <div className="notice">{showPrices ? "Немає даних для оцінки ціни цієї модифікації." : "Оцінку ринкової ціни поки не показуємо: надійних даних про ціни вживаних авто в Україні в нас немає. Нижче — перевірка VIN, чекліст огляду й типові несправності."}</div>)}
           {data && (
             <div className="panel stack">
               <div className="spread"><h3>Чекліст огляду</h3><span className="pill info">{doneN} з {all.length}</span></div>

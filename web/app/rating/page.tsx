@@ -6,14 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { api } from "@/lib/api";
-import { BODY, CATS, DRIVE, FUEL, PRESETS, usd, years as yearsOf } from "@/lib/format";
+import { BODY, DRIVE, FUEL, PRESETS, catsFor, usd, years as yearsOf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 function Rating() {
   const p = useSearchParams();
-  const { compare, toggleCompare, market } = useStore();
+  const { compare, toggleCompare, market, showPrices } = useStore();
+  const CATS = catsFor(showPrices);
   const [presets, setPresets] = useState<Meta["presets"] | null>(null);
   const [preset, setPreset] = useState(p.get("preset") ?? "family");
   const [w, setW] = useState<Record<CategoryKey, number> | null>(null);
@@ -34,10 +35,10 @@ function Rating() {
   }, []);
   useEffect(() => {
     if (!w) return;
-    const filters = { ...f, year: f.year ? Number(f.year) : null, brand: f.brand || null, model: f.model || null, market };
+    const filters = { ...f, max_price: showPrices ? f.max_price : null, year: f.year ? Number(f.year) : null, brand: f.brand || null, model: f.model || null, market };
     const t = setTimeout(() => api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } }).then(setData), 150);
     return () => clearTimeout(t);
-  }, [w, f, market]);
+  }, [w, f, market, showPrices]);
 
   const choose = (k: string) => { setPreset(k); if (presets) setW({ ...presets[k].w }); };
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
@@ -48,12 +49,12 @@ function Rating() {
   return (
     <>
       <div className="page-head"><p className="eyebrow">Рейтинги та рекомендації</p><h1>Рейтинг під ваші пріоритети</h1>
-        <p>Обов’язкові умови працюють як фільтри: висока оцінка комфорту не компенсує перевищення бюджету. Решта рахується зваженою сумою Score = Σ(wᵢ × sᵢ) / Σwᵢ.</p></div>
+        <p>Обов’язкові умови працюють як фільтри: {showPrices ? "висока оцінка комфорту не компенсує перевищення бюджету" : "авто з іншою коробкою, приводом чи паливом не потрапить у список, хоч би який мало бал"}. Решта рахується зваженою сумою Score = Σ(wᵢ × sᵢ) / Σwᵢ.</p></div>
       {tags.length > 0 && <div className="chips" style={{ marginBottom: 16 }}><span className="label">З вашого запиту:</span>{tags.map((t) => <span className="chip on" key={t}>{t}</span>)}</div>}
       <div className="side-layout">
         <aside className="panel stack">
           <h3>Обов’язкові умови</h3>
-          <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />
+          {showPrices && <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />}
           <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year: f.year }} onChange={(v) => setF({ ...f, ...v })} />
           {sel("trans", "Коробка", [["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]])}
           {sel("drive", "Привід", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
@@ -80,7 +81,7 @@ function Rating() {
                   <div style={{ minWidth: 0 }}>
                     <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>
                     <h3>{c.brand} {c.model} {c.name}</h3>
-                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission} · {c.for_year ? `${usd(c.price_for_year)} за авто ${c.for_year} р.` : usd(c.price)}</p>
+                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
                     <div className="mini">{CATS.map(([k, l]) => (
                       <div key={k} title={`${l}: ${c.scores[k] ?? "немає даних"}`}><span>{l}</span><div className="bar"><i style={{ width: `${c.scores[k] ?? 0}%`, opacity: w && w[k] === 0 ? 0.35 : 1 }} /></div></div>
                     ))}</div>
@@ -94,7 +95,7 @@ function Rating() {
                 </article>
               );
             })}
-            {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>Збільште бюджет або змініть коробку, привід чи паливо.</span></div>}
+            {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span></div>}
           </div>
           {data && data.excluded.length > 0 && (
             <details><summary>Не пройшли обов’язкові умови ({data.excluded_total}{data.excluded_total > data.excluded.length ? `, показано ${data.excluded.length}` : ""})</summary>

@@ -22,7 +22,7 @@ const FIELDS: [keyof TcoInputs, string, number][] = [
 const DEFAULT_ENV: Env = { petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
 
 function Tco() {
-  const { compare, setCompare, toggleCompare, years, setYear, ready , currency } = useStore();
+  const { compare, setCompare, toggleCompare, years, setYear, ready, currency, showPrices } = useStore();
   const params = useSearchParams();
   const [env, setEnv] = useState<Env>(DEFAULT_ENV);
   const [ov, setOv] = useState<Record<string, Partial<TcoInputs>>>({});
@@ -101,7 +101,31 @@ function Tco() {
             )}
             {data && data.results.length === 1 && <div className="notice info">Додайте ще одне авто, щоб побачити фінансову різницю за однакових умов.</div>}
             {data?.results.some((r) => r.estimated?.length) ? <p className="small muted">≈ Для {data.results.filter((r) => r.estimated?.length).map((r) => r.name).join(", ")} ТО й ремонти оцінені за класом авто (ціна й тип пального), бо в каталозі немає даних. Замініть їх своїми витратами в припущеннях.</p> : null}
-            {data?.missing.length ? <div className="notice">Не вистачає даних для розрахунку: {data.missing.map(byName).join(", ")}. Заповніть порожні поля в припущеннях.</div> : null}
+            {!showPrices && data && (
+              <div className="panel stack">
+                <h3>Ціна купівлі</h3>
+                <p className="small muted" style={{ marginTop: 0 }}>Ринкових цін у каталозі поки немає: введіть, за скільки купуєте кожне авто (ціну з оголошення чи пропозиції дилера). Від неї рахуються знецінення, страхування й ціна перепродажу.</p>
+                <div className="fields">{data.results.map((r, i) => {
+                  const v = ov[r.slug]?.price;
+                  return (
+                    <div className="field" key={r.slug}>
+                      <label htmlFor={`price-${r.slug}`}><span className="dot" style={{ background: COLORS[i] }} /> {r.name}, {curSign(currency)}</label>
+                      <input id={`price-${r.slug}`} type="number" min={0} step={100} inputMode="numeric" placeholder="Наприклад, 20000"
+                        value={v != null ? Math.round(convert(v, currency)) : ""}
+                        onChange={(e) => {
+                          const o = { ...(ov[r.slug] ?? {}) };
+                          const n = parseFloat(e.target.value);
+                          if (Number.isFinite(n) && n > 0) o.price = toUsd(n, currency); else delete o.price;
+                          setOv({ ...ov, [r.slug]: o });
+                        }} />
+                    </div>
+                  );
+                })}</div>
+              </div>
+            )}
+            {!showPrices && data?.results.some((r) => !r.result && ov[r.slug]?.price == null) ? (
+              <div className="notice">Введіть ціну купівлі для: {data.results.filter((r) => !r.result && ov[r.slug]?.price == null).map((r) => r.name).join(", ")}.</div>
+            ) : data?.missing.length ? <div className="notice">Не вистачає даних для розрахунку: {data.missing.map(byName).join(", ")}. Заповніть порожні поля в припущеннях.</div> : null}
             <div className="panel stack">
               <div className="legend">{SEG.map(([k, l, c]) => <span key={k}><span className="dot" style={{ background: c }} />{l}</span>)}</div>
               {data?.results.map((r, i) => (
@@ -142,7 +166,7 @@ function Tco() {
                       <select aria-label={`Рік випуску — ${r.name}`} value={r.year ?? ""} onChange={(e) => {
                         setYear(r.slug, e.target.value ? Number(e.target.value) : null);
                         // a new year means a new default price: drop a hand-typed one
-                        setOv((o) => { const x = { ...(o[r.slug] ?? {}) }; delete x.price; delete x.ins; return { ...o, [r.slug]: x }; });
+                        if (showPrices) setOv((o) => { const x = { ...(o[r.slug] ?? {}) }; delete x.price; delete x.ins; return { ...o, [r.slug]: x }; });
                       }}>
                         <option value="">Як у каталозі ({r.year_ref})</option>
                         {r.years.map((y) => <option key={y} value={y}>{y}</option>)}
@@ -174,7 +198,7 @@ function Tco() {
                 })}</tbody>
               </table></div>
               <Scenarios cars={data.results.map((r) => ({ slug: r.slug, name: r.name }))} env={env} years={years} overrides={ov} credit={credit} />
-              <p className="small muted">Рік випуску змінює ціну купівлі, страхування й ціну перепродажу. Типові значення взято з каталогу. Страхування за замовчуванням: 3 % від ціни на рік. Ремонти — середня оцінка для цієї модифікації.</p>
+              <p className="small muted">{showPrices ? "Рік випуску змінює ціну купівлі, страхування й ціну перепродажу. " : "Ціну купівлі вводите ви; від неї рахуються страхування й ціна перепродажу. "}Типові значення взято з каталогу. Страхування за замовчуванням: 3 % від ціни на рік. Ремонти — середня оцінка для цієї модифікації.</p>
             </section>
           )}
         </>

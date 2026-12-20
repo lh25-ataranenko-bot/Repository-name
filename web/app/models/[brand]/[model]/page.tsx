@@ -64,9 +64,9 @@ export default async function Model({ params }: { params: Params }) {
 
       {d.modifications > 0 && <>
       <div className="stats">
-        <div className="stat"><span className="label">Ціни</span><span className="big-num">{d.price_min === d.price_max ? <Money v={d.price_min} /> : <><Money v={d.price_min} /> – <Money v={d.price_max} /></>}</span><span className="small muted">за роком, до якого належить ціна</span></div>
+        {d.price_min != null && <div className="stat"><span className="label">Ціни</span><span className="big-num">{d.price_min === d.price_max ? <Money v={d.price_min} /> : <><Money v={d.price_min} /> – <Money v={d.price_max} /></>}</span><span className="small muted">за роком, до якого належить ціна</span></div>}
         {reliable && <div className="stat"><span className="label">Найнадійніша версія</span><Link href={`/cars/${reliable.slug}`}><b>{reliable.generation} · {reliable.name}</b></Link><span className="small muted">надійність {reliable.reliability}/100</span></div>}
-        {cheap && <div className="stat"><span className="label">Найдешевша у володінні</span><Link href={`/cars/${cheap.slug}`}><b>{cheap.generation} · {cheap.name}</b></Link><span className="small muted"><Money v={cheap.tco_5y} /> за 5 років</span></div>}
+        {cheap && <div className="stat"><span className="label">Найдешевша у володінні</span><Link href={`/cars/${cheap.slug}`}><b>{cheap.generation} · {cheap.name}</b></Link><span className="small muted">{cheap.tco_5y != null ? <><Money v={cheap.tco_5y} /> за 5 років</> : <><Money v={cheap.running_per_year} /> на рік</>}</span></div>}
       </div>
 
       <section className="panel stack">

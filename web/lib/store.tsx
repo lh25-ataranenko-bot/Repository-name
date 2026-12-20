@@ -27,6 +27,8 @@ interface Store {
   market: Market;
   setMarket: (m: Market) => void;
   fx: { usd_uah: number; eur_uah: number };
+  /** False while catalogue prices are hidden (new-car list prices mislead for used cars): no budgets, the user types prices. */
+  showPrices: boolean;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -58,6 +60,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("USD");
   const [market, setMarketState] = useState<Market>("all");
   const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  const [showPrices, setShowPrices] = useState(false);
   // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
   setFx(currency, fx.usd_uah, fx.eur_uah);
 
@@ -79,7 +82,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (s.years) setYears(s.years);
     if (s.currency && ["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
     if (s.market && ["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
-    api<{ fx?: { usd_uah: number; eur_uah: number } }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); }).catch(() => null);
+    api<{ fx?: { usd_uah: number; eur_uah: number }; show_prices?: boolean }>("/api/meta").then((m) => {
+      if (m.fx) setFxState(m.fx);
+      setShowPrices(!!m.show_prices);
+    }).catch(() => null);
     if (s.token && s.user) {
       setToken(s.token);
       setUser(s.user);
@@ -155,7 +161,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser, toast, ready, currency, setCurrency, market, setMarket, fx }}>
+    <Ctx.Provider value={{ compare, toggleCompare, setCompare, years, setYear, favs, toggleFav, user, signIn, signOut, updateUser, toast, ready, currency, setCurrency, market, setMarket, fx, showPrices }}>
       {children}
       {msg && (
         <div className="toast" role="status">

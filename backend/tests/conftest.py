@@ -2,6 +2,8 @@ import os
 
 os.environ.setdefault("AUTOWISE_DATABASE_URL", "postgresql+psycopg://autowise:autowise@localhost:5432/autowise_test")
 os.environ["AUTOWISE_RATE_LIMIT_PER_MINUTE"] = "100000"
+# Most tests check the formulas with catalogue prices; test_no_prices.py covers the default mode without them.
+os.environ["AUTOWISE_SHOW_PRICES"] = "true"
 os.environ["AUTOWISE_MEDIA_DIR"] = __import__("tempfile").mkdtemp(prefix="autowise-media-")
 
 import pytest  # noqa: E402

@@ -1,10 +1,10 @@
-import { CATS } from "@/lib/format";
+import { catsFor } from "@/lib/format";
 import type { Scores } from "@/lib/types";
 
-export function ScoreBars({ series }: { series: { color: string; scores: Scores }[] }) {
+export function ScoreBars({ series, showPrices = false }: { series: { color: string; scores: Scores }[]; showPrices?: boolean }) {
   return (
     <div className="scorebars">
-      {CATS.map(([k, label]) => (
+      {catsFor(showPrices).map(([k, label]) => (
         <div className="sb-row" key={k}>
           <span className="small">{label}</span>
           <div className="sb-bars">
