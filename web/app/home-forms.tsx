@@ -12,7 +12,7 @@ interface Parsed { filters: Record<string, string | number>; preset: string | nu
 
 export function SmartSearch() {
   const router = useRouter();
-  const [q, setQ] = useState("кросовер з автоматом для сім'ї");
+  const [q, setQ] = useState("");
   const { showPrices } = useStore();
   const [p, setP] = useState<Parsed | null>(null);
   useEffect(() => {
@@ -31,12 +31,12 @@ export function SmartSearch() {
     <form className="smart" onSubmit={submit}>
       <label htmlFor="smartQ">Опишіть, яке авто шукаєте</label>
       <div className="smart-row">
-        <input id="smartQ" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" maxLength={500} />
+        <input id="smartQ" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" maxLength={500} placeholder="Напр. кросовер з автоматом для сім'ї" />
         <button className="btn-primary" type="submit">Підібрати</button>
       </div>
       <div className="chips">
         {p?.tags.length ? <><span className="label">Розпізнано:</span>{p.tags.map((t) => <span className="chip on" key={t}>{t}</span>)}</>
-          : <span className="small muted">Поки нічого не розпізнано</span>}
+          : <span className="small muted">{q.trim() ? "Поки нічого не розпізнано" : "Напишіть кількома словами: кузов, паливо, коробку, марку чи для чого авто"}</span>}
       </div>
       <p className="small muted">{showPrices
         ? <>Пошук розпізнає бюджет, паливо, КПП, привід, кузов і призначення авто. Приклади: «дизель до 20000$ повний привід», «економне авто для міста до 16 тис».</>

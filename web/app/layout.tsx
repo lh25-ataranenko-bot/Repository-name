@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StoreProvider>
           <Header />
           <main className="wrap view-enter">{children}</main>
-          <footer className="footer"><div className="wrap">AutoWise · Дані каталогу демонстраційні: перед публікацією їх треба замінити ліцензованими.</div></footer>
+          <footer className="footer"><div className="wrap">AutoWise · Характеристики з відкритих джерел (виробники, Euro NCAP, NHTSA, Wikidata та ін.); у кожної модифікації вказані джерело, дата оновлення і статус перевірки. Оцінки й розрахунки довідкові — перед купівлею перевіряйте авто наживо. Емблеми марок належать їхнім власникам.</div></footer>
           <CompareTray />
         </StoreProvider>
       </body>

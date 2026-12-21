@@ -156,3 +156,12 @@ def test_car_picture_has_body_image_and_make_emblem(client):
     items = client.get("/api/cars", params={"q": "RAV4"}).json()
     items = items["items"] if isinstance(items, dict) else items
     assert items and all(c["brand_logo"] for c in items)
+
+
+def test_brands_list_has_make_emblems_for_home_page(client):
+    brands = {b["brand"]: b for b in client.get("/api/brands").json()}
+    toyota = next(b for name, b in brands.items() if name == "Toyota")
+    assert toyota["logo"] == "/api/art/logos/toyota.webp"
+    assert toyota["logo_dark"] == "/api/art/logos/toyota-dark.webp"
+    assert client.get(toyota["logo"]).status_code == 200
+    assert all("logo" in b and "logo_dark" in b for b in brands.values())
