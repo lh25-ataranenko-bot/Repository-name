@@ -36,7 +36,7 @@ BRAND_ALIAS = {"vw": "Volkswagen", "mercedes": "Mercedes-Benz", "mercedes benz":
                "ssangyong": "SsangYong", "kgm": "SsangYong", "lynk&co": "Lynk & Co", "lynk co": "Lynk & Co",
                "land-rover": "Land Rover", "alfa-romeo": "Alfa Romeo", "aston-martin": "Aston Martin",
                "great-wall": "Great Wall", "gwm": "Great Wall", "ora": "ORA", "wey": "Wey", "xpeng": "Xpeng",
-               "aion": "GAC"}
+               "aion": "GAC", "gwm ora": "ORA"}
 # Euro NCAP's (European) model names that the catalogue knows under another name
 MODEL_ALIAS = {("Mini", "cooper e"): "Hatch", ("Mini", "cooper"): "Hatch", ("Lynk & Co", "1"): "01",
                ("Lynk & Co", "2"): "02", ("Lynk & Co", "8"): "08",
@@ -47,7 +47,8 @@ MODEL_ALIAS = {("Mini", "cooper e"): "Hatch", ("Mini", "cooper"): "Hatch", ("Lyn
                ("Nissan", "evalia"): "NV200", ("Nissan", "e nv200 evalia"): "NV200",
                ("GAC", "ut"): "Aion UT", ("GAC", "v"): "Aion V", ("Changan", "deepal s07"): "Deepal S7",
                ("Changan", "deepal s05"): "Deepal S05", ("Changan", "nevo q05"): "Qiyuan Q05", ("Geely", "e2"): "EX2",
-               ("Volkswagen", "caravelle"): "Transporter"}
+               ("Volkswagen", "caravelle"): "Transporter", ("MG", "mg4 ev urban"): "4 Urban",
+               ("MG", "mgs6 ev"): "S6 EV", ("Denza", "bao 5"): "B5", ("Wey", "05"): "Coffee 01"}
 DROP = re.compile(r"\b(new|all new|the|iv|hybrid|plug in|phev|hev|lwb|swb|\d dr|\d door)\b")
 
 

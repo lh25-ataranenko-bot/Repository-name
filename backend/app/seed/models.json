@@ -572,6 +572,11 @@
    "alias": ""
   },
   {
+   "name": "Mobilize",
+   "country": "Франція",
+   "alias": ""
+  },
+  {
    "name": "Morgan",
    "country": "Велика Британія",
    "alias": ""
@@ -2125,6 +2130,16 @@
    "year_from": 2026,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Audi",
+   "name": "A2 e-tron",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },
@@ -5569,6 +5584,16 @@
    "wikidata": null
   },
   {
+   "brand": "Dacia",
+   "name": "Striker",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Daewoo",
    "name": "Damas",
    "alias": null,
@@ -6009,6 +6034,16 @@
    "wikidata": null
   },
   {
+   "brand": "Denza",
+   "name": "B5",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Dodge",
    "name": "Avenger",
    "alias": null,
@@ -6433,6 +6468,16 @@
    "name": "N8",
    "alias": null,
    "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "DS",
+   "name": "N7",
+   "alias": null,
+   "year_from": 2026,
    "year_to": null,
    "body": "crossover",
    "years_note": null,
@@ -11649,6 +11694,16 @@
    "wikidata": null
   },
   {
+   "brand": "Kia",
+   "name": "EV2",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Koenigsegg",
    "name": "Agera",
    "alias": null,
@@ -13429,6 +13484,26 @@
    "wikidata": null
   },
   {
+   "brand": "Maxus",
+   "name": "eTerron 9",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "pickup",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Maxus",
+   "name": "Mifa 7",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Maybach",
    "name": "57",
    "alias": null,
@@ -14869,6 +14944,26 @@
    "wikidata": null
   },
   {
+   "brand": "MG",
+   "name": "4 Urban",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "MG",
+   "name": "S6 EV",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Mini",
    "name": "Aceman",
    "alias": null,
@@ -15259,6 +15354,16 @@
    "wikidata": null
   },
   {
+   "brand": "Mobilize",
+   "name": "Limo",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Morgan",
    "name": "3 Wheeler",
    "alias": null,
@@ -15525,6 +15630,16 @@
    "year_from": 2025,
    "year_to": null,
    "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Nio",
+   "name": "ES8",
+   "alias": null,
+   "year_from": 2018,
+   "year_to": 2023,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -16705,6 +16820,16 @@
    "year_from": 2022,
    "year_to": null,
    "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "ORA",
+   "name": "5",
+   "alias": null,
+   "year_from": 2026,
+   "year_to": null,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },
@@ -22765,6 +22890,16 @@
    "year_from": 2023,
    "year_to": null,
    "body": "minivan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Wey",
+   "name": "Coffee 01",
+   "alias": null,
+   "year_from": 2022,
+   "year_to": 2024,
+   "body": "crossover",
    "years_note": null,
    "wikidata": null
   },

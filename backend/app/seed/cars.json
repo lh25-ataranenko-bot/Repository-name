@@ -97902,7 +97902,7 @@
   "year_ref": 2024,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "T24A-FTS",
   "displacement": 2393,
   "hp": 265,
   "torque": 420,
@@ -291330,7 +291330,7 @@
   "year_ref": 2024,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "T24A-FTS",
   "displacement": 2393,
   "hp": 265,
   "torque": 420,
@@ -728830,7 +728830,7 @@
   "year_ref": 2016,
   "body": "pickup",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.5 Ecotec (LCV)",
   "displacement": 2457,
   "hp": 203,
   "torque": 259,
@@ -768527,7 +768527,7 @@
   "year_ref": 2016,
   "body": "liftback",
   "fuel": "hybrid",
-  "engine_code": null,
+  "engine_code": "2.0 HDi (DW10, гібрид)",
   "displacement": 1997,
   "hp": 200,
   "torque": 300,
@@ -768552,8 +768552,8 @@
   "airbags": 7,
   "assists": [],
   "comfort": 7.5,
-  "reliability": 62,
-  "reliability_confidence": "низька",
+  "reliability": 64,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.13,
@@ -768579,9 +768579,9 @@
     "cost": 180
    },
    {
-    "part": "Помпа охолодження інвертора",
-    "frequency": "рідко",
-    "cost": 400
+    "part": "Форсунки (DW10)",
+    "frequency": "іноді",
+    "cost": 800
    }
   ]
  },
@@ -1295342,7 +1295342,7 @@
   "year_ref": 1990,
   "body": "coupe",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "X25XE (V6)",
   "displacement": 2498,
   "hp": 170,
   "torque": 226,
@@ -1410218,6 +1410218,1503 @@
     "part": "Деградація тягової батареї (поза гарантією)",
     "frequency": "рідко",
     "cost": 7500
+   }
+  ]
+ },
+ {
+  "slug": "kia-ev2-i-standard-range-42-2-kvt-hod",
+  "brand": "Kia",
+  "model": "EV2",
+  "generation": "I",
+  "name": "Standard Range 42.2 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 147,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 42.2,
+  "length": 4060,
+  "width": 1800,
+  "height": 1575,
+  "wheelbase": 2565,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2026,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 72,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "середня",
+  "price": 28000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "рідко",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "рідко",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 5500
+   }
+  ]
+ },
+ {
+  "slug": "kia-ev2-i-long-range-61-kvt-hod",
+  "brand": "Kia",
+  "model": "EV2",
+  "generation": "I",
+  "name": "Long Range 61 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 136,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 61.0,
+  "length": 4060,
+  "width": 1800,
+  "height": 1575,
+  "wheelbase": 2565,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2026,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 72,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "середня",
+  "price": 32000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "рідко",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "рідко",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7900
+   }
+  ]
+ },
+ {
+  "slug": "dacia-striker-i-1-8-hybrid-155",
+  "brand": "Dacia",
+  "model": "Striker",
+  "generation": "I",
+  "name": "1.8 Hybrid 155",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "hybrid",
+  "engine_code": null,
+  "displacement": 1798,
+  "hp": 155,
+  "torque": null,
+  "transmission": "Multi-mode",
+  "trans_type": "auto",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": null,
+  "length": null,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 3,
+  "ncap_year": 2026,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "BSM"
+  ],
+  "comfort": 6.5,
+  "reliability": 66,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.12,
+  "liquidity": "середня",
+  "price": 28000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Гібридна система",
+    "frequency": "рідко",
+    "cost": 1500
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 180
+   },
+   {
+    "part": "Помпа охолодження інвертора",
+    "frequency": "рідко",
+    "cost": 400
+   }
+  ]
+ },
+ {
+  "slug": "dacia-striker-i-1-2-tce-mhev-140-mkp-6",
+  "brand": "Dacia",
+  "model": "Striker",
+  "generation": "I",
+  "name": "1.2 TCe MHEV 140 МКП-6",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "petrol",
+  "engine_code": null,
+  "displacement": 1199,
+  "hp": 140,
+  "torque": 230,
+  "transmission": "МКП-6",
+  "trans_type": "manual",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": null,
+  "length": null,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 3,
+  "ncap_year": 2026,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "BSM"
+  ],
+  "comfort": 6.5,
+  "reliability": 64,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.12,
+  "liquidity": "середня",
+  "price": 25000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Гібридна система",
+    "frequency": "рідко",
+    "cost": 1500
+   },
+   {
+    "part": "Турбіна / нагнітач",
+    "frequency": "рідко",
+    "cost": 1000
+   },
+   {
+    "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
+    "frequency": "іноді",
+    "cost": 450
+   }
+  ]
+ },
+ {
+  "slug": "audi-a2-e-tron-i-140-kvt",
+  "brand": "Audi",
+  "model": "A2 e-tron",
+  "generation": "I",
+  "name": "140 кВт",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 190,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "RWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 59.0,
+  "length": null,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2026,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.5,
+  "reliability": 68,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "середня",
+  "price": 38000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7700
+   }
+  ]
+ },
+ {
+  "slug": "mg-4-urban-i-43-kvt-hod-144-k-s",
+  "brand": "MG",
+  "model": "4 Urban",
+  "generation": "I",
+  "name": "43 кВт·год 144 к.с.",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 144,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 43.0,
+  "length": 4395,
+  "width": 1842,
+  "height": 1551,
+  "wheelbase": 2750,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2025,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM"
+  ],
+  "comfort": 6.5,
+  "reliability": 66,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.17,
+  "liquidity": "середня",
+  "price": 26000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 5600
+   }
+  ]
+ },
+ {
+  "slug": "mg-4-urban-i-54-kvt-hod-156-k-s",
+  "brand": "MG",
+  "model": "4 Urban",
+  "generation": "I",
+  "name": "54 кВт·год 156 к.с.",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 156,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 54.0,
+  "length": 4395,
+  "width": 1842,
+  "height": 1551,
+  "wheelbase": 2750,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2025,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM"
+  ],
+  "comfort": 6.5,
+  "reliability": 66,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.17,
+  "liquidity": "середня",
+  "price": 29000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7000
+   }
+  ]
+ },
+ {
+  "slug": "mg-s6-ev-i-77-kvt-hod-rwd",
+  "brand": "MG",
+  "model": "S6 EV",
+  "generation": "I",
+  "name": "77 кВт·год RWD",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 245,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "RWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 77.0,
+  "length": 4708,
+  "width": 1920,
+  "height": 1660,
+  "wheelbase": 2860,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2025,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 66,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.17,
+  "liquidity": "середня",
+  "price": 40000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 10000
+   }
+  ]
+ },
+ {
+  "slug": "maxus-eterron-9-i-102-kvt-hod-awd",
+  "brand": "Maxus",
+  "model": "eTerron 9",
+  "generation": "I",
+  "name": "102 кВт·год AWD",
+  "year_from": 2024,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "pickup",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 442,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "AWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 102.0,
+  "length": 5525,
+  "width": 2000,
+  "height": 1880,
+  "wheelbase": 3320,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2024,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.16,
+  "liquidity": "низька",
+  "price": 65000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Підвіска",
+    "frequency": "іноді",
+    "cost": 500
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 13300
+   }
+  ]
+ },
+ {
+  "slug": "maxus-mifa-7-i-90-kvt-hod",
+  "brand": "Maxus",
+  "model": "Mifa 7",
+  "generation": "I",
+  "name": "90 кВт·год",
+  "year_from": 2024,
+  "year_to": null,
+  "year_ref": 2024,
+  "body": "minivan",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 245,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 90.0,
+  "length": 5000,
+  "width": 1960,
+  "height": 1810,
+  "wheelbase": 3000,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2024,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.5,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.16,
+  "liquidity": "низька",
+  "price": 55000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 11700
+   }
+  ]
+ },
+ {
+  "slug": "ora-5-i-58-kvt-hod",
+  "brand": "ORA",
+  "model": "5",
+  "generation": "I",
+  "name": "58 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 204,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 58.0,
+  "length": null,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2026,
+  "airbags": 7,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.17,
+  "liquidity": "низька",
+  "price": 32000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7500
+   }
+  ]
+ },
+ {
+  "slug": "ds-n7-i-standard-range-74-kvt-hod",
+  "brand": "DS",
+  "model": "N7",
+  "generation": "I",
+  "name": "Standard Range 74 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 230,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 73.7,
+  "length": 4660,
+  "width": 1900,
+  "height": 1630,
+  "wheelbase": 2784,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 4,
+  "ncap_year": 2026,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 8.0,
+  "reliability": 64,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.16,
+  "liquidity": "низька",
+  "price": 48000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 9600
+   }
+  ]
+ },
+ {
+  "slug": "ds-n7-i-long-range-97-kvt-hod",
+  "brand": "DS",
+  "model": "N7",
+  "generation": "I",
+  "name": "Long Range 97 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 245,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 97.2,
+  "length": 4660,
+  "width": 1900,
+  "height": 1630,
+  "wheelbase": 2784,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 4,
+  "ncap_year": 2026,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 8.0,
+  "reliability": 64,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.16,
+  "liquidity": "низька",
+  "price": 53000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 12600
+   }
+  ]
+ },
+ {
+  "slug": "ds-n7-i-long-range-awd-97-kvt-hod",
+  "brand": "DS",
+  "model": "N7",
+  "generation": "I",
+  "name": "Long Range AWD 97 кВт·год",
+  "year_from": 2026,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 350,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "AWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 97.2,
+  "length": 4660,
+  "width": 1900,
+  "height": 1630,
+  "wheelbase": 2784,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 4,
+  "ncap_year": 2026,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 8.0,
+  "reliability": 64,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.16,
+  "liquidity": "низька",
+  "price": 58000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 12600
+   }
+  ]
+ },
+ {
+  "slug": "mobilize-limo-i-60-kvt-hod",
+  "brand": "Mobilize",
+  "model": "Limo",
+  "generation": "I",
+  "name": "60 кВт·год",
+  "year_from": 2022,
+  "year_to": null,
+  "year_ref": 2022,
+  "body": "sedan",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 150,
+  "torque": null,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 60.0,
+  "length": 4670,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 4,
+  "ncap_year": 2022,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC"
+  ],
+  "comfort": 6.5,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.18,
+  "liquidity": "низька",
+  "price": 40000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7800
+   }
+  ]
+ },
+ {
+  "slug": "nio-es8-i-70-kvt-hod-awd",
+  "brand": "Nio",
+  "model": "ES8",
+  "generation": "I",
+  "name": "70 кВт·год AWD",
+  "year_from": 2018,
+  "year_to": 2023,
+  "year_ref": 2019,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 544,
+  "torque": 840,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "AWD",
+  "acc": 4.9,
+  "vmax": 200,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 70.0,
+  "length": 5022,
+  "width": 1962,
+  "height": 1753,
+  "wheelbase": 3010,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2021,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 8.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.18,
+  "liquidity": "низька",
+  "price": 60000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Пневмопідвіска",
+    "frequency": "іноді",
+    "cost": 1500
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 500
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 9100
+   }
+  ]
+ },
+ {
+  "slug": "nio-es8-i-100-kvt-hod-awd",
+  "brand": "Nio",
+  "model": "ES8",
+  "generation": "I",
+  "name": "100 кВт·год AWD",
+  "year_from": 2020,
+  "year_to": 2023,
+  "year_ref": 2021,
+  "body": "crossover",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 544,
+  "torque": 840,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "AWD",
+  "acc": 4.9,
+  "vmax": 200,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 100.0,
+  "length": 5022,
+  "width": 1962,
+  "height": 1753,
+  "wheelbase": 3010,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2021,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 8.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.18,
+  "liquidity": "низька",
+  "price": 70000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Пневмопідвіска",
+    "frequency": "іноді",
+    "cost": 1500
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 500
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 13000
+   }
+  ]
+ },
+ {
+  "slug": "denza-b5-i-1-5t-phev-31-8-kvt-hod-awd",
+  "brand": "Denza",
+  "model": "B5",
+  "generation": "I",
+  "name": "1.5T PHEV 31.8 кВт·год AWD",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2026,
+  "body": "crossover",
+  "fuel": "hybrid",
+  "engine_code": null,
+  "displacement": 1499,
+  "hp": 680,
+  "torque": null,
+  "transmission": "DHT",
+  "trans_type": "auto",
+  "drive": "AWD",
+  "acc": 4.8,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 31.8,
+  "length": 4890,
+  "width": 1970,
+  "height": 1920,
+  "wheelbase": 2800,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2026,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.17,
+  "liquidity": "низька",
+  "price": 55000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Гібридна система",
+    "frequency": "рідко",
+    "cost": 3000
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 180
+   },
+   {
+    "part": "Помпа охолодження інвертора",
+    "frequency": "рідко",
+    "cost": 400
+   }
+  ]
+ },
+ {
+  "slug": "wey-coffee-01-i-2-0t-phev-awd",
+  "brand": "Wey",
+  "model": "Coffee 01",
+  "generation": "I",
+  "name": "2.0T PHEV AWD",
+  "year_from": 2022,
+  "year_to": 2024,
+  "year_ref": 2022,
+  "body": "crossover",
+  "fuel": "hybrid",
+  "engine_code": null,
+  "displacement": 1998,
+  "hp": 476,
+  "torque": null,
+  "transmission": "DHT",
+  "trans_type": "auto",
+  "drive": "AWD",
+  "acc": 4.9,
+  "vmax": null,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 41.8,
+  "length": 4820,
+  "width": 1930,
+  "height": 1690,
+  "wheelbase": 2850,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 5,
+  "ncap_year": 2022,
+  "airbags": 8,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM",
+   "RCTA"
+  ],
+  "comfort": 7.5,
+  "reliability": 58,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.2,
+  "liquidity": "низька",
+  "price": 60000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Гібридна система",
+    "frequency": "іноді",
+    "cost": 3000
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 500
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 180
+   },
+   {
+    "part": "Помпа охолодження інвертора",
+    "frequency": "рідко",
+    "cost": 400
    }
   ]
  }
