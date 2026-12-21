@@ -36,7 +36,8 @@ class Env:
     @classmethod
     def default(cls) -> "Env":
         s = get_settings()
-        return cls(s.petrol_uah, s.diesel_uah, s.kwh_uah, s.usd_rate, s.km_per_year, 5, s.other_per_year)
+        from .fx import rates  # official NBU rate once fetched, the configured one before that
+        return cls(s.petrol_uah, s.diesel_uah, s.kwh_uah, rates()["usd_uah"], s.km_per_year, 5, s.other_per_year)
 
 
 @dataclass
@@ -179,7 +180,7 @@ def default_inputs(car: Car, rate: float | None = None, kasko: bool = False) -> 
         "cons": cons[0] if cons else None,
         "maint": car.get("maint_per_year"),
         "repair": car.get("repair_per_year"),
-        "ins": insurance_usd(car, price, rate or get_settings().usd_rate, kasko),
+        "ins": insurance_usd(car, price, rate or Env.default().rate, kasko),
         "dep_pct": round(car["depreciation"] * 100, 1) if car.get("depreciation") is not None else None,
     }
 

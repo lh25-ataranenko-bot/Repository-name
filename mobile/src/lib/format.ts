@@ -65,4 +65,10 @@ export const catsFor = (showPrices: boolean): typeof CATS => showPrices ? CATS :
 
 export const PRESETS: Record<string, string> = {
   balanced: "Збалансовано", city: "Місто", highway: "Траса", family: "Сім’я", sport: "Активне водіння", budget: "Мінімальні витрати",
+  offroad: "Бездоріжжя", travel: "Подорожі", work: "Робота й вантажі", first: "Перше авто",
 };
+/** Filters a purpose turns on (shown on the rating screen, and the person can change them). */
+export const PRESET_FILTERS: Record<string, { drive?: string; min_clearance?: number }> = { offroad: { drive: "AWD", min_clearance: 180 } };
+/** Kinds of automatic gearbox, as stored in trans_type. */
+export const AUTO_TYPES: Record<string, string> = { auto: "Класичний автомат", robot: "Робот (DSG/DCT)", cvt: "Варіатор (CVT)", reducer: "Редуктор (електро)" };
+export const DRIVES: Record<string, string> = { FWD: "Передній", RWD: "Задній", AWD: "Повний" };

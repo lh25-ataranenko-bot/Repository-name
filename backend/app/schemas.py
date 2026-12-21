@@ -67,6 +67,11 @@ class Filters(BaseModel):
     body: str | None = None
     fuel: str | None = None
     trans: Literal["any", "automatic", "manual"] | None = None
+    # the kind of automatic: auto (torque converter), robot (DSG/DCT), cvt, reducer (electric)
+    trans_type: str | None = Field(None, max_length=20)
+    year_from: Year | None = None
+    year_to: Year | None = None
+    min_clearance: int | None = Field(None, ge=0, le=500)  # mm; "Бездоріжжя" asks for 180+
     drive: str | None = None
     in_production: bool = False
     market: Literal["all", "eu", "us"] = "all"

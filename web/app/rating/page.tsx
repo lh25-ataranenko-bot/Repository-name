@@ -6,9 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { api } from "@/lib/api";
-import { BODY, DRIVE, FUEL, PRESETS, catsFor, usd, years as yearsOf } from "@/lib/format";
+import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, usd, years as yearsOf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { ModelYearFields } from "@/components/ModelYearFields";
+import { GearFields } from "@/components/GearFields";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 function Rating() {
@@ -19,8 +20,9 @@ function Rating() {
   const [preset, setPreset] = useState(p.get("preset") ?? "family");
   const [w, setW] = useState<Record<CategoryKey, number> | null>(null);
   const [f, setF] = useState({
-    max_price: Number(p.get("max_price") ?? 25000), year: p.get("year") ?? "", brand: p.get("brand") ?? "", model: p.get("model") ?? "",
-    trans: p.get("trans") ?? "any",
+    max_price: Number(p.get("max_price") ?? 25000), brand: p.get("brand") ?? "", model: p.get("model") ?? "",
+    year_from: p.get("year_from") ?? p.get("year") ?? "", year_to: p.get("year_to") ?? p.get("year") ?? "",
+    trans: p.get("trans") ?? "any", trans_type: p.get("trans_type") ?? "", min_clearance: p.get("min_clearance") ?? "",
     drive: p.get("drive") ?? "any", fuel: p.get("fuel") ?? "any", body: p.get("body") ?? "any",
   });
   const tags = p.get("tags")?.split("|") ?? [];
@@ -35,12 +37,22 @@ function Rating() {
   }, []);
   useEffect(() => {
     if (!w) return;
-    const filters = { ...f, max_price: showPrices ? f.max_price : null, year: f.year ? Number(f.year) : null, brand: f.brand || null, model: f.model || null, market };
+    const n = (v: string) => (v ? Number(v) : null);
+    const filters = {
+      ...f, max_price: showPrices ? f.max_price : null, brand: f.brand || null, model: f.model || null, market,
+      year_from: n(f.year_from), year_to: n(f.year_to), year: f.year_from && f.year_from === f.year_to ? Number(f.year_from) : null,
+      trans_type: f.trans_type || null, min_clearance: n(f.min_clearance),
+    };
     const t = setTimeout(() => api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } }).then(setData), 150);
     return () => clearTimeout(t);
   }, [w, f, market, showPrices]);
 
-  const choose = (k: string) => { setPreset(k); if (presets) setW({ ...presets[k].w }); };
+  const choose = (k: string) => {
+    setPreset(k);
+    if (presets) setW({ ...presets[k].w });
+    const pf = PRESET_FILTERS[k]; // "Бездоріжжя": all-wheel drive and 180 mm+ clearance, editable in the form
+    if (pf) setF((cur) => ({ ...cur, drive: pf.drive ?? cur.drive, min_clearance: pf.min_clearance ? String(pf.min_clearance) : cur.min_clearance }));
+  };
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
     <div className="field"><label htmlFor={`rt-${id}`}>{label}</label>
       <select id={`rt-${id}`} value={f[id]} onChange={(e) => setF({ ...f, [id]: e.target.value })}>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -55,11 +67,14 @@ function Rating() {
         <aside className="panel stack">
           <h3>Обов’язкові умови</h3>
           {showPrices && <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />}
-          <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year: f.year }} onChange={(v) => setF({ ...f, ...v })} />
-          {sel("trans", "Коробка", [["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]])}
+          <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
+          <GearFields idPrefix="rt" value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
           {sel("drive", "Привід", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
           {sel("fuel", "Паливо", [["any", "Будь-яке"], ...Object.entries(FUEL)])}
           {sel("body", "Кузов", [["any", "Будь-який"], ...Object.entries(BODY)])}
+          <div className="field"><label htmlFor="rt-clr">Кліренс від, мм</label>
+            <input id="rt-clr" type="number" min={0} max={400} step={10} placeholder="Без обмеження" value={f.min_clearance}
+              onChange={(e) => setF({ ...f, min_clearance: e.target.value })} /></div>
           <hr />
           <h3>Пріоритети</h3>
           <div className="chips">{Object.entries(PRESETS).map(([k, n]) => <button key={k} className="chip" aria-pressed={preset === k} onClick={() => choose(k)}>{n}</button>)}</div>

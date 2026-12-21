@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     h2_uah: float = 650.0
     usd_rate: float = 41.6
     eur_rate: float = 48.3  # UAH per euro: prices can be shown in dollars, euros or hryvnias
+    # Official NBU rates replace usd_rate/eur_rate as soon as they are fetched; these two are only the fallback.
+    fx_online: bool = True
+    fx_refresh_minutes: int = 60
+    fx_timeout: float = 5.0
     km_per_year: int = 15000
     # VIN decoding: NHTSA vPIC (free, no key) adds the model and engine of North American cars. Off: offline decoding only.
     vin_online: bool = True

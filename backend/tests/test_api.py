@@ -263,3 +263,26 @@ def test_rating_puts_well_documented_cars_first(client):
     flags = [r["enough_data"] for r in ranked]
     # all cars with enough data come before any car scored on too few categories
     assert flags == sorted(flags, reverse=True) and flags[0] is True
+
+
+def test_quick_pick_filters_year_range_gearbox_type_and_offroad(client):
+    def count(**p):
+        return client.get("/api/cars", params={"limit": 1, **p}).json()["count"]
+    everything = count()
+    auto, robot, cvt, conv = count(trans="automatic"), count(trans_type="robot"), count(trans_type="cvt"), count(trans_type="auto")
+    assert 0 < robot < auto and 0 < cvt < auto and 0 < conv < auto
+    assert count(trans_type="automatic") == auto
+    cars = client.get("/api/cars", params={"trans_type": "cvt", "limit": 200}).json()["items"]
+    assert cars and all(c["trans_type"] == "cvt" for c in cars)
+    rng = client.get("/api/cars", params={"year_from": 2015, "year_to": 2018, "limit": 200}).json()
+    assert 0 < rng["count"] < everything
+    for c in rng["items"]:
+        assert c["year_from"] <= 2018 and (c["year_to"] is None or c["year_to"] >= 2015)
+    off = client.get("/api/cars", params={"drive": "AWD", "min_clearance": 180, "limit": 200}).json()["items"]
+    assert off and all(c["drive"] == "AWD" and (c["clearance"] is None or c["clearance"] >= 180) for c in off)
+    meta = client.get("/api/meta").json()
+    assert {"offroad", "travel", "work", "first"} <= set(meta["presets"])
+    assert meta["presets"]["offroad"]["filters"] == {"drive": "AWD", "min_clearance": 180}
+    r = client.post("/api/rating", json={"preset": "offroad", "filters": {"drive": "AWD", "min_clearance": 180, "year_from": 2015}}).json()
+    assert r["ranked"] and all(x["car"]["drive"] == "AWD" for x in r["ranked"])
+    assert len(client.get("/api/suggest", params={"q": "", "limit": 300}).json()) > 100  # the full brand list

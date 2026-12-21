@@ -23,6 +23,11 @@ async def lifespan(_: FastAPI):
             logging.getLogger("autowise").warning(w)
         if errors:
             raise RuntimeError("Небезпечні налаштування для production:\n- " + "\n- ".join(errors))
+    # Official NBU exchange rates first (at most fx_timeout seconds), so the catalogue is scored with them.
+    if settings.fx_online:
+        from .services import fx
+        fx.rates()  # marks the refresh as started
+        fx.refresh()
     # Load and score the catalogue once, so the first visitor does not wait for it.
     try:
         with SessionLocal() as db:

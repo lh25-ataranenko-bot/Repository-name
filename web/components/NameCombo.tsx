@@ -24,13 +24,14 @@ export function NameCombo({ id, label, value, placeholder, params, onPick, onCle
   const [active, setActive] = useState(0);
   const listId = useId();
   const box = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   const typed = useRef(false);
 
   useEffect(() => { if (!open) setText(value); }, [value, open]);
   useEffect(() => {
     if (!open) return;
     const q = typed.current ? text : "";
-    const t = setTimeout(() => api<Suggestion[]>(`/api/suggest?${new URLSearchParams({ ...params, q, limit: "30" })}`)
+    const t = setTimeout(() => api<Suggestion[]>(`/api/suggest?${new URLSearchParams({ ...params, q, limit: q ? "30" : "300" })}`)
       .then((h) => { setHits(filter ? h.filter(filter) : h); setActive(0); }).catch(() => setHits([])), q ? 120 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,13 +65,16 @@ export function NameCombo({ id, label, value, placeholder, params, onPick, onCle
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className="picker" ref={box}>
-        <input id={id} role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list" autoComplete="off"
+        <input ref={input} id={id} role="combobox" aria-expanded={open} aria-controls={listId} aria-autocomplete="list" autoComplete="off"
           aria-activedescendant={open && hits[active] ? `${listId}-${active}` : undefined}
           value={text} placeholder={placeholder}
           onFocus={(e) => { setOpen(true); e.target.select(); }}
           onChange={(e) => { typed.current = true; setText(e.target.value); setOpen(true); }} onKeyDown={onKey} />
         {value && <button type="button" className="combo-clear" aria-label={`Очистити: ${label}`}
           onClick={() => { typed.current = false; setText(""); onClear(); }}>×</button>}
+        {/* the whole list, as in a dropdown; typing filters it */}
+        <button type="button" className="combo-caret" tabIndex={-1} aria-label={`Показати список: ${label}`} aria-expanded={open}
+          onMouseDown={(e) => { e.preventDefault(); if (open) setOpen(false); else { typed.current = false; setOpen(true); input.current?.focus(); } }}>▾</button>
         {open && (
           <ul className="picker-list" id={listId} role="listbox" aria-label={label}>
             {hits.map((h, i) => (

@@ -72,6 +72,13 @@ export const catsFor = (showPrices: boolean): typeof CATS =>
   showPrices ? CATS : CATS.map(([k, l]) => [k, k === "tco" ? "Витрати на утримання" : l]);
 export const PRESETS: Record<string, string> = {
   balanced: "Збалансовано", city: "Місто", highway: "Траса", family: "Сім’я", sport: "Активне водіння", budget: "Мінімальні витрати",
+  offroad: "Бездоріжжя", travel: "Подорожі", work: "Робота й вантажі", first: "Перше авто",
+};
+/** Filters a purpose turns on in the quick pick (shown in the form, and the person can change them). */
+export const PRESET_FILTERS: Record<string, { drive?: string; min_clearance?: number }> = { offroad: { drive: "AWD", min_clearance: 180 } };
+/** Kinds of automatic gearbox, as stored in trans_type. */
+export const AUTO_TYPES: Record<string, string> = {
+  auto: "Класичний автомат (гідротрансформатор)", robot: "Робот (DSG / DCT)", cvt: "Варіатор (CVT)", reducer: "Редуктор (електромобілі)",
 };
 
 export const ACTION: Record<string, string> = {

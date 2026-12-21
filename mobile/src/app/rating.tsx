@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Bar, Button, Card, Chip, Field, Loading, Row, Screen, T, useToast } from "@/components/ui";
-import { catsFor, FUEL, PRESETS, usd, years, convert, curSign, toUsd } from "@/lib/format";
+import { AUTO_TYPES, catsFor, DRIVES, FUEL, PRESET_FILTERS, PRESETS, usd, years, convert, curSign, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { CategoryKey, Facets, Meta, RatingResponse } from "@/lib/types";
@@ -19,13 +19,28 @@ export default function Rating() {
   const [weights, setWeights] = useState<Record<CategoryKey, number> | null>(null);
   const [editing, setEditing] = useState(false);
   const meta = useApi<Meta>("/api/meta");
-  const [year, setYear] = useState<number | null>(p.year ? Number(p.year) : null);
+  const num = (v?: string) => (v ? Number(v) : null);
+  const [yFrom, setYFrom] = useState<number | null>(num(p.year_from ?? p.year));
+  const [yTo, setYTo] = useState<number | null>(num(p.year_to ?? p.year));
+  const [trans, setTrans] = useState(p.trans ?? "any");
+  const [transType, setTransType] = useState(p.trans_type ?? "");
+  const [drive, setDrive] = useState(p.drive ?? PRESET_FILTERS[p.preset ?? ""]?.drive ?? "any");
+  const [clearance, setClearance] = useState<number | null>(num(p.min_clearance) ?? PRESET_FILTERS[p.preset ?? ""]?.min_clearance ?? null);
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const yearList = facets?.year_min && facets.year_max
     ? Array.from({ length: facets.year_max - facets.year_min + 1 }, (_, i) => facets.year_max! - i) : [];
-  const filters = { market, max_price: showPrices ? budget : null, year, trans: p.trans ?? "any", drive: p.drive ?? "any", fuel: p.fuel ?? "any", body: p.body ?? "any" };
+  const filters = {
+    market, max_price: showPrices ? budget : null, year_from: yFrom, year_to: yTo, year: yFrom && yFrom === yTo ? yFrom : null,
+    trans, trans_type: trans === "automatic" && transType ? transType : null, drive, min_clearance: clearance, fuel: p.fuel ?? "any", body: p.body ?? "any",
+  };
   const { data, error } = useApi<RatingResponse>("/api/rating", { method: "POST", json: weights ? { weights, filters } : { preset, filters } });
-  const choosePreset = (k: string) => { setPreset(k); setWeights(null); };
+  const choosePreset = (k: string) => {
+    const was = PRESET_FILTERS[preset], now = PRESET_FILTERS[k];
+    setPreset(k); setWeights(null);
+    // "Бездоріжжя" turns on all-wheel drive and 180 mm+ clearance; leaving it turns them off again
+    if (now) { if (now.drive) setDrive(now.drive); setClearance(now.min_clearance ?? null); }
+    else if (was) { if (was.drive && drive === was.drive) setDrive("any"); setClearance(null); }
+  };
   const shown = weights ?? (meta.data ? meta.data.presets[preset]?.w ?? meta.data.presets.balanced.w : null);
   const bump = (k: CategoryKey, d: number) => {
     if (!shown) return;
@@ -61,11 +76,37 @@ export default function Rating() {
       <Field label={`Точна сума, ${curSign(currency)}`} keyboardType="number-pad" value={budget ? String(Math.round(convert(budget, currency))) : ""} placeholder="Без обмеження"
         onChangeText={(v) => setBudget(Math.max(0, Math.round(toUsd(Number(v.replace(/\D/g, "")) || 0, currency))))} />
       </>}
-      <T v="label">Рік випуску</T>
+      <T v="label">Рік випуску від</T>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="Будь-який" on={!year} onPress={() => setYear(null)} />
-        {yearList.map((y) => <Chip key={y} label={String(y)} on={year === y} onPress={() => setYear(y)} />)}
+        <Chip label="Будь-який" on={!yFrom} onPress={() => setYFrom(null)} />
+        {yearList.map((y) => <Chip key={y} label={String(y)} on={yFrom === y} onPress={() => { setYFrom(y); if (yTo && yTo < y) setYTo(y); }} />)}
       </ScrollView>
+      <T v="label">Рік випуску до</T>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+        <Chip label="Будь-який" on={!yTo} onPress={() => setYTo(null)} />
+        {yearList.map((y) => <Chip key={y} label={String(y)} on={yTo === y} onPress={() => { setYTo(y); if (yFrom && yFrom > y) setYFrom(y); }} />)}
+      </ScrollView>
+      <T v="label">Коробка</T>
+      <Row>
+        {([["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]] as const).map(([k, l]) =>
+          <Chip key={k} label={l} on={trans === k} onPress={() => { setTrans(k); setTransType(""); }} />)}
+      </Row>
+      {trans === "automatic" && <>
+        <T v="label">Тип автомата</T>
+        <Row>
+          <Chip label="Будь-який" on={!transType} onPress={() => setTransType("")} />
+          {Object.entries(AUTO_TYPES).map(([k, l]) => <Chip key={k} label={l} on={transType === k} onPress={() => setTransType(k)} />)}
+        </Row>
+      </>}
+      <T v="label">Привід</T>
+      <Row>
+        <Chip label="Будь-який" on={drive === "any"} onPress={() => setDrive("any")} />
+        {Object.entries(DRIVES).map(([k, l]) => <Chip key={k} label={l} on={drive === k} onPress={() => setDrive(k)} />)}
+      </Row>
+      <T v="label">Кліренс</T>
+      <Row>
+        {[null, 150, 180, 200].map((c) => <Chip key={String(c)} label={c ? `від ${c} мм` : "Будь-який"} on={clearance === c} onPress={() => setClearance(c)} />)}
+      </Row>
       {!data ? <Loading error={error} /> : (
         <>
           <T v="muted">Підходить: {data.matched} з {data.matched + data.excluded_total}{data.matched > data.ranked.length ? `, показано найкращі ${data.ranked.length}` : ""}. {showPrices ? "Бюджет та інші умови" : "Умови"} працюють як фільтри.</T>

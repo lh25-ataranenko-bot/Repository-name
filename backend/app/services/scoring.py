@@ -39,6 +39,12 @@ PRESETS: dict[str, dict[str, Any]] = {
     "family": {"name": "Сім’я", "w": dict(economy=5, dynamics=3, reliability=8, comfort=7, safety=10, practicality=9, tco=6)},
     "sport": {"name": "Активне водіння", "w": dict(economy=3, dynamics=10, reliability=5, comfort=5, safety=6, practicality=3, tco=3)},
     "budget": {"name": "Мінімальні витрати", "w": dict(economy=8, dynamics=2, reliability=8, comfort=3, safety=4, practicality=4, tco=10)},
+    # For off-road the quick pick also sets all-wheel drive and a ground clearance of 180 mm or more (shown and editable).
+    "offroad": {"name": "Бездоріжжя", "w": dict(economy=3, dynamics=4, reliability=10, comfort=4, safety=6, practicality=9, tco=5),
+                "filters": {"drive": "AWD", "min_clearance": 180}},
+    "travel": {"name": "Подорожі", "w": dict(economy=7, dynamics=5, reliability=8, comfort=9, safety=8, practicality=8, tco=5)},
+    "work": {"name": "Робота й вантажі", "w": dict(economy=6, dynamics=2, reliability=9, comfort=3, safety=4, practicality=10, tco=8)},
+    "first": {"name": "Перше авто", "w": dict(economy=8, dynamics=2, reliability=9, comfort=4, safety=9, practicality=4, tco=9)},
 }
 
 
@@ -115,6 +121,17 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
         reasons.append("не механічна КПП")
     if f.get("trans") == "automatic" and car["trans_type"] == "manual":
         reasons.append("механічна КПП")
+    tt = f.get("trans_type")
+    if tt not in (None, "", "any") and car["trans_type"] != tt and not (tt == "automatic" and car["trans_type"] != "manual"):
+        reasons.append("інший тип коробки")
+    lo, hi = f.get("year_from"), f.get("year_to")
+    if (lo or hi) and car.get("year_from"):
+        end = car.get("year_to") or max(car["year_from"], hi or lo or 0)
+        if (lo and end < lo) or (hi and car["year_from"] > hi):
+            reasons.append(f"не випускалася у {lo or '…'}–{hi or '…'} роках ({span(car['year_from'], car['year_to'], car.get('in_production', False))})")
+    mc = f.get("min_clearance")
+    if mc and car.get("clearance") is not None and car["clearance"] < mc:
+        reasons.append(f"кліренс {car['clearance']} мм, потрібно від {mc} мм")
     if f.get("drive") not in (None, "", "any") and car["drive"] != f["drive"]:
         reasons.append("інший привід")
     if f.get("in_production") and not car.get("in_production"):

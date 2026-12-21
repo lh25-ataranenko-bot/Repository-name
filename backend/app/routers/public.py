@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..schemas import AssistantIn, AuctionIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
-from ..services import assistant, auction, customs, delivery, listing, vin
+from ..services import assistant, auction, customs, delivery, fx, listing, vin
 from ..services.calc import Credit, Env, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
@@ -47,6 +47,12 @@ def pick(db: Session, slugs: list[str], env: Env | None = None) -> list[dict[str
     return [by[s] for s in dict.fromkeys(slugs)]
 
 
+@router.get("/fx")
+def fx_rates() -> dict[str, Any]:
+    """Official NBU rates of the dollar and the euro (UAH for one unit); pages poll this to follow rate changes."""
+    return fx.rates()
+
+
 @router.get("/meta")
 def meta() -> dict[str, Any]:
     env = Env.default()
@@ -56,7 +62,7 @@ def meta() -> dict[str, Any]:
         # False: catalogue prices are hidden, budget filters are off and the cost calculator needs a price from the user.
         "show_prices": get_settings().show_prices,
         "env": {**env.__dict__}, "current_year": this_year(), "year_min": MIN_YEAR, "year_max": max_year(),
-        "fx": {"usd_uah": get_settings().usd_rate, "eur_uah": get_settings().eur_rate},
+        "fx": fx.rates(),
     }
 
 
@@ -103,6 +109,10 @@ def list_cars(
     max_price: float | None = Query(None, ge=0),
     model: str | None = Query(None, max_length=80),
     year: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    year_from: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    year_to: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    trans_type: str | None = Query(None, max_length=20),
+    min_clearance: int | None = Query(None, ge=0, le=500),
     in_production: bool = False,
     market: Literal["all", "eu", "us"] = "all",
     sort: Literal["reliability", "price", "hp", "acc", "cost", "tco"] = "reliability",
@@ -112,7 +122,8 @@ def list_cars(
     cars = scored(db)
     q_models = {(h["brand"], h.get("model")) for h in name_index(db).strong(q)} if q and q.strip() else set()
     f = {"q": q, "q_models": q_models, "brand": brand, "model": model, "year": year, "body": body, "fuel": fuel, "trans": trans,
-         "drive": drive, "max_price": max_price, "in_production": in_production, "market": market}
+         "drive": drive, "max_price": max_price, "in_production": in_production, "market": market,
+         "year_from": year_from, "year_to": year_to, "trans_type": trans_type, "min_clearance": min_clearance}
     found = [c for c in cars if not passes(c, f)]
     if year:
         found = [with_year(c, year) for c in found]
@@ -292,7 +303,7 @@ def name_index(db: Session) -> NameIndex:
 
 @router.get("/suggest")
 def suggest(db: Session = Depends(get_db), q: str = Query("", max_length=80), brand: str | None = Query(None, max_length=80),
-            limit: int = Query(10, ge=1, le=30)) -> list[dict[str, Any]]:
+            limit: int = Query(10, ge=1, le=300)) -> list[dict[str, Any]]:
     """Brands and models for what a person types: Latin or Cyrillic, Ukrainian or Russian spelling, small typos,
     the wrong keyboard layout. With brand set, only that brand's models (an empty q lists them all)."""
     idx = name_index(db)
@@ -303,7 +314,7 @@ def suggest(db: Session = Depends(get_db), q: str = Query("", max_length=80), br
                     for it in idx.items if it["brand"] == brand]
         return [{"type": "brand", "brand": b, "label": b, "score": 0, "models": sum(1 for it in idx.items if it["brand"] == b)}
                 for b in sorted(idx.brands, key=str.casefold)][:limit]
-    return idx.suggest(q, limit, brand)
+    return idx.suggest(q, min(limit, 30), brand)
 
 
 @router.get("/cars/lookup")

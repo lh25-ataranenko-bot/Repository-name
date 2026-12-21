@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import { api, ApiError, setToken, setUnauthorizedHandler } from "./api";
 import { setFx, type Currency, type Market } from "./format";
 import type { User } from "./types";
@@ -26,7 +26,8 @@ interface Store {
   /** Market the catalogue shows: all, Europe (with Ukraine) or the USA. */
   market: Market;
   setMarket: (m: Market) => void;
-  fx: { usd_uah: number; eur_uah: number };
+  /** UAH for one dollar and one euro; source "nbu" is the official rate of the National Bank of Ukraine for `date`. */
+  fx: { usd_uah: number; eur_uah: number; date?: string | null; source?: string };
   /** Whether the API shows catalogue list prices (off by default: they mislead for used cars). */
   showPrices: boolean;
 }
@@ -51,7 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [currency, setCurrencyState] = useState<Currency>("USD");
   const [market, setMarketState] = useState<Market>("all");
-  const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  const [fx, setFxState] = useState<Store["fx"]>({ usd_uah: 41.6, eur_uah: 48.3, date: null, source: "default" });
   const [showPrices, setShowPrices] = useState(false);
   // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
   setFx(currency, fx.usd_uah, fx.eur_uah);
@@ -60,6 +61,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(KEY)
       .then((s) => AsyncStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(s || "{}"), ...patch })))
       .catch(() => null);
+
+  // The official NBU rate changes once a banking day: check it every 30 minutes and when the app comes back.
+  useEffect(() => {
+    const load = () => api<Store["fx"]>("/api/fx").then((r) => setFxState((cur) =>
+      cur.usd_uah === r.usd_uah && cur.eur_uah === r.eur_uah && cur.date === r.date ? cur : r)).catch(() => null);
+    const t = setInterval(load, 30 * 60 * 1000);
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") load(); });
+    return () => { clearInterval(t); sub.remove(); };
+  }, []);
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -76,7 +86,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (s.years) setYears(s.years);
         if (["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
         if (["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
-        api<{ fx?: { usd_uah: number; eur_uah: number }; show_prices?: boolean }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); setShowPrices(!!m.show_prices); }).catch(() => null);
+        api<{ fx?: Store["fx"]; show_prices?: boolean }>("/api/meta").then((m) => { if (m.fx) setFxState(m.fx); setShowPrices(!!m.show_prices); }).catch(() => null);
         const t = await secure.get();
         if (t) {
           setToken(t);

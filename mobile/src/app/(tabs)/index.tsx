@@ -5,7 +5,7 @@ import { Button, Card, Chip, Field, Row, Screen, T } from "@/components/ui";
 import { CarRow } from "@/components/CarRow";
 import { api } from "@/lib/api";
 import { API_BASE } from "@/lib/api";
-import { nf, PRESETS } from "@/lib/format";
+import { nf, PRESET_FILTERS, PRESETS } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 import type { Car } from "@/lib/types";
@@ -109,7 +109,7 @@ export default function Home() {
       </View>
       <T v="h2">Швидкий старт</T>
       <Row>
-        {Object.entries(PRESETS).map(([k, name]) => <Chip key={k} label={name} onPress={() => go({ max_price: 30000 }, k)} />)}
+        {Object.entries(PRESETS).map(([k, name]) => <Chip key={k} label={name} onPress={() => go({ max_price: 30000, ...PRESET_FILTERS[k] }, k)} />)}
       </Row>
     </Screen>
   );

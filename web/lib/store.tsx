@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, setToken, setUnauthorizedHandler } from "./api";
 import { setFx, type Currency, type Market } from "./format";
+
+/** UAH for one dollar and one euro; source "nbu" is the official rate of the National Bank of Ukraine for `date`. */
+export interface Fx { usd_uah: number; eur_uah: number; date: string | null; source: string }
 import type { User } from "./types";
 
 interface Store {
@@ -26,7 +29,7 @@ interface Store {
   /** Market the catalogue shows: all, Europe (with Ukraine) or the USA. */
   market: Market;
   setMarket: (m: Market) => void;
-  fx: { usd_uah: number; eur_uah: number };
+  fx: Fx;
   /** False while catalogue prices are hidden (new-car list prices mislead for used cars): no budgets, the user types prices. */
   showPrices: boolean;
 }
@@ -59,7 +62,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [currency, setCurrencyState] = useState<Currency>("USD");
   const [market, setMarketState] = useState<Market>("all");
-  const [fx, setFxState] = useState({ usd_uah: 41.6, eur_uah: 48.3 });
+  const [fx, setFxState] = useState<Fx>({ usd_uah: 41.6, eur_uah: 48.3, date: null, source: "default" });
   const [showPrices, setShowPrices] = useState(false);
   // The formatter reads a module-level setting; set it while rendering so children format in the new currency.
   setFx(currency, fx.usd_uah, fx.eur_uah);
@@ -82,7 +85,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (s.years) setYears(s.years);
     if (s.currency && ["USD", "EUR", "UAH"].includes(s.currency)) setCurrencyState(s.currency);
     if (s.market && ["all", "eu", "us"].includes(s.market)) setMarketState(s.market);
-    api<{ fx?: { usd_uah: number; eur_uah: number }; show_prices?: boolean }>("/api/meta").then((m) => {
+    api<{ fx?: Fx; show_prices?: boolean }>("/api/meta").then((m) => {
       if (m.fx) setFxState(m.fx);
       setShowPrices(!!m.show_prices);
     }).catch(() => null);
@@ -95,6 +98,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       api<string[]>("/api/me/favorites").then(setFavs).catch(() => null);
     }
     setReady(true);
+  }, []);
+
+  // The official NBU rate changes once a banking day: check it every 30 minutes and when the tab comes back.
+  useEffect(() => {
+    const load = () => api<Fx>("/api/fx").then((r) => setFxState((cur) =>
+      cur.usd_uah === r.usd_uah && cur.eur_uah === r.eur_uah && cur.date === r.date ? cur : r)).catch(() => null);
+    const t = setInterval(load, 30 * 60 * 1000);
+    const vis = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { clearInterval(t); document.removeEventListener("visibilitychange", vis); };
   }, []);
 
   const setCompare = (slugs: string[]) => {
