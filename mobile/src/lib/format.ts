@@ -72,3 +72,9 @@ export const PRESET_FILTERS: Record<string, { drive?: string; min_clearance?: nu
 /** Kinds of automatic gearbox, as stored in trans_type. */
 export const AUTO_TYPES: Record<string, string> = { auto: "Класичний автомат", robot: "Робот (DSG/DCT)", cvt: "Варіатор (CVT)", reducer: "Редуктор (електро)" };
 export const DRIVES: Record<string, string> = { FWD: "Передній", RWD: "Задній", AWD: "Повний" };
+
+/** Ukrainian plural: plural(1, "модель", "моделі", "моделей") → "модель"; 3 → "моделі"; 5, 11, 12 → "моделей". */
+export const plural = (n: number, one: string, few: string, many: string) => {
+  const t = Math.abs(n) % 100, u = t % 10;
+  return t >= 11 && t <= 14 ? many : u === 1 ? one : u >= 2 && u <= 4 ? few : many;
+};

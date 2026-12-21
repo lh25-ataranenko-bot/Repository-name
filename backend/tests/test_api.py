@@ -286,3 +286,21 @@ def test_quick_pick_filters_year_range_gearbox_type_and_offroad(client):
     r = client.post("/api/rating", json={"preset": "offroad", "filters": {"drive": "AWD", "min_clearance": 180, "year_from": 2015}}).json()
     assert r["ranked"] and all(x["car"]["drive"] == "AWD" for x in r["ranked"])
     assert len(client.get("/api/suggest", params={"q": "", "limit": 300}).json()) > 100  # the full brand list
+
+
+def test_catalogue_groups_generations_mixes_brands_and_sorts_newest(client):
+    flat = client.get("/api/cars", params={"limit": 200}).json()
+    grouped = client.get("/api/cars", params={"group": "true", "limit": 200}).json()
+    assert grouped["versions"] == flat["count"] > grouped["count"] > 0
+    keys = [(c["brand"], c["model"], c["generation"]) for c in grouped["items"]]
+    assert len(keys) == len(set(keys))  # one card per generation
+    assert sum(c["group_count"] for c in grouped["items"]) <= flat["count"]
+    multi = next(c for c in grouped["items"] if c["group_count"] > 1)
+    assert multi["group_others"] and multi["name"] not in multi["group_others"][:1]
+    top = [c["brand"] for c in grouped["items"][:24]]
+    assert len(set(top)) >= 8  # the first screen is not one brand
+    newest = client.get("/api/cars", params={"sort": "newest", "limit": 30}).json()["items"]
+    assert all(c["in_production"] for c in newest[:10])
+    assert newest[0]["year_from"] >= newest[-1]["year_from"]
+    camry = client.get("/api/cars", params={"brand": "Toyota", "model": "Camry", "group": "true", "limit": 50}).json()
+    assert camry["count"] == len({c["generation"] for c in client.get("/api/cars", params={"brand": "Toyota", "model": "Camry", "limit": 200}).json()["items"]})

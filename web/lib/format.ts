@@ -90,3 +90,9 @@ export const logValue = (field: string | null, v: string | null) => {
   if (field === "status") return STATUS[v]?.[0] ?? v;
   return ({ user: "Користувач", editor: "Редактор", admin: "Адміністратор" } as Record<string, string>)[v] ?? v;
 };
+
+/** Ukrainian plural: plural(1, "модель", "моделі", "моделей") → "модель"; 3 → "моделі"; 5, 11, 12 → "моделей". */
+export const plural = (n: number, one: string, few: string, many: string) => {
+  const t = Math.abs(n) % 100, u = t % 10;
+  return t >= 11 && t <= 14 ? many : u === 1 ? one : u >= 2 && u <= 4 ? few : many;
+};

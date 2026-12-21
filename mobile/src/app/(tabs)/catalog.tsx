@@ -2,30 +2,37 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { FlatList, ScrollView, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
-import { Chip, Field, Loading, Row, T } from "@/components/ui";
+import { Button, Chip, Field, Loading, Row, T } from "@/components/ui";
 import { MissingCar } from "@/components/MissingCar";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { useStore } from "@/lib/store";
 import { NameSearch } from "@/components/NameSearch";
-import { BODY, FUEL } from "@/lib/format";
+import { AUTO_TYPES, BODY, DRIVES, FUEL, nf, plural } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import type { Car, Facets } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
-const SORTS: [string, string][] = [["reliability", "Надійність"], ["price", "Ціна"], ["cost", "Вартість 100 км"], ["tco", "Володіння 5 р."], ["acc", "Розгін"]];
+const SORTS: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["price", "Ціна"], ["cost", "Економічність"], ["tco", "Володіння 5 р."], ["acc", "Розгін"]];
 // without catalogue prices: no price sort, and "tco" orders by yearly running costs
-const SORTS_NO_PRICE: [string, string][] = [["reliability", "Надійність"], ["cost", "Вартість 100 км"], ["tco", "Утримання на рік"], ["acc", "Розгін"]];
+const SORTS_NO_PRICE: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["cost", "Економічність"], ["tco", "Утримання на рік"], ["acc", "Розгін"]];
 
 export default function Catalog() {
   const t = useTheme();
   const [q, setQ] = useState("");
   const [fuel, setFuel] = useState("any");
   const [body, setBody] = useState("any");
-  const [sort, setSort] = useState("reliability");
+  const [sort, setSort] = useState("recommended");
   const [brand, setBrand] = useState("");
   const [model, setModel] = useState("");
-  const [year, setYear] = useState<number | null>(null);
+  const [yFrom, setYFrom] = useState<number | null>(null);
+  const [yTo, setYTo] = useState<number | null>(null);
+  const year = yFrom && yFrom === yTo ? yFrom : null;
+  const [trans, setTrans] = useState("any");
+  const [transType, setTransType] = useState("");
+  const [drive, setDrive] = useState("any");
   const [current, setCurrent] = useState(false);
+  const [grouped, setGrouped] = useState(true);
+  const [open, setOpen] = useState(false); // the filters stay folded so the list starts on the first screen
   const { market, showPrices } = useStore();
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const years = facets?.year_min && facets.year_max
@@ -36,11 +43,30 @@ export default function Catalog() {
   if (body !== "any") params.set("body", body);
   if (brand) params.set("brand", brand);
   if (model) params.set("model", model);
+  if (yFrom) params.set("year_from", String(yFrom));
+  if (yTo) params.set("year_to", String(yTo));
   if (year) params.set("year", String(year));
+  if (trans !== "any") params.set("trans", trans);
+  if (transType) params.set("trans_type", transType);
+  if (drive !== "any") params.set("drive", drive);
+  if (grouped) params.set("group", "true");
   if (current) params.set("in_production", "true");
   if (market !== "all") params.set("market", market);
   params.set("limit", "30");
-  const { data, error, loading, reload } = useApi<{ total: number; count: number; items: Car[] }>(`/api/cars?${params}`);
+  const { data, error, loading, reload } = useApi<{ total: number; count: number; versions?: number; items: Car[] }>(`/api/cars?${params}`);
+  // the chosen conditions, each removable with one tap
+  const chips: [string, () => void][] = [];
+  if (q) chips.push([`«${q}»`, () => setQ("")]);
+  if (brand) chips.push([brand, () => { setBrand(""); setModel(""); }]);
+  if (model) chips.push([model, () => setModel("")]);
+  if (yFrom || yTo) chips.push([yFrom && yTo ? (yFrom === yTo ? `${yFrom} р.` : `${yFrom}–${yTo}`) : yFrom ? `від ${yFrom} р.` : `до ${yTo} р.`, () => { setYFrom(null); setYTo(null); }]);
+  if (fuel !== "any") chips.push([FUEL[fuel], () => setFuel("any")]);
+  if (body !== "any") chips.push([BODY[body], () => setBody("any")]);
+  if (trans !== "any") chips.push([trans === "manual" ? "Механіка" : "Автомат", () => { setTrans("any"); setTransType(""); }]);
+  if (transType) chips.push([AUTO_TYPES[transType].replace(/ \(.*\)$/, ""), () => setTransType("")]);
+  if (drive !== "any") chips.push([`${DRIVES[drive]} привід`, () => setDrive("any")]);
+  if (current) chips.push(["Випускаються зараз", () => setCurrent(false)]);
+  const resetAll = () => chips.forEach(([, off]) => off());
   // Further pages are appended as the list scrolls.
   const [extra, setExtra] = useState<Car[]>([]);
   const [paging, setPaging] = useState(false);
@@ -70,7 +96,15 @@ export default function Catalog() {
       onEndReachedThreshold={0.5}
       ListFooterComponent={paging ? <Loading /> : data && data.items.length > 0 ? <View style={{ paddingVertical: 12 }}><MissingCar brand={brand} model={model} year={year} query={q} /></View> : undefined}
       keyExtractor={(c) => c.slug}
-      renderItem={({ item }) => <CarRow car={item} />}
+      renderItem={({ item }) => grouped && (item.group_count ?? 1) > 1 ? (
+        <View style={{ gap: 4 }}>
+          <CarRow car={item} />
+          <Row style={{ alignItems: "center" }}>
+            <T v="muted" style={{ flexShrink: 1, fontSize: 12.5 }}>Ще {item.group_count! - 1} {plural(item.group_count! - 1, "версія", "версії", "версій")}: {(item.group_others ?? []).join(", ")}{item.group_count! - 1 > (item.group_others ?? []).length ? "…" : ""}</T>
+            <Chip label={`Усі ${item.group_count}`} onPress={() => { setBrand(item.brand); setModel(item.model); setQ(item.generation); setGrouped(false); }} />
+          </Row>
+        </View>
+      ) : <CarRow car={item} />}
       refreshing={loading && !!data}
       onRefresh={reload}
       keyboardShouldPersistTaps="handled"
@@ -78,8 +112,13 @@ export default function Catalog() {
         <View style={{ gap: 10 }}>
           <MarketCurrency />
           <Field label="Пошук" placeholder="Модель, покоління, код двигуна" value={q} onChangeText={setQ} autoCorrect={false} />
+          <Row style={{ alignItems: "center" }}>
+            <Button small title={open ? "Сховати фільтри" : `Фільтри${chips.length ? ` (${chips.length})` : ""}`} onPress={() => setOpen(!open)} />
+            <Chip label="Групувати за поколінням" on={grouped} onPress={() => setGrouped(!grouped)} />
+          </Row>
+          {chips.length > 0 && <Row>{chips.map(([l, off]) => <Chip key={l} label={`${l}  ×`} on onPress={off} />)}<Button small kind="ghost" title="Скинути все" onPress={resetAll} /></Row>}
+          {open && <>
           <NameSearch onPick={(s) => { setBrand(s.brand); setModel(s.type === "model" ? s.model ?? "" : ""); }} />
-          {brand !== "" && <T v="muted">Обрано: {brand}{model ? ` ${model}` : ""}</T>}
           <Chip label="Лише ті, що випускаються зараз" on={current} onPress={() => setCurrent(!current)} />
           <T v="label">Марка</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
@@ -95,16 +134,27 @@ export default function Catalog() {
               </Row>
             </>
           )}
-          <T v="label">Рік випуску</T>
+          <T v="label">Рік випуску від</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            <Chip label="Будь-який" on={!year} onPress={() => setYear(null)} />
-            {years.map((y) => <Chip key={y} label={String(y)} on={year === y} onPress={() => setYear(y)} />)}
+            <Chip label="Будь-який" on={!yFrom} onPress={() => setYFrom(null)} />
+            {years.map((y) => <Chip key={y} label={String(y)} on={yFrom === y} onPress={() => { setYFrom(y); if (yTo && yTo < y) setYTo(y); }} />)}
+          </ScrollView>
+          <T v="label">Рік випуску до</T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
+            <Chip label="Будь-який" on={!yTo} onPress={() => setYTo(null)} />
+            {years.map((y) => <Chip key={y} label={String(y)} on={yTo === y} onPress={() => { setYTo(y); if (yFrom && yFrom > y) setYFrom(y); }} />)}
           </ScrollView>
           {year !== null && <T v="muted">Модифікації, що випускалися у {year} році, з оцінкою ціни для цього року.</T>}
           <Row><Chip label="Будь-яке паливо" on={fuel === "any"} onPress={() => setFuel("any")} />{Object.entries(FUEL).map(([k, v]) => <Chip key={k} label={v} on={fuel === k} onPress={() => setFuel(k)} />)}</Row>
           <Row><Chip label="Будь-який кузов" on={body === "any"} onPress={() => setBody("any")} />{Object.entries(BODY).map(([k, v]) => <Chip key={k} label={v} on={body === k} onPress={() => setBody(k)} />)}</Row>
+          <Row>{([["any", "Будь-яка коробка"], ["automatic", "Автомат"], ["manual", "Механіка"]] as const).map(([k, v]) => <Chip key={k} label={v} on={trans === k} onPress={() => { setTrans(k); setTransType(""); }} />)}</Row>
+          {trans === "automatic" && <Row><Chip label="Будь-який автомат" on={!transType} onPress={() => setTransType("")} />{Object.entries(AUTO_TYPES).map(([k, v]) => <Chip key={k} label={v} on={transType === k} onPress={() => setTransType(k)} />)}</Row>}
+          <Row><Chip label="Будь-який привід" on={drive === "any"} onPress={() => setDrive("any")} />{Object.entries(DRIVES).map(([k, v]) => <Chip key={k} label={v} on={drive === k} onPress={() => setDrive(k)} />)}</Row>
+          </>}
           <Row><T v="label">Сортувати:</T>{(showPrices ? SORTS : SORTS_NO_PRICE).map(([k, v]) => <Chip key={k} label={v} on={sort === k} onPress={() => setSort(k)} />)}</Row>
-          {data ? <T v="muted">Знайдено: {data.count} з {data.total}</T> : <Loading error={error} />}
+          {data ? <T v="muted">{grouped
+            ? `Знайдено: ${nf(data.versions ?? data.count)} ${plural(data.versions ?? data.count, "модифікація", "модифікації", "модифікацій")} у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}`
+            : `Знайдено: ${nf(data.count)} з ${nf(data.total)}`}</T> : <Loading error={error} />}
         </View>
       }
       ListEmptyComponent={data ? <View style={{ gap: 10 }}><T v="muted">Нічого не знайдено. Послабте фільтри.</T>

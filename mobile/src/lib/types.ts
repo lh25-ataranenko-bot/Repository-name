@@ -5,6 +5,9 @@ export type Scores = Record<CategoryKey, number | null>;
 export interface Issue { part: string; frequency: "часто" | "іноді" | "рідко"; cost: number }
 
 export interface Car {
+  /** with ?group=true: how many versions of this generation the row stands for, and a few of their names */
+  group_count?: number;
+  group_others?: string[];
   slug: string;
   brand: string;
   model: string;

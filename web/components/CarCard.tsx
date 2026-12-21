@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, years } from "@/lib/format";
+import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, plural, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 import { CarArt } from "./CarArt";
 
 export const ND = <span className="nd">Немає даних</span>;
 
-export function CarCard({ car: c }: { car: Car }) {
+/** `onAll`: in the grouped catalogue, shows every version of this generation. */
+export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
   const { compare, toggleCompare, favs, toggleFav } = useStore();
   const inCmp = compare.includes(c.slug);
   const fav = favs.includes(c.slug);
@@ -42,6 +43,11 @@ export function CarCard({ car: c }: { car: Car }) {
       ) : (
         <div className="car-foot"><span className="price">{c.price != null ? usd(c.price) : ND}</span><span className="small muted">ціна, {c.year_ref ?? "—"} р.</span></div>
       )}
+      {onAll && c.group_count && c.group_count > 1 && (() => {
+        const n = c.group_count - 1, others = c.group_others ?? [];
+        return <p className="group-line small">Ще {n} {plural(n, "версія", "версії", "версій")}: {others.join(", ")}{n > others.length ? "…" : ""}{" "}
+          <button type="button" className="link-btn" onClick={onAll}>Усі {c.group_count}</button></p>;
+      })()}
       <div className="car-actions">
         <Link className="btn" href={c.for_year ? `/cars/${c.slug}?year=${c.for_year}` : `/cars/${c.slug}`}>Детальніше</Link>
         {/* short labels: two buttons share a narrow card, a longer one would wrap onto two lines */}

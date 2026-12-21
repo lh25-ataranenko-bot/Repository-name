@@ -1,10 +1,11 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { CarCard } from "@/components/CarCard";
 import { api } from "@/lib/api";
-import { BODY, DRIVE, FUEL, curSign, toUsd } from "@/lib/format";
+import { AUTO_TYPES, BODY, DRIVE, FUEL, curSign, nf, plural, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { MissingCar } from "@/components/MissingCar";
 import { ModelYearFields } from "@/components/ModelYearFields";
@@ -12,19 +13,49 @@ import { GearFields } from "@/components/GearFields";
 import type { Car } from "@/lib/types";
 
 const PAGE = 48;
-const INIT = { q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", trans: "any", trans_type: "", drive: "any", max_price: "", in_production: "", sort: "reliability" };
+const INIT = {
+  q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", trans: "any", trans_type: "", drive: "any",
+  max_price: "", in_production: "", sort: "recommended", group: "1",
+};
+type F = typeof INIT;
+type Data = { total: number; count: number; versions?: number; items: Car[] };
 
-export default function Catalog() {
-  const [f, setF] = useState(INIT);
-  const [data, setData] = useState<{ total: number; count: number; items: Car[] } | null>(null);
+/** Filters live in the address, so a reload, the Back button or a shared link keep them. */
+const fromParams = (sp: URLSearchParams): F => {
+  const f = { ...INIT };
+  (Object.keys(INIT) as (keyof F)[]).forEach((k) => { const v = sp.get(k); if (v != null) f[k] = v; });
+  return f;
+};
+const toParams = (f: F) => {
+  const p = new URLSearchParams();
+  (Object.keys(INIT) as (keyof F)[]).forEach((k) => { if (f[k] !== INIT[k]) p.set(k, f[k]); });
+  return p;
+};
+
+export default function CatalogPage() {
+  return <Suspense fallback={null}><Catalog /></Suspense>;
+}
+
+function Catalog() {
+  const sp = useSearchParams();
+  const router = useRouter();
+  const path = usePathname();
+  const [f, setF] = useState<F>(() => fromParams(new URLSearchParams(sp.toString())));
+  const [data, setData] = useState<Data | null>(null);
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState(false); // the filter panel on phones
   const { market, setMarket, currency, showPrices } = useStore();
+  const sentinel = useRef<HTMLDivElement>(null);
+
   // The budget is typed in the chosen currency; the API filters in US dollars.
   const query = (offset = 0) => {
     const p = new URLSearchParams();
-    Object.entries(f).forEach(([k, v]) => v && v !== "any" && (showPrices || k !== "max_price")
-      && p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v));
+    Object.entries(f).forEach(([k, v]) => {
+      if (!v || v === "any" || k === "group" || (k === "max_price" && !showPrices)) return;
+      p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v);
+    });
+    if (f.group === "1") p.set("group", "true");
     if (f.year_from && f.year_from === f.year_to) p.set("year", f.year_from); // one year: prices for a car of that year
     if (market !== "all") p.set("market", market);
     p.set("limit", String(PAGE));
@@ -33,41 +64,73 @@ export default function Catalog() {
   };
 
   useEffect(() => {
+    const qs = toParams(f).toString();
+    if (qs !== sp.toString()) router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
     const p = query();
     let stale = false; // an older, slower answer must not overwrite a newer one
-    const t = setTimeout(() => api<typeof data>(`/api/cars?${p}`).then((d) => { if (!stale) { setData(d); setError(null); } }).catch((e) => { if (!stale) setError(e.message); }), 150);
+    const t = setTimeout(() => api<Data>(`/api/cars?${p}`).then((d) => { if (!stale) { setData(d); setError(null); } }).catch((e) => { if (!stale) setError(e.message); }), 150);
     return () => { stale = true; clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f, market, currency]);
 
   const loadMore = async () => {
-    if (!data) return;
+    if (!data || more || data.items.length >= data.count) return;
     setMore(true);
-    const p = query(data.items.length);
     try {
-      const next = await api<NonNullable<typeof data>>(`/api/cars?${p}`);
-      setData({ ...next, items: [...data.items, ...next.items] });
+      const next = await api<Data>(`/api/cars?${query(data.items.length)}`);
+      setData((cur) => cur && { ...next, items: [...cur.items, ...next.items] });
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setMore(false);
     }
   };
+  // the next page loads by itself as the end of the list comes into view; the button stays as a fallback
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) loadMore(); }, { rootMargin: "800px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  });
 
-  const set = (k: keyof typeof INIT) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
-  const sel = (id: string, label: string, k: keyof typeof INIT, opts: [string, string][]) => (
+  const set = (k: keyof F) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const sel = (id: string, label: string, k: keyof F, opts: [string, string][]) => (
     <div className="field"><label htmlFor={id}>{label}</label><select id={id} value={f[k]} onChange={set(k)}>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
   );
+
+  // the chosen conditions above the results, each removable on its own
+  const chips: [string, Partial<F>][] = [];
+  if (f.q) chips.push([`«${f.q}»`, { q: "" }]);
+  if (f.brand) chips.push([f.brand, { brand: "", model: "" }]);
+  if (f.model) chips.push([f.model, { model: "" }]);
+  if (f.year_from || f.year_to) chips.push([f.year_from && f.year_to ? (f.year_from === f.year_to ? `${f.year_from} р.` : `${f.year_from}–${f.year_to}`) : f.year_from ? `від ${f.year_from} р.` : `до ${f.year_to} р.`, { year_from: "", year_to: "" }]);
+  if (f.body !== "any") chips.push([BODY[f.body] ?? f.body, { body: "any" }]);
+  if (f.fuel !== "any") chips.push([FUEL[f.fuel] ?? f.fuel, { fuel: "any" }]);
+  if (f.trans !== "any") chips.push([f.trans === "manual" ? "Механіка" : "Автомат", { trans: "any", trans_type: "" }]);
+  if (f.trans_type) chips.push([(AUTO_TYPES[f.trans_type] ?? f.trans_type).replace(/ \(.*\)$/, ""), { trans_type: "" }]);
+  if (f.drive !== "any") chips.push([`${DRIVE[f.drive] ?? f.drive} привід`, { drive: "any" }]);
+  if (showPrices && f.max_price) chips.push([`до ${curSign(currency)}${nf(Number(f.max_price))}`, { max_price: "" }]);
+  if (f.in_production) chips.push(["Випускаються зараз", { in_production: "" }]);
+  const reset = () => setF({ ...INIT, sort: f.sort, group: f.group });
+
+  const grouped = f.group === "1";
+  const found = data ? (grouped
+    ? `Знайдено: ${nf(data.versions ?? data.count)} ${plural(data.versions ?? data.count, "модифікація", "модифікації", "модифікацій")} у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}`
+    : `Знайдено: ${nf(data.count)} з ${nf(data.total)}`) : "Завантаження…";
 
   return (
     <>
       <div className="page-head">
-        <p className="eyebrow">Каталог · {data?.total ?? "…"} модифікацій{market !== "all" && ` · ринок: ${market === "eu" ? "Європа" : "Америка"}`}</p>
+        <p className="eyebrow">Каталог · {data ? nf(data.total) : "…"} модифікацій{market !== "all" && ` · ринок: ${market === "eu" ? "Європа" : "Америка"}`}</p>
         <h1>Каталог автомобілів</h1>
         <p>Марка → модель → покоління → модифікація. Різні двигуни й коробки однієї моделі показані окремо, бо можуть суттєво відрізнятися за витратами й надійністю.</p>
       </div>
+      <button type="button" className="filters-toggle" aria-expanded={open} aria-controls="cat-filters" onClick={() => setOpen(!open)}>
+        {open ? "Сховати фільтри" : "Фільтри"}{chips.length > 0 && <span className="badge">{chips.length}</span>}
+      </button>
       <div className="side-layout">
-        <aside className="panel stack">
+        <aside id="cat-filters" className={`panel stack filters${open ? " open" : ""}`}>
           <div className="field"><label htmlFor="f-q">Пошук</label><input id="f-q" placeholder="Модель, покоління, код двигуна" value={f.q} onChange={set("q")} /></div>
           <ModelYearFields idPrefix="f" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
           {f.brand && f.model && <Link className="btn btn-sm" href={`/models/${encodeURIComponent(f.brand)}/${encodeURIComponent(f.model)}`}>Сторінка моделі {f.model}: усі покоління</Link>}
@@ -80,7 +143,9 @@ export default function Catalog() {
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
           {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
-          <button className="btn-ghost" onClick={() => setF(INIT)}>Скинути фільтри</button>
+          <button className="btn-ghost" onClick={reset}>Скинути фільтри</button>
+          <button type="button" className="btn-primary filters-done" onClick={() => { setOpen(false); window.scrollTo({ top: 0 }); }}>
+            {data ? `Показати ${nf(data.count)} ${grouped ? plural(data.count, "покоління", "покоління", "поколінь") : plural(data.count, "модифікацію", "модифікації", "модифікацій")}` : "Показати"}</button>
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to, query: f.q }} />
         </aside>
         <section className="stack" style={{ minWidth: 0 }}>
@@ -90,28 +155,39 @@ export default function Catalog() {
               <button type="button" className="btn-ghost btn-sm" onClick={() => setMarket("all")}>Показати всі</button>
             </div>
           )}
-          <div className="spread">
-            <p className="muted">{data ? `Знайдено: ${data.count} з ${data.total}` : "Завантаження…"}</p>
+          {chips.length > 0 && (
+            <div className="chips active-filters">
+              {chips.map(([l, patch]) => (
+                <button key={l} type="button" className="chip on" aria-label={`Прибрати умову: ${l}`} onClick={() => setF({ ...f, ...patch })}>{l} <span aria-hidden="true">×</span></button>
+              ))}
+              <button type="button" className="link-btn small" onClick={reset}>Скинути все</button>
+            </div>
+          )}
+          <div className="spread cat-bar">
+            <p className="muted">{found}</p>
             <div className="row">
+              <label className="check small"><input type="checkbox" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /> Групувати за поколінням</label>
               <label htmlFor="f-sort">Сортувати</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
-                {(showPrices
-                  ? [["reliability", "Надійність"], ["price", "Ціна: спершу дешевші"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["cost", "Вартість 100 км"], ["tco", "Вартість володіння 5 р."]]
-                  : [["reliability", "Надійність"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["cost", "Вартість 100 км"], ["tco", "Утримання на рік"]]).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                {([["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші спершу"], ...(showPrices ? [["price", "Ціна: спершу дешевші"]] : []),
+                  ["cost", "Економічність (вартість 100 км)"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["tco", showPrices ? "Вартість володіння" : "Утримання на рік"]] as [string, string][])
+                  .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>
           </div>
+          {f.sort === "recommended" && <p className="small muted" style={{ marginTop: -8 }}>Рекомендовані: за надійністю, але з різних марок і моделей, щоб перший екран не займала одна марка.</p>}
           {error && <p className="err">{error}</p>}
-          <div className="cards">
-            {data?.items.map((c) => <CarCard key={c.slug} car={c} />)}
+          <div className="cards compact">
+            {data?.items.map((c) => <CarCard key={c.slug} car={c}
+              onAll={grouped && (c.group_count ?? 1) > 1 ? () => setF({ ...INIT, sort: f.sort, brand: c.brand, model: c.model, q: c.generation, group: "0" }) : undefined} />)}
             {data && !data.items.length && (
-              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри або збільште максимальну ціну.</span><button onClick={() => setF(INIT)}>Скинути фільтри</button>
+              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри{showPrices ? " або збільште максимальну ціну" : ""}.</span><button onClick={reset}>Скинути фільтри</button>
                 <MissingCar key={`${f.brand}|${f.model}|${f.year_from}|${f.year_to}|${f.q}`} prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to, query: f.q }} /></div>
             )}
           </div>
           {data && data.items.length < data.count && (
-            <div className="row" style={{ justifyContent: "center" }}>
-              <button onClick={loadMore} disabled={more}>{more ? "Завантаження…" : `Показати ще (показано ${data.items.length} з ${data.count})`}</button>
+            <div className="row" ref={sentinel} style={{ justifyContent: "center" }}>
+              <button onClick={loadMore} disabled={more}>{more ? "Завантаження…" : `Показати ще (показано ${nf(data.items.length)} з ${nf(data.count)})`}</button>
             </div>
           )}
         </section>

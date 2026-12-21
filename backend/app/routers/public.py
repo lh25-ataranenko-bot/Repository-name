@@ -94,7 +94,42 @@ SORTS = {
     # without prices (Settings.show_prices) the 5-year cost is unknown: the yearly running costs order the list instead
     "tco": lambda c: (c["tco_5y"] if c["tco_5y"] is not None else c.get("running_per_year") or 1e12)
     if c["tco_5y"] is not None or c["price"] is None else 1e12,
+    # still made first, then by the last and the first production year
+    "newest": lambda c: (-(c.get("year_to") or 9999), -(c.get("year_from") or 0)),
 }
+SORTS["recommended"] = SORTS["reliability"]
+
+
+def group_by_generation(cars: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One card per brand + model + generation: the first in the current order, with how many versions it stands for."""
+    out: list[dict[str, Any]] = []
+    at: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for c in cars:
+        k = (c["brand"], c["model"], c["generation"])
+        g = at.get(k)
+        if g is None:
+            at[k] = g = {**c, "group_count": 1, "group_others": []}
+            out.append(g)
+        else:
+            g["group_count"] += 1
+            if len(g["group_others"]) < 4:
+                g["group_others"].append(c["name"])
+    return out
+
+
+def diversify(cars: list[dict[str, Any]], penalty: float = 6.0) -> list[dict[str, Any]]:
+    """"Recommended" order: by reliability, but each further card of the same brand loses `penalty` points, so the
+    first screens show many makes instead of a long run of the most reliable one. Cars without a score stay last."""
+    seen: dict[str, int] = {}
+    seen_model: dict[tuple[str, str], int] = {}
+    keyed = []
+    for i, c in enumerate(cars):
+        n, m = seen.get(c["brand"], 0), seen_model.get((c["brand"], c["model"]), 0)
+        seen[c["brand"]], seen_model[(c["brand"], c["model"])] = n + 1, m + 1
+        r = c.get("reliability")  # another generation of the same model loses a little more
+        keyed.append(((0, -(r - penalty * n - 2 * penalty * m)) if r is not None else (1, 0), i, c))
+    keyed.sort(key=lambda t: (t[0], t[1]))
+    return [c for _, _, c in keyed]
 
 
 @router.get("/cars")
@@ -115,7 +150,8 @@ def list_cars(
     min_clearance: int | None = Query(None, ge=0, le=500),
     in_production: bool = False,
     market: Literal["all", "eu", "us"] = "all",
-    sort: Literal["reliability", "price", "hp", "acc", "cost", "tco"] = "reliability",
+    sort: Literal["recommended", "reliability", "price", "hp", "acc", "cost", "tco", "newest"] = "recommended",
+    group: bool = False,
     limit: int = Query(48, ge=1, le=200),
     offset: int = Query(0, ge=0),
 ) -> dict[str, Any]:
@@ -131,7 +167,12 @@ def list_cars(
     if year and sort == "price":  # sort by the price of a car of that year
         key = lambda c: c["price_for_year"] if c["price_for_year"] is not None else 1e12  # noqa: E731
     found.sort(key=key)
-    return {"total": len(cars), "count": len(found), "offset": offset, "limit": limit,
+    versions = len(found)
+    if group:
+        found = group_by_generation(found)
+    if sort == "recommended":
+        found = diversify(found)
+    return {"total": len(cars), "count": len(found), "versions": versions, "offset": offset, "limit": limit,
             "items": [{k: v for k, v in c.items() if k != "nhtsa"} for c in found[offset:offset + limit]]}  # details only
 
 
