@@ -46993,7 +46993,7 @@
   "year_ref": 2022,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2694,
   "hp": 330,
   "torque": 563,
@@ -125012,7 +125012,7 @@
   "year_ref": 2025,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "T24A-FTS",
   "displacement": 2393,
   "hp": 278,
   "torque": 430,
@@ -239662,7 +239662,7 @@
   "year_ref": 2019,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2694,
   "hp": 335,
   "torque": 515,
@@ -267896,7 +267896,7 @@
   "year_ref": 2000,
   "body": "coupe",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.5 Duratec V6 (Duratec 25)",
   "displacement": 2544,
   "hp": 170,
   "torque": 224,
@@ -267921,7 +267921,7 @@
   "airbags": 2,
   "assists": [],
   "comfort": 6.5,
-  "reliability": 63,
+  "reliability": 64,
   "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -267943,9 +267943,9 @@
     "cost": 300
    },
    {
-    "part": "Котушки й свічки запалювання",
+    "part": "Котушки, сальники (2.5 Duratec)",
     "frequency": "рідко",
-    "cost": 150
+    "cost": 200
    }
   ]
  },
@@ -281274,7 +281274,7 @@
   "year_ref": 2025,
   "body": "crossover",
   "fuel": "hybrid",
-  "engine_code": null,
+  "engine_code": "H5Ht",
   "displacement": 1332,
   "hp": 140,
   "torque": 260,
@@ -281305,7 +281305,7 @@
   ],
   "comfort": 7.0,
   "reliability": 63,
-  "reliability_confidence": "низька",
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.12,
@@ -281331,7 +281331,7 @@
     "cost": 180
    },
    {
-    "part": "Помпа охолодження інвертора",
+    "part": "Нагар на впускних клапанах (H5H)",
     "frequency": "рідко",
     "cost": 400
    }
@@ -304022,7 +304022,7 @@
   "year_ref": 2018,
   "body": "minivan",
   "fuel": "hybrid",
-  "engine_code": null,
+  "engine_code": "B38 (гібрид)",
   "displacement": 1499,
   "hp": 224,
   "torque": 385,
@@ -304073,9 +304073,9 @@
     "cost": 180
    },
    {
-    "part": "Помпа охолодження інвертора",
-    "frequency": "рідко",
-    "cost": 400
+    "part": "Опори двигуна (3 циліндри) (B38)",
+    "frequency": "іноді",
+    "cost": 300
    }
   ]
  },
@@ -322454,7 +322454,7 @@
   "year_ref": 2023,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2694,
   "hp": 330,
   "torque": 563,
@@ -363692,7 +363692,7 @@
   "year_ref": 2007,
   "body": "minivan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "3MZ-FE",
   "displacement": 3311,
   "hp": 230,
   "torque": 328,
@@ -363825,7 +363825,7 @@
   "year_ref": 2025,
   "body": "pickup",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "T24A-FTS",
   "displacement": 2393,
   "hp": 270,
   "torque": 420,
@@ -366398,8 +366398,8 @@
   "clearance": 170,
   "weight": null,
   "trunk": 5800,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 4,
+  "ncap_year": 2025,
   "airbags": 8,
   "assists": [
    "AEB",
@@ -394915,7 +394915,7 @@
   "year_ref": 2021,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2694,
   "hp": 335,
   "torque": 515,
@@ -416582,7 +416582,7 @@
   "year_ref": 2006,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "3MZ-FE",
   "displacement": 3311,
   "hp": 230,
   "torque": 328,
@@ -432114,8 +432114,8 @@
   "clearance": 170,
   "weight": null,
   "trunk": 5800,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 4,
+  "ncap_year": 2025,
   "airbags": 8,
   "assists": [
    "AEB",
@@ -432189,8 +432189,8 @@
   "clearance": 170,
   "weight": null,
   "trunk": 5800,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 4,
+  "ncap_year": 2025,
   "airbags": 8,
   "assists": [
    "AEB",
@@ -432264,8 +432264,8 @@
   "clearance": 170,
   "weight": null,
   "trunk": 5800,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 4,
+  "ncap_year": 2025,
   "airbags": 8,
   "assists": [
    "AEB",
@@ -432339,8 +432339,8 @@
   "clearance": 170,
   "weight": null,
   "trunk": 5800,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 4,
+  "ncap_year": 2025,
   "airbags": 8,
   "assists": [
    "AEB",
@@ -515429,7 +515429,7 @@
   "year_ref": 2019,
   "body": "pickup",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.5 Ecotec (LCV)",
   "displacement": 2457,
   "hp": 200,
   "torque": 258,
@@ -558733,7 +558733,7 @@
   "year_ref": 2011,
   "body": "hatch",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "U2 1.4 CRDi (D4FC)",
   "displacement": 1396,
   "hp": 90,
   "torque": 220,
@@ -558758,7 +558758,7 @@
   "airbags": 6,
   "assists": [],
   "comfort": 6.0,
-  "reliability": 69,
+  "reliability": 70,
   "reliability_confidence": "висока",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -558780,9 +558780,9 @@
     "cost": 700
    },
    {
-    "part": "Форсунки Common Rail",
+    "part": "Котушки запалювання, датчики (D4F)",
     "frequency": "іноді",
-    "cost": 900
+    "cost": 120
    }
   ]
  },
@@ -568042,7 +568042,7 @@
   "year_ref": 1992,
   "body": "sedan",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "1.9 TD (AAZ)",
   "displacement": 1896,
   "hp": 75,
   "torque": 150,
@@ -606650,7 +606650,7 @@
   "year_ref": 2020,
   "body": "liftback",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.0 TSI (EA888)",
   "displacement": 1984,
   "hp": 265,
   "torque": 370,
@@ -606680,7 +606680,7 @@
    "BSM"
   ],
   "comfort": 8.0,
-  "reliability": 73,
+  "reliability": 71,
   "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -606712,8 +606712,13 @@
     "cost": 1000
    },
    {
-    "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
+    "part": "Помпа і термостат (пластиковий модуль) (EA888)",
     "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Нагар на впускних клапанах (EA888)",
+    "frequency": "рідко",
     "cost": 450
    }
   ]
@@ -671614,7 +671619,7 @@
   "year_ref": 1991,
   "body": "sedan",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "1.9 TD (AAZ)",
   "displacement": 1896,
   "hp": 75,
   "torque": 150,
@@ -788792,7 +788797,7 @@
   "year_ref": 2015,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2694,
   "hp": 320,
   "torque": 475,
@@ -808663,7 +808668,7 @@
   "year_ref": 1993,
   "body": "liftback",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "Zetec 1.6",
   "displacement": 1597,
   "hp": 90,
   "torque": 135,
@@ -808688,8 +808693,8 @@
   "airbags": 2,
   "assists": [],
   "comfort": 6.5,
-  "reliability": 58,
-  "reliability_confidence": "низька",
+  "reliability": 59,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.0,
@@ -808715,9 +808720,9 @@
     "cost": 500
    },
    {
-    "part": "Котушки й свічки запалювання",
+    "part": "Термостат, котушки (Zetec)",
     "frequency": "рідко",
-    "cost": 150
+    "cost": 200
    }
   ]
  },
@@ -808870,7 +808875,7 @@
   "year_ref": 1993,
   "body": "liftback",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.5 Duratec V6 (Duratec 25)",
   "displacement": 2544,
   "hp": 170,
   "torque": 220,
@@ -808895,8 +808900,8 @@
   "airbags": 2,
   "assists": [],
   "comfort": 6.5,
-  "reliability": 58,
-  "reliability_confidence": "низька",
+  "reliability": 59,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.0,
@@ -808922,9 +808927,9 @@
     "cost": 500
    },
    {
-    "part": "Котушки й свічки запалювання",
+    "part": "Котушки, сальники (2.5 Duratec)",
     "frequency": "рідко",
-    "cost": 150
+    "cost": 200
    }
   ]
  },
@@ -809289,7 +809294,7 @@
   "year_ref": 1993,
   "body": "hatch",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "Zetec 1.6",
   "displacement": 1597,
   "hp": 90,
   "torque": 129,
@@ -809314,8 +809319,8 @@
   "airbags": 0,
   "assists": [],
   "comfort": 4.5,
-  "reliability": 58,
-  "reliability_confidence": "низька",
+  "reliability": 59,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.0,
@@ -809336,9 +809341,9 @@
     "cost": 500
    },
    {
-    "part": "Котушки й свічки запалювання",
+    "part": "Термостат, котушки (Zetec)",
     "frequency": "рідко",
-    "cost": 150
+    "cost": 200
    }
   ]
  },
@@ -858017,7 +858022,7 @@
   "year_ref": 2019,
   "body": "crossover",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "Smartstream G1.5 (G4FL)",
   "displacement": 1497,
   "hp": 115,
   "torque": 144,
@@ -884303,7 +884308,7 @@
   "year_ref": 2017,
   "body": "sedan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.7 EcoBoost",
   "displacement": 2688,
   "hp": 340,
   "torque": 515,
@@ -982783,7 +982788,7 @@
   "year_ref": 1990,
   "body": "sedan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "GA16DE",
   "displacement": 1597,
   "hp": 102,
   "torque": 136,
@@ -982808,7 +982813,7 @@
   "airbags": 1,
   "assists": [],
   "comfort": 6.0,
-  "reliability": 66,
+  "reliability": 68,
   "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -982835,9 +982840,9 @@
     "cost": 500
    },
    {
-    "part": "Котушки й свічки запалювання",
+    "part": "Ланцюг ГРМ (шум) (GA16DE)",
     "frequency": "рідко",
-    "cost": 150
+    "cost": 500
    }
   ]
  },
@@ -1006502,7 +1006507,7 @@
   "year_ref": 1992,
   "body": "sedan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "X25XE (V6)",
   "displacement": 2498,
   "hp": 170,
   "torque": 227,
@@ -1006857,7 +1006862,7 @@
   "year_ref": 1992,
   "body": "sedan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "X25XE (V6)",
   "displacement": 2498,
   "hp": 170,
   "torque": 227,
@@ -1085427,7 +1085432,7 @@
   "year_ref": 1991,
   "body": "liftback",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "1.9 TD (AAZ)",
   "displacement": 1896,
   "hp": 75,
   "torque": 150,
@@ -1173021,7 +1173026,7 @@
   "year_ref": 1991,
   "body": "hatch",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "1.9 TD (AAZ)",
   "displacement": 1896,
   "hp": 75,
   "torque": 150,
@@ -1207851,7 +1207856,7 @@
   "year_ref": 2014,
   "body": "sedan",
   "fuel": "hybrid",
-  "engine_code": null,
+  "engine_code": "2.0 HDi (DW10, гібрид)",
   "displacement": 1997,
   "hp": 200,
   "torque": 300,
@@ -1207876,8 +1207881,8 @@
   "airbags": 6,
   "assists": [],
   "comfort": 7.5,
-  "reliability": 62,
-  "reliability_confidence": "низька",
+  "reliability": 64,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.14,
@@ -1207893,9 +1207898,9 @@
     "cost": 180
    },
    {
-    "part": "Помпа охолодження інвертора",
-    "frequency": "рідко",
-    "cost": 400
+    "part": "Форсунки (DW10)",
+    "frequency": "іноді",
+    "cost": 800
    }
   ]
  },
@@ -1290216,7 +1290221,7 @@
   "year_ref": 2023,
   "body": "coupe",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "M256",
   "displacement": 2999,
   "hp": 449,
   "torque": 560,
@@ -1290247,8 +1290252,8 @@
    "RCTA"
   ],
   "comfort": 8.0,
-  "reliability": 68,
-  "reliability_confidence": "низька",
+  "reliability": 67,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.12,
@@ -1290269,9 +1290274,9 @@
     "cost": 350
    },
    {
-    "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
+    "part": "Стартер-генератор 48 В (ISG) (M256)",
     "frequency": "іноді",
-    "cost": 450
+    "cost": 1500
    }
   ]
  },
@@ -1337058,8 +1337063,8 @@
   "clearance": null,
   "weight": 1300,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2026,
   "airbags": 2,
   "assists": [
    "AEB"
@@ -1337400,8 +1337405,8 @@
   "clearance": null,
   "weight": 1950,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2025,
   "airbags": 6,
   "assists": [
    "AEB",
@@ -1358038,8 +1358043,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2025,
   "airbags": 7,
   "assists": [
    "AEB",
@@ -1368884,8 +1368889,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2025,
   "airbags": 6,
   "assists": [
    "AEB",
@@ -1368948,8 +1368953,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2025,
   "airbags": 6,
   "assists": [
    "AEB",
@@ -1370788,8 +1370793,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2025,
   "airbags": 7,
   "assists": [
    "AEB",
@@ -1371003,8 +1371008,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2026,
   "airbags": 2,
   "assists": [
    "AEB"
@@ -1380326,8 +1380331,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2026,
   "airbags": 6,
   "assists": [],
   "comfort": 5.5,
@@ -1381099,8 +1381104,8 @@
   "clearance": null,
   "weight": null,
   "trunk": null,
-  "ncap": null,
-  "ncap_year": null,
+  "ncap": 5,
+  "ncap_year": 2026,
   "airbags": 6,
   "assists": [],
   "comfort": 5.5,
@@ -1409684,6 +1409689,535 @@
     "part": "Турбіна і сітка маслоприймача (масляне голодування) (DV6)",
     "frequency": "часто",
     "cost": 1500
+   }
+  ]
+ },
+ {
+  "slug": "citroen-c-zero-i-16-kvt-hod-67-k-s",
+  "brand": "Citroen",
+  "model": "C-Zero",
+  "generation": "I",
+  "name": "16 кВт·год 67 к.с.",
+  "year_from": 2010,
+  "year_to": 2020,
+  "year_ref": 2012,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 67,
+  "torque": 180,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "RWD",
+  "acc": 15.9,
+  "vmax": 130,
+  "cons_pass": 12.6,
+  "cons_real": 14.5,
+  "tank": null,
+  "battery": 16.0,
+  "length": 3475,
+  "width": 1475,
+  "height": 1608,
+  "wheelbase": 2550,
+  "clearance": 150,
+  "weight": null,
+  "trunk": 166,
+  "ncap": 4,
+  "ncap_year": 2011,
+  "airbags": 6,
+  "assists": [],
+  "comfort": 5.0,
+  "reliability": 70,
+  "reliability_confidence": "середня",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "низька",
+  "price": 30000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Тягова батарея (деградація)",
+    "frequency": "іноді",
+    "cost": 3000
+   },
+   {
+    "part": "Обігрівач салону",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 2100
+   }
+  ]
+ },
+ {
+  "slug": "ford-tourneo-courier-i-1-0-ecoboost-mkp-5-100",
+  "brand": "Ford",
+  "model": "Tourneo Courier",
+  "generation": "I",
+  "name": "1.0 EcoBoost МКП-5 100",
+  "year_from": 2014,
+  "year_to": 2023,
+  "year_ref": 2015,
+  "body": "minivan",
+  "fuel": "petrol",
+  "engine_code": "1.0 EcoBoost (Fox)",
+  "displacement": 999,
+  "hp": 100,
+  "torque": 170,
+  "transmission": "МКП-5",
+  "trans_type": "manual",
+  "drive": "FWD",
+  "acc": 13.3,
+  "vmax": 173,
+  "cons_pass": 5.3,
+  "cons_real": 6.4,
+  "tank": 48.0,
+  "battery": null,
+  "length": 4157,
+  "width": 1764,
+  "height": 1726,
+  "wheelbase": 2489,
+  "clearance": 150,
+  "weight": null,
+  "trunk": 708,
+  "ncap": 4,
+  "ncap_year": 2014,
+  "airbags": 6,
+  "assists": [],
+  "comfort": 6.0,
+  "reliability": 59,
+  "reliability_confidence": "середня",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.12,
+  "liquidity": "середня",
+  "price": 17000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Зчеплення",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "рідко",
+    "cost": 300
+   },
+   {
+    "part": "Підвіска",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Турбіна / нагнітач",
+    "frequency": "рідко",
+    "cost": 1000
+   },
+   {
+    "part": "Ремінь ГРМ в оливі, помпа, шланги охолодження (1.0 EcoBoost)",
+    "frequency": "часто",
+    "cost": 1500
+   }
+  ]
+ },
+ {
+  "slug": "ford-tourneo-courier-i-1-5-tdci-mkp-5-75",
+  "brand": "Ford",
+  "model": "Tourneo Courier",
+  "generation": "I",
+  "name": "1.5 TDCi МКП-5 75",
+  "year_from": 2014,
+  "year_to": 2023,
+  "year_ref": 2015,
+  "body": "minivan",
+  "fuel": "diesel",
+  "engine_code": "1.5 TDCi (DV6)",
+  "displacement": 1499,
+  "hp": 75,
+  "torque": 190,
+  "transmission": "МКП-5",
+  "trans_type": "manual",
+  "drive": "FWD",
+  "acc": 16.9,
+  "vmax": 155,
+  "cons_pass": 4.0,
+  "cons_real": 4.6,
+  "tank": 48.0,
+  "battery": null,
+  "length": 4157,
+  "width": 1764,
+  "height": 1726,
+  "wheelbase": 2489,
+  "clearance": 150,
+  "weight": null,
+  "trunk": 708,
+  "ncap": 4,
+  "ncap_year": 2014,
+  "airbags": 6,
+  "assists": [],
+  "comfort": 6.0,
+  "reliability": 58,
+  "reliability_confidence": "середня",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.12,
+  "liquidity": "середня",
+  "price": 17000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Зчеплення",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "рідко",
+    "cost": 300
+   },
+   {
+    "part": "Підвіска",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Сажовий фільтр DPF і EGR",
+    "frequency": "іноді",
+    "cost": 700
+   },
+   {
+    "part": "Турбіна і сітка маслоприймача (масляне голодування) (DV6)",
+    "frequency": "часто",
+    "cost": 1500
+   }
+  ]
+ },
+ {
+  "slug": "ford-tourneo-courier-i-1-5-tdci-mkp-5-95",
+  "brand": "Ford",
+  "model": "Tourneo Courier",
+  "generation": "I",
+  "name": "1.5 TDCi МКП-5 95",
+  "year_from": 2014,
+  "year_to": 2023,
+  "year_ref": 2015,
+  "body": "minivan",
+  "fuel": "diesel",
+  "engine_code": "1.5 TDCi (DV6)",
+  "displacement": 1499,
+  "hp": 95,
+  "torque": 215,
+  "transmission": "МКП-5",
+  "trans_type": "manual",
+  "drive": "FWD",
+  "acc": 13.7,
+  "vmax": 166,
+  "cons_pass": 4.0,
+  "cons_real": 4.6,
+  "tank": 48.0,
+  "battery": null,
+  "length": 4157,
+  "width": 1764,
+  "height": 1726,
+  "wheelbase": 2489,
+  "clearance": 150,
+  "weight": null,
+  "trunk": 708,
+  "ncap": 4,
+  "ncap_year": 2014,
+  "airbags": 6,
+  "assists": [],
+  "comfort": 6.0,
+  "reliability": 58,
+  "reliability_confidence": "середня",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.12,
+  "liquidity": "середня",
+  "price": 18000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Зчеплення",
+    "frequency": "іноді",
+    "cost": 400
+   },
+   {
+    "part": "Електроніка",
+    "frequency": "рідко",
+    "cost": 300
+   },
+   {
+    "part": "Підвіска",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Сажовий фільтр DPF і EGR",
+    "frequency": "іноді",
+    "cost": 700
+   },
+   {
+    "part": "Турбіна і сітка маслоприймача (масляне голодування) (DV6)",
+    "frequency": "часто",
+    "cost": 1500
+   }
+  ]
+ },
+ {
+  "slug": "dongfeng-box-i-31-4-kvt-hod-95-k-s",
+  "brand": "Dongfeng",
+  "model": "Box",
+  "generation": "I",
+  "name": "31.4 кВт·год 95 к.с.",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 95,
+  "torque": 160,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": 140,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 31.4,
+  "length": 4030,
+  "width": 1810,
+  "height": 1570,
+  "wheelbase": 2660,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 3,
+  "ncap_year": 2025,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA"
+  ],
+  "comfort": 6.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "низька",
+  "price": 20000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 4100
+   }
+  ]
+ },
+ {
+  "slug": "dongfeng-box-i-42-3-kvt-hod-95-k-s",
+  "brand": "Dongfeng",
+  "model": "Box",
+  "generation": "I",
+  "name": "42.3 кВт·год 95 к.с.",
+  "year_from": 2025,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "hatch",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 95,
+  "torque": 160,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "FWD",
+  "acc": null,
+  "vmax": 140,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 42.3,
+  "length": 4030,
+  "width": 1810,
+  "height": 1570,
+  "wheelbase": 2660,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": 3,
+  "ncap_year": 2025,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA"
+  ],
+  "comfort": 6.0,
+  "reliability": 62,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "низька",
+  "price": 23000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 5500
+   }
+  ]
+ },
+ {
+  "slug": "changan-deepal-l07-i-58-kvt-hod-218-k-s",
+  "brand": "Changan",
+  "model": "Deepal L07",
+  "generation": "I",
+  "name": "58 кВт·год 218 к.с.",
+  "year_from": 2024,
+  "year_to": null,
+  "year_ref": 2025,
+  "body": "sedan",
+  "fuel": "electric",
+  "engine_code": null,
+  "displacement": null,
+  "hp": 218,
+  "torque": 320,
+  "transmission": "Редуктор",
+  "trans_type": "reducer",
+  "drive": "RWD",
+  "acc": 7.5,
+  "vmax": 180,
+  "cons_pass": null,
+  "cons_real": null,
+  "tank": null,
+  "battery": 58.0,
+  "length": null,
+  "width": null,
+  "height": null,
+  "wheelbase": null,
+  "clearance": null,
+  "weight": null,
+  "trunk": null,
+  "ncap": null,
+  "ncap_year": null,
+  "airbags": 6,
+  "assists": [
+   "AEB",
+   "LKA",
+   "ACC",
+   "BSM"
+  ],
+  "comfort": 7.0,
+  "reliability": 64,
+  "reliability_confidence": "низька",
+  "maint_per_year": null,
+  "repair_per_year": null,
+  "depreciation": 0.15,
+  "liquidity": "низька",
+  "price": 22000.0,
+  "source": "Каталог виробника, Euro NCAP, узагальнені відгуки власників (демо)",
+  "updated_at": "2026-12-21",
+  "status": "partial",
+  "issues": [
+   {
+    "part": "Електроніка",
+    "frequency": "іноді",
+    "cost": 300
+   },
+   {
+    "part": "Мультимедіа",
+    "frequency": "іноді",
+    "cost": 200
+   },
+   {
+    "part": "12-В акумулятор",
+    "frequency": "іноді",
+    "cost": 150
+   },
+   {
+    "part": "Бортовий зарядний модуль",
+    "frequency": "рідко",
+    "cost": 900
+   },
+   {
+    "part": "Деградація тягової батареї (поза гарантією)",
+    "frequency": "рідко",
+    "cost": 7500
    }
   ]
  }

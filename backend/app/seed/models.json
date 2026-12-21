@@ -3849,6 +3849,16 @@
    "wikidata": null
   },
   {
+   "brand": "Changan",
+   "name": "Deepal L07",
+   "alias": null,
+   "year_from": 2024,
+   "year_to": null,
+   "body": "sedan",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Chery",
    "name": "Amulet",
    "alias": null,
@@ -5319,6 +5329,16 @@
    "wikidata": null
   },
   {
+   "brand": "Citroen",
+   "name": "C-Zero",
+   "alias": null,
+   "year_from": 2010,
+   "year_to": 2020,
+   "body": "hatch",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
    "brand": "Cupra",
    "name": "Ateca",
    "alias": null,
@@ -6295,6 +6315,16 @@
    "year_from": 2021,
    "year_to": null,
    "body": "crossover",
+   "years_note": null,
+   "wikidata": null
+  },
+  {
+   "brand": "Dongfeng",
+   "name": "Box",
+   "alias": null,
+   "year_from": 2025,
+   "year_to": null,
+   "body": "hatch",
    "years_note": null,
    "wikidata": null
   },

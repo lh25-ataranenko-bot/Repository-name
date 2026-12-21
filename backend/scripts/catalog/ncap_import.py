@@ -35,7 +35,8 @@ BRAND_ALIAS = {"vw": "Volkswagen", "mercedes": "Mercedes-Benz", "mercedes benz":
                "škoda": "Skoda", "seat": "Seat", "mini": "Mini", "ds": "DS", "mg": "MG", "byd": "BYD", "nio": "Nio",
                "ssangyong": "SsangYong", "kgm": "SsangYong", "lynk&co": "Lynk & Co", "lynk co": "Lynk & Co",
                "land-rover": "Land Rover", "alfa-romeo": "Alfa Romeo", "aston-martin": "Aston Martin",
-               "great-wall": "Great Wall", "gwm": "Great Wall", "ora": "ORA", "wey": "Wey", "xpeng": "Xpeng"}
+               "great-wall": "Great Wall", "gwm": "Great Wall", "ora": "ORA", "wey": "Wey", "xpeng": "Xpeng",
+               "aion": "GAC"}
 # Euro NCAP's (European) model names that the catalogue knows under another name
 MODEL_ALIAS = {("Mini", "cooper e"): "Hatch", ("Mini", "cooper"): "Hatch", ("Lynk & Co", "1"): "01",
                ("Lynk & Co", "2"): "02", ("Lynk & Co", "8"): "08",
@@ -43,7 +44,10 @@ MODEL_ALIAS = {("Mini", "cooper e"): "Hatch", ("Mini", "cooper"): "Hatch", ("Lyn
                ("Jaecoo", "7 phev"): "J7", ("Jaecoo", "5"): "J5", ("Jaecoo", "8"): "J8", ("Zeekr", "1"): "001",
                ("MG", "mgs5 ev"): "S5 EV", ("Ford", "grand c max"): "C-Max", ("Subaru", "e outback"): "Trailseeker",
                ("Kia", "optima"): "K5", ("Nissan", "np300 navara"): "Navara", ("Alfa Romeo", "giuletta"): "Giulietta",
-               ("Nissan", "evalia"): "NV200", ("Nissan", "e nv200 evalia"): "NV200"}
+               ("Nissan", "evalia"): "NV200", ("Nissan", "e nv200 evalia"): "NV200",
+               ("GAC", "ut"): "Aion UT", ("GAC", "v"): "Aion V", ("Changan", "deepal s07"): "Deepal S7",
+               ("Changan", "deepal s05"): "Deepal S05", ("Changan", "nevo q05"): "Qiyuan Q05", ("Geely", "e2"): "EX2",
+               ("Volkswagen", "caravelle"): "Transporter"}
 DROP = re.compile(r"\b(new|all new|the|iv|hybrid|plug in|phev|hev|lwb|swb|\d dr|\d door)\b")
 
 
