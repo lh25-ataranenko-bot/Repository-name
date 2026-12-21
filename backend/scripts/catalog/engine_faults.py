@@ -563,6 +563,14 @@ GENERIC_PARTS = {"Нагар на впускних клапанах (безпо�
                  "ТНВД і форсунки (з віком)", "Помпа охолодження інвертора"}
 
 
+def balanced(part):
+    """A fault named after a pattern that cuts through a bracket: «… ((EGA))», «… (Torque))», «… (2.0 8V (EA827)»."""
+    while part.count(")") > part.count("(") and part.endswith(")"):
+        part = part[:-1]
+    part += ")" * (part.count("(") - part.count(")"))
+    return re.sub(r"\(\(([^()]*)\)\)$", r"(\1)", part)
+
+
 def engine_entry(c):
     """(reliability delta, faults named with the engine family) or None."""
     code = c.get("engine_code") or ""
@@ -570,7 +578,7 @@ def engine_entry(c):
         m = re.search(rx, code) if code else None
         if m and (cond is None or cond(c)):
             tag = m.group(0)
-            return delta, [f if tag in f["part"] else {**f, "part": f"{f['part']} ({tag})"} for f in faults]
+            return delta, [f if tag in f["part"] else {**f, "part": balanced(f"{f['part']} ({tag})")} for f in faults]
     return None
 
 

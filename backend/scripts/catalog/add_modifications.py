@@ -81,7 +81,7 @@ for f in files:
             continue
         slugs.add(c["slug"])
         keys.add((brand, model, gen, name))
-        cars.append({k: c[k] for k in order})
+        cars.append({k: c.get(k) for k in order})
         added += 1
 if errors:
     print("\n".join(errors))

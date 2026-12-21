@@ -261,3 +261,11 @@ def test_nhtsa_models_match_catalogue_names_and_generations():
                           dict(row, generation="XA50", year_from=2018, year_to=None)])[("Toyota", "RAV4")]
     assert n.gen_for_year(gens, 2015) == "XA40" and n.gen_for_year(gens, 2021) == "XA50"
     assert n.gen_for_year(gens, 2018) is None  # the changeover year is ambiguous: skipped
+
+
+def test_fault_names_have_balanced_brackets():
+    from collections import Counter
+    cars = json.loads(DATA.read_text(encoding="utf-8"))
+    bad = Counter(i["part"] for c in cars for i in c["issues"] if i["part"].count("(") != i["part"].count(")")
+                  or i["part"].endswith("))") and "((" in i["part"])
+    assert not bad, bad.most_common(5)
