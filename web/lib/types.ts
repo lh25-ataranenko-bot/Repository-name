@@ -50,8 +50,10 @@ export interface Car {
   reliability_confidence_expert?: string | null;
   maint_per_year: number | null;
   repair_per_year: number | null;
-  /** Fields estimated by class (yearly maintenance and repairs) where the catalogue has no data. */
+  /** Fields estimated where the catalogue has no data: yearly maintenance and repairs (by class), curb weight. */
   estimated?: string[];
+  /** How an estimated curb weight was derived (when "weight" is in estimated). */
+  weight_basis?: string;
   depreciation: number | null;
   liquidity: string | null;
   price: number | null;

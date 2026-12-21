@@ -54,6 +54,8 @@ def check_value(c: dict, key: str):
         return f"{c['length']} × {c['width']} × {c['height']}" if c.get("length") else None
     if key == "ncap":
         return f"{c['ncap']}★ ({c['ncap_year']})" if c.get("ncap") is not None else None
+    if key in c.get("estimated", []):
+        return f"≈ {c[key]} (оцінка, джерела немає)"
     return c.get(key)
 
 

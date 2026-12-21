@@ -438,7 +438,7 @@ def tco_calc(body: TcoIn, db: Session = Depends(get_db)) -> dict[str, Any]:
         results.append({"slug": c["slug"], "name": f"{c['brand']} {c['model']} {c['generation']} {c['name']}",
                         "defaults": default_inputs(c, env.rate, env.kasko or body.credit is not None),
                         "age": purchase_age(c), "consumption_real": c["cons_real"] is not None,
-                        "estimated": c.get("estimated", []),
+                        "estimated": [f for f in c.get("estimated", []) if f in ("maint_per_year", "repair_per_year")],
                         "unit": unit(c),
                         "year": c.get("for_year"), "year_ref": c["year_ref"],
                         "years": list(range(c["year_from"], c["year_to"] + 1)) if c["year_from"] and c["year_to"] else [],

@@ -37,3 +37,21 @@ def test_hydrogen_borrows_the_electric_fit():
 def test_mirai_has_a_cost_of_ownership(client):
     car = client.get("/api/cars/toyota-mirai-jpd20-fcev").json()
     assert car["fuel"] == "hydrogen" and car["estimated"] and car["tco_5y"] is not None
+
+
+def _w(slug, weight=None, gen="I", body="sedan", drive="FWD", year=2015, size=(4600, 1800, 1450)):
+    return {"slug": slug, "brand": "X", "model": "Y", "generation": gen, "fuel": "petrol", "body": body, "drive": drive,
+            "year_from": year, "weight": weight, "length": size[0], "width": size[1], "height": size[2]}
+
+
+def test_weight_estimates_are_marked_and_never_replace_data():
+    from app.services.estimates import estimate_weights
+    cars = [_w(f"k{i}", 1400 + i * 5, size=(4400 + i * 10, 1800, 1450)) for i in range(40)] + [_w("gen", gen="I"), _w("other", gen="II", year=2019),
+                                                           _w("size", gen="Z", body="sedan", year=1990)]
+    cars[-1]["model"] = "Other"
+    assert estimate_weights(cars) == 3
+    assert cars[0]["weight"] == 1400 and "estimated" not in cars[0]
+    gen, other, size = cars[-3:]
+    assert gen["estimated"] == ["weight"] and 1450 <= gen["weight"] <= 1550 and "покоління" in gen["weight_basis"]
+    assert "поколіннями моделі" in other["weight_basis"]
+    assert "габаритами" in size["weight_basis"] and 1000 < size["weight"] < 2200

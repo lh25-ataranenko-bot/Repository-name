@@ -446,6 +446,385 @@ R = [
 ]
 
 
+GM = ("Opel", "Vauxhall", "Chevrolet", "GMC", "Cadillac", "Buick", "Holden", "Pontiac", "Saturn")
+FCA = ("Fiat", "Alfa Romeo", "Lancia", "Jeep", "Dodge", "Chrysler", "Ram")
+HON = ("Honda", "Acura")
+
+# December 2026 additions: older and non-European families that cover the largest gaps.
+R += [
+    # Volkswagen group
+    (VAG, "d", (1960, 1970), (110, 177), (2008, 2008), None, "EA189", r"^(Tiguan|Passat|Passat CC|Golf|Jetta|Touran|Octavia|Superb|Yeti|A3|A4|A5|Q5|Leon|Altea|Exeo|Sharan|Alhambra)$"),
+    (VAG, "d", (1420, 1425), (68, 90), (1999, 2010), None, "1.4 TDI PD (EA188, R3)", None),
+    (VAG, "d", (1890, 1900), (88, 116), (1991, 1995), None, "1.9 TDI (EA188)", None),
+    (VAG, "d", (1890, 1900), (60, 70), (1989, 1994), None, "1.9 D/SD (EA827)", None),
+    (VAG, "d", (2455, 2465), (112, 142), (1989, 1998), None, "2.5 TDI R5 (Audi)", None),
+    (VAG, "d", (2455, 2465), (128, 175), (2003, 2010), None, "2.5 TDI R5 (BNZ/BPE)", r"^(Transporter|Multivan|Caravelle|California|Touareg)$"),
+    (VAG, "d", (2490, 2500), (150, 180), (1997, 2006), None, "2.5 TDI V6 (EA330)", None),
+    (VAG, "p", (1980, 1990), (100, 120), (1988, 2004), "N", "2.0 8V (EA827/EA113)", None),
+    (VAG, "p", (1980, 1990), (130, 131), (2000, 2004), "N", "2.0 20V ALT (EA113)", r"^(A4|A6)$"),
+    (VAG, "p", (1980, 1990), (136, 150), (1988, 1997), "N", "2.0 16V (EA827)", None),
+    (VAG, "p", (1775, 1785), (73, 112), (1985, 1999), "N", "1.8 8V (EA827)", None),
+    (VAG, "p", (1775, 1785), (125, 125), (1995, 2005), "N", "1.8 20V (EA113)", None),
+    (VAG, "p", (1775, 1785), (129, 139), (1985, 1993), "N", "1.8 16V (EA827)", None),
+    (VAG, "p", (2765, 2775), (170, 200), (1991, 2005), None, "2.8 V6 (EA835)", None),
+    (VAG, "p", (2590, 2600), (145, 155), (1991, 1999), None, "2.6 V6 (EA835)", None),
+    (VAG, "p", (2320, 2328), (150, 170), (1997, 2006), None, "2.3 VR5 (EA390)", None),
+    (VAG, "p", (1195, 1200), (54, 70), (2001, 2014), "N", "1.2 R3 (EA111)", None),
+    (VAG, "h", (1495, 1500), (200, 272), (2023, 2027), None, "1.5 TSI evo2 eHybrid (EA211)", None),
+    (VAG, "h", (1495, 1500), (130, 150), (2020, 2027), None, "1.5 eTSI (EA211 evo)", None),
+    (VAG, "h", (1390, 1400), (204, 245), (2014, 2023), None, "1.4 TSI eHybrid (EA211)", None),
+    (VAG + ("Bentley", "Lamborghini"), "p", (3990, 3999), (420, 650), (2012, 2027), "T", "4.0 TFSI V8 (EA824/EA825)", r"^(?!911|Cayman|Boxster|718)"),
+    # Porsche
+    (("Porsche",), "p", (3990, 4000), (420, 650), (2016, 2027), "T", "4.0 V8 Biturbo (EA825)", r"^(Panamera|Cayenne)"),
+    (("Porsche",), "p", (3995, 3999), (500, 525), (2017, 2027), "N", "4.0 MA2 (GT3)", r"^911"),
+    (("Porsche",), "p", (3990, 3999), (400, 420), (2019, 2027), "N", "4.0 MA2 (GTS/GT4)", r"^(Cayman|Boxster|718)"),
+    (("Porsche",), "p", (3795, 3800), (355, 355), (2004, 2008), "N", "M97 3.8", r"^911"),
+    (("Porsche",), "p", (3795, 3800), (385, 408), (2008, 2012), "N", "9A1 3.8", r"^911"),
+    (("Porsche",), "p", (3595, 3600), (320, 320), (2001, 2004), "N", "M96 3.6", r"^911"),
+    (("Porsche",), "p", (3595, 3600), (325, 325), (2004, 2008), "N", "M97 3.6", r"^911"),
+    (("Porsche",), "p", (3595, 3600), (345, 345), (2008, 2012), "N", "9A1 3.6", r"^911"),
+    # Hyundai, Kia, Genesis
+    (HK, "p", (1995, 2000), (150, 177), (2010, 2018), "N", "Nu 2.0 (G4NA/G4NB)", r"^(Elantra|i30|Cerato|Ceed|Forte|Soul|Veloster|Avante|ProCeed|i40)$"),
+    (HK, "p", (1995, 2000), (147, 159), (2019, 2027), "N", "Smartstream G2.0 MPi (G4NH)", r"^(Elantra|Avante|Cerato|K3|Forte|Seltos|Kona)$"),
+    (HK, "p", (1995, 2000), (150, 166), (2009, 2016), "N", "Theta II 2.0 (G4KD)", r"^(Sonata|ix35|Tucson|Sportage|K5|Optima|Magentis|Santa Fe|Sorento)$"),
+    (HK, "p", (1995, 2000), (150, 166), (2004, 2008), "N", "Theta 2.0 (G4KA)", r"^(Sonata|K5|Optima|Magentis|Carens)$"),
+    (HK, "p", (1995, 2000), (240, 275), (2010, 2027), "T", "Theta II 2.0 Turbo (G4KF/G4KH)", None),
+    (HK, "p", (1970, 1980), (134, 145), (1998, 2010), "N", "Beta II 2.0 (G4GC)", r"^(Elantra|Tucson|Sportage|Cerato|Coupe|Tiburon|Soul|i30|Ceed|Matrix|Trajet|Spectra|Carens)$"),
+    (HK, "p", (2495, 2500), (180, 198), (2019, 2027), "N", "Smartstream G2.5 (G4KN)", None),
+    (HK, "p", (2495, 2500), (281, 304), (2020, 2027), "T", "Smartstream G2.5 T-GDi (G4KP)", None),
+    (HK, "p", (3340, 3345), (360, 375), (2016, 2027), "T", "Lambda II 3.3 T-GDi (G6DP)", None),
+    (HK, "p", (3340, 3345), (270, 295), (2010, 2027), "N", "Lambda II 3.3 (G6DH/G6DB)", None),
+    (HK, "p", (3775, 3780), (240, 310), (2005, 2010), "N", "Lambda 3.8 (G6DA)", None),
+    (HK, "p", (3775, 3780), (330, 350), (2011, 2027), "N", "Lambda II 3.8 GDi (G6DJ)", None),
+    (HK, "p", (2355, 2360), (160, 179), (2004, 2008), "N", "Theta 2.4 (G4KC)", None),
+    (HK, "p", (2650, 2660), (168, 200), (1998, 2012), "N", "Delta 2.7 V6 (G6BA/G6EA)", None),
+    (HK, "p", (1595, 1600), (100, 112), (1999, 2011), "N", "Alpha II 1.6 (G4ED)", None),
+    (HK, "p", (1490, 1500), (88, 102), (1995, 2006), "N", "Alpha 1.5 (G4EC)", None),
+    (HK, "p", (1195, 1250), (75, 88), (2008, 2027), "N", "Kappa 1.2 (G4LA)", None),
+    (HK, "p", (1480, 1500), (150, 170), (2020, 2027), "T", "Smartstream G1.5 T-GDi", None),
+    (HK, "h", (1575, 1600), (100, 145), (2016, 2027), None, "Kappa 1.6 GDi HEV (G4LE)", r"^(Ioniq|Niro|Kona|Elantra|Avante|Ceed|XCeed|K3)$"),
+    (HK, "h", (1595, 1600), (225, 270), (2020, 2027), None, "Smartstream 1.6 T-GDi HEV (G4FT)", None),
+    (HK, "d", (1580, 1600), (90, 136), (2005, 2017), None, "U2 1.6 CRDi (D4FB)", None),
+    (HK, "d", (1595, 1600), (115, 136), (2018, 2027), None, "Smartstream D1.6 (D4FE)", None),
+    (HK, "d", (1990, 1995), (110, 151), (2001, 2010), None, "D 2.0 CRDi (D4EA)", None),
+    # BMW, Mini
+    (("Mini",), "d", (1990, 2000), (112, 218), (2007, 2014), None, "N47", None),
+    (("Mini",), "d", (1990, 2000), (116, 231), (2015, 2027), None, "B47", None),
+    (BMW, "p", (2170, 2175), (163, 170), (2000, 2006), "N", "M54B22", None),
+    (BMW, "p", (2490, 2500), (170, 170), (1995, 2000), "N", "M52B25", None),
+    (BMW, "p", (1990, 2000), (150, 150), (1994, 2000), "N", "M52B20", None),
+    # General Motors
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (115, 116), (1986, 1995), "N", "C20NE (Family II)", None),
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (150, 150), (1986, 1995), "N", "C20XE (Family II)", None),
+    (GM, "p", (2185, 2200), (136, 147), (2000, 2010), "N", "Ecotec 2.2 (Z22SE/L61)", None),
+    (GM, "p", (3560, 3565), (238, 325), (2004, 2015), None, "High Feature 3.6 V6 (LY7/LLT/LFX)", None),
+    (GM, "p", (3640, 3655), (305, 340), (2016, 2027), None, "3.6 V6 (LGX)", None),
+    (GM, "p", (2380, 2390), (164, 185), (2005, 2017), "N", "Ecotec 2.4 (LE5/LAF/LEA)", None),
+    (GM, "p", (5660, 5670), (300, 360), (1997, 2004), "N", "LS1 5.7 V8", None),
+    (GM, "p", (5730, 5740), (260, 305), (1992, 1997), "N", "LT1 5.7 V8", r"^(Camaro|Firebird|Corvette|Caprice|Impala|Roadmaster)$"),
+    (GM, "p", (4290, 4300), (180, 200), (1992, 2014), "N", "Vortec 4300 V6 (L35/LU3)", None),
+    (GM, "p", (3785, 3795), (165, 245), (1988, 2008), None, "3800 V6 (L27/L36/L67)", None),
+    (GM, "p", (5960, 5975), (295, 355), (1999, 2014), "N", "Vortec 6000 V8 (LQ4/LQ9)", None),
+    (GM, "p", (3490, 3500), (195, 226), (2004, 2010), "N", "3500 V6 (LX9/LZ4)", None),
+    (GM + ("Saab",), "p", (2790, 2795), (230, 330), (2005, 2017), "T", "2.8 V6 Turbo (A28NET/LP9)", None),
+    (("Opel", "Vauxhall", "Holden"), "p", (1595, 1600), (106, 116), (2000, 2011), "N", "1.6 16V (Z16XE/Z16XEP)", None),
+    (("Opel", "Vauxhall", "Holden"), "p", (1595, 1600), (170, 200), (2006, 2015), "T", "1.6 Turbo (Z16LET/A16LET)", None),
+    (("Opel", "Vauxhall", "Holden", "Saturn", "Chevrolet"), "p", (1794, 1800), (115, 141), (1998, 2016), "N", "1.8 16V (Z18XE/Z18XER)", r"^(?!(Vibe|Prizm)$)"),
+    (("Opel", "Vauxhall", "Holden", "Saab", "Cadillac", "Fiat"), "d", (1905, 1912), (100, 180), (2004, 2011), None, "1.9 CDTI / JTD (Fiat)", None),
+    (("Chevrolet", "Opel", "Holden"), "d", (1990, 1992), (126, 165), (2006, 2011), None, "2.0 VCDi (Z20S)", r"^(Captiva|Antara|Cruze|Lacetti|Epica|Nubira)$"),
+    (("Daewoo",), "p", (1995, 2000), (110, 140), (1997, 2012), "N", "X20SED (GM Family II 2.0)", None),
+    # Ford
+    (FORD + ("Mercury",), "p", (1985, 1990), (130, 136), (1993, 2004), "N", "Zetec 2.0", r"^(Mondeo|Contour|Focus|Escort|Cougar|ZX2|Tracer|Mystique)$"),
+    (FORD + ("Mercury",), "p", (1795, 1800), (115, 116), (1992, 2004), "N", "Zetec 1.8", None),
+    (FORD + ("Mercury", "Lincoln"), "p", (4595, 4610), (200, 330), (1991, 2014), None, "4.6 Modular V8", None),
+    (FORD + ("Mercury", "Lincoln"), "p", (2950, 2970), (195, 245), (1995, 2012), "N", "3.0 Duratec V6", r"^(?!Everest)"),
+    (FORD + ("Lincoln",), "p", (3720, 3735), (265, 310), (2009, 2020), "N", "3.7 Duratec 37 (Cyclone)", None),
+    (FORD + ("Mercury",), "p", (2260, 2265), (150, 175), (2003, 2015), "N", "Duratec 23 (Mazda L3)", None),
+    (FORD + ("Mercury",), "p", (2485, 2490), (165, 178), (2008, 2020), "N", "Duratec 25 (Mazda L5)", None),
+    (FORD, "d", (2195, 2200), (100, 160), (2011, 2027), None, "2.2 TDCi (Duratorq Puma)", r"^(Ranger|Transit|Transit Custom|Tourneo Custom)$"),
+    # Peugeot, Citroen
+    (PSA, "p", (1995, 2000), (132, 155), (1992, 1999), "N", "XU10J4 (2.0 16V)", None),
+    (PSA, "p", (1995, 2000), (121, 124), (1992, 2000), "N", "XU10J2 (2.0 8V)", None),
+    (PSA, "p", (1995, 2000), (136, 143), (2000, 2015), "N", "EW10 (2.0 16V)", None),
+    (PSA, "p", (1755, 1765), (88, 112), (1992, 2002), "N", "XU7 (1.8)", None),
+    (PSA, "h", (1595, 1600), (180, 360), (2017, 2027), None, "1.6 PureTech Hybrid (EP6)", None),
+    # Volvo
+    (("Volvo",), "p", (2430, 2440), (140, 200), (1991, 1996), None, "B5254 (2.5 5-cyl)", None),
+    (("Volvo",), "p", (2430, 2440), (190, 200), (1999, 2010), "T", "B5244T (2.4T)", None),
+    (("Volvo",), "p", (2315, 2320), (200, 250), (1992, 2002), "T", "B5234T (2.3 T5)", None),
+    (("Volvo",), "p", (1590, 1600), (100, 101), (2004, 2012), "N", "B4164S (Ford Sigma 1.6)", None),
+    (("Volvo",), "p", (1595, 1600), (150, 180), (2010, 2016), "T", "B4164T (1.6 EcoBoost)", None),
+    (("Volvo",), "d", (1555, 1565), (109, 115), (2005, 2016), None, "D4162T (PSA DV6)", None),
+    # Mercedes-Benz
+    (MB, "p", (1990, 1995), (160, 230), (2018, 2027), "T", "M260", r"^(A-Class|B-Class|CLA|GLA|GLB|CLA Shooting Brake)$"),
+    (MB, "p", (1990, 2000), (190, 260), (2022, 2027), "T", "M254", r"^(C-Class|E-Class|GLC|GLC Coupe|CLE)$"),
+    (MB, "h", (1990, 2000), (190, 400), (2022, 2027), None, "M254 (гібрид)", r"^(C-Class|E-Class|GLC|GLC Coupe|CLE)$"),
+    (MB, "p", (1990, 1995), (300, 425), (2019, 2027), "T", "M139 (AMG 2.0)", r"^(A-Class|CLA|GLA|GLB|CLA Shooting Brake)$"),
+    (MB, "p", (1990, 1995), (400, 480), (2022, 2027), "T", "M139 (AMG 2.0)", r"^(C-Class|GLC|GLC Coupe|SL|CLE)$"),
+    (MB, "h", (2995, 3000), (360, 450), (2017, 2027), None, "M256 (EQ Boost)", None),
+    (MB, "p", (5975, 5990), (367, 630), (1999, 2015), None, "M137/M275 V12", None),
+    # Fiat group, Chrysler
+    (FCA, "p", (1365, 1370), (73, 80), (2005, 2027), "N", "1.4 FIRE 8V", None),
+    (FCA, "p", (1365, 1370), (90, 100), (2005, 2027), "N", "1.4 FIRE 16V", None),
+    (FCA, "p", (1365, 1370), (120, 180), (2007, 2027), "T", "1.4 T-Jet/MultiAir (FIRE)", None),
+    (FCA, "d", (1595, 1600), (90, 130), (2008, 2027), None, "1.6 MultiJet", None),
+    (FCA, "d", (1905, 1912), (80, 150), (1997, 2011), None, "1.9 JTD/MultiJet", None),
+    (FCA, "d", (1955, 1960), (135, 170), (2009, 2027), None, "2.0 MultiJet II", None),
+    (FCA, "d", (2385, 2390), (130, 210), (1997, 2012), None, "2.4 JTD (5-cyl)", None),
+    (("Fiat",), "p", (995, 1000), (65, 72), (2019, 2027), "N", "FireFly 1.0 (GSE)", None),
+    (("Fiat", "Jeep"), "p", (995, 1000), (100, 125), (2018, 2027), "T", "FireFly 1.0 T3 (GSE)", None),
+    (FCA, "p", (2425, 2432), (140, 155), (1995, 2010), "N", "2.4 DOHC (Chrysler EDZ)", None),
+    (FCA, "p", (2425, 2432), (215, 235), (2003, 2010), "T", "2.4 Turbo (Chrysler EDT)", None),
+    (FCA, "p", (2355, 2362), (168, 180), (2006, 2020), "N", "2.4 World Engine (GEMA)", None),
+    (FCA, "p", (2355, 2362), (280, 310), (2007, 2012), "T", "2.4 Turbo (GEMA)", None),
+    (FCA, "d", (2765, 2780), (150, 200), (2001, 2020), None, "2.8 CRD (VM R428)", None),
+    (("Saab",), "p", (2285, 2295), (145, 260), (1990, 2010), None, "B234/B235 (2.3)", None),
+    (("Saab",), "p", (1983, 1987), (129, 210), (1993, 2010), None, "B204/B205 (2.0)", None),
+    # Toyota, Lexus
+    (TOY, "p", (3440, 3446), (380, 440), (2017, 2027), "T", "V35A-FTS (3.4 V6 TT)", None),
+    (TOY, "h", (1985, 1990), (150, 230), (2018, 2027), None, "M20A-FXS", None),
+    (TOY, "p", (1995, 2000), (230, 250), (2014, 2021), "T", "8AR-FTS (2.0 Turbo)", None),
+    (("Toyota", "Subaru", "Scion"), "p", (1995, 2000), (197, 210), (2012, 2021), "N", "FA20 (2.0 boxer)", r"^(86|GT86|BRZ|FR-S)$"),
+    (TOY, "p", (1995, 2000), (125, 140), (1986, 2001), "N", "3S-FE", None),
+    (TOY, "p", (1995, 2000), (150, 200), (1986, 2005), "N", "3S-GE", None),
+    (TOY, "p", (1995, 2000), (220, 260), (1986, 1999), "T", "3S-GTE", None),
+    (TOY, "p", (1985, 1990), (130, 160), (1988, 2005), "N", "1G-FE (2.0 I6)", None),
+    (TOY, "p", (1330, 1335), (74, 90), (1989, 2000), "N", "4E-FE", None),
+    (("Toyota", "Daihatsu"), "p", (995, 999), (65, 72), (2004, 2027), "N", "1KR-FE", None),
+    (TOY, "d", (1990, 1996), (90, 116), (1999, 2009), None, "1CD-FTV (2.0 D-4D)", None),
+    (TOY, "d", (1360, 1365), (68, 90), (2001, 2019), None, "1ND-TV (1.4 D-4D)", None),
+    (TOY, "p", (1585, 1590), (100, 116), (1987, 2001), "N", "4A-FE", None),
+    (("Toyota", "Lexus", "Pontiac"), "p", (1794, 1796), (120, 143), (1997, 2009), "N", "1ZZ-FE", r"^(?!(Solstice|G5|G6)$)"),
+    (("Toyota", "Lotus"), "p", (1795, 1796), (165, 260), (1999, 2012), None, "2ZZ-GE", r"^(Celica|Corolla|Matrix|Elise|Exige|Europa|2-Eleven)"),
+    (TOY, "p", (2360, 2365), (130, 151), (2000, 2013), "N", "2AZ-FE", None),
+    (TOY, "p", (2996, 2998), (275, 330), (1991, 2002), "T", "2JZ-GTE", None),
+    (TOY, "p", (1195, 1200), (114, 116), (2015, 2027), "T", "8NR-FTS (1.2 Turbo)", None),
+    # Honda, Acura
+    (HON, "p", (1995, 2000), (235, 250), (1999, 2009), "N", "F20C", r"^S2000$"),
+    (HON, "p", (1335, 1345), (80, 100), (2001, 2014), "N", "L13A", None),
+    (HON, "p", (2155, 2160), (130, 150), (1990, 1998), "N", "F22B", None),
+    (HON, "p", (2155, 2160), (180, 220), (1991, 2001), "N", "H22A", None),
+    (HON, "h", (1990, 2000), (140, 215), (2013, 2027), None, "LFA/LFB (2.0 i-MMD)", None),
+    (("Acura",), "p", (3470, 3475), (240, 315), (1998, 2020), "N", "J35", None),
+    (HON, "p", (3200, 3215), (220, 290), (1997, 2009), "N", "J32", None),
+    # Mazda
+    (("Mazda",), "p", (2255, 2262), (148, 170), (2002, 2014), "N", "L3 (MZR 2.3)", None),
+    (("Mazda",), "p", (2255, 2262), (238, 265), (2005, 2013), "T", "L3-VDT (MZR 2.3 DISI Turbo)", None),
+    (("Mazda",), "p", (1345, 1350), (73, 92), (2002, 2016), "N", "ZJ-VE (MZR 1.3)", None),
+    (("Mazda",), "p", (1835, 1840), (110, 146), (1989, 2005), "N", "BP/FP (1.8)", None),
+    (("Mazda",), "d", (2180, 2185), (110, 190), (2008, 2013), None, "R2 (MZR-CD 2.2)", None),
+    # Mitsubishi, Subaru
+    (("Mitsubishi",), "p", (1995, 2000), (240, 300), (2007, 2016), "T", "4B11T", None),
+    (("Mitsubishi",), "p", (1830, 1836), (110, 165), (1991, 2004), None, "4G93", None),
+    (("Mitsubishi",), "p", (1580, 1586), (95, 105), (2002, 2012), "N", "4G18", None),
+    (("Subaru",), "p", (1990, 1995), (200, 310), (1989, 2014), "T", "EJ20 Turbo", None),
+    (("Subaru",), "p", (1997, 1999), (240, 300), (2012, 2021), "T", "FA20DIT (2.0 boxer turbo)", None),
+    # Nissan, Infiniti, Renault, Dacia
+    (NIS, "p", (1765, 1772), (110, 128), (1999, 2008), "N", "QG18DE", None),
+    (NIS, "p", (1795, 1800), (128, 132), (2012, 2027), "N", "MRA8DE", None),
+    (NIS, "p", (1495, 1500), (105, 112), (2004, 2027), "N", "HR15DE", None),
+    (NIS, "p", (1495, 1499), (88, 104), (1999, 2006), "N", "QG15DE", None),
+    (NIS, "p", (2985, 2990), (180, 235), (1994, 2005), "N", "VQ30DE", None),
+    (NIS, "p", (2995, 3000), (300, 405), (2016, 2027), "T", "VR30DDTT", None),
+    (REN, "p", (995, 1000), (65, 75), (2014, 2027), "N", "H4D (SCe 1.0)", None),
+    (REN, "p", (1780, 1786), (110, 122), (1995, 2003), "N", "F4P (1.8 16V)", None),
+    (REN, "p", (1780, 1786), (88, 108), (1991, 2001), "N", "F3P (1.8 8V)", None),
+    (REN, "p", (1995, 2000), (110, 116), (1992, 2003), "N", "F3R (2.0 8V)", None),
+    # Smaller brands
+    (("Daihatsu",), "p", (655, 660), (40, 68), (1990, 2005), None, "EF (0.66 kei)", None),
+    (("Daihatsu",), "p", (655, 660), (40, 68), (2006, 2027), None, "KF (0.66 kei)", None),
+    (("Smart",), "p", (995, 1000), (60, 102), (2007, 2014), None, "3B21 (Mitsubishi 1.0)", None),
+    (("Smart",), "p", (995, 1000), (60, 75), (2014, 2020), "N", "H4D (Renault SCe 1.0)", None),
+    (("Lada",), "p", (1595, 1600), (80, 82), (2004, 2020), "N", "ВАЗ-11183 (1.6 8V)", None),
+    (("Lada",), "p", (1595, 1600), (87, 87), (2014, 2027), "N", "ВАЗ-11186 (1.6 8V)", None),
+    (("Lada",), "p", (1595, 1600), (97, 98), (2007, 2020), "N", "ВАЗ-21126 (1.6 16V)", None),
+    (("Lada",), "p", (1595, 1600), (106, 106), (2013, 2027), "N", "ВАЗ-21127 (1.6 16V)", None),
+    (("Chery",), "p", (1595, 1600), (115, 130), (2006, 2020), "N", "SQR481 (ACTECO 1.6)", None),
+    (("Chery",), "p", (1970, 1972), (125, 140), (2006, 2020), "N", "SQR484 (ACTECO 2.0)", None),
+    (("MG",), "p", (1495, 1500), (150, 182), (2017, 2027), "T", "15S4C (SAIC 1.5T)", None),
+    (("MG",), "p", (1495, 1500), (100, 120), (2012, 2027), "N", "NSE 1.5 (SAIC)", None),
+    (("Geely",), "p", (1495, 1500), (90, 110), (2009, 2027), "N", "JL4G15 (1.5)", None),
+    (("Changan",), "p", (1490, 1500), (150, 190), (2017, 2027), "T", "Blue Whale 1.5T (JL473ZQ)", None),
+    (("SsangYong",), "d", (1995, 2000), (140, 156), (2005, 2012), None, "D20DT (2.0 Xdi)", None),
+    (("SsangYong",), "d", (1995, 2000), (149, 178), (2011, 2018), None, "D20DTR (e-XDi 2.0)", None),
+    (("Proton",), "p", (1595, 1600), (105, 112), (2004, 2020), "N", "CamPro S4PH (1.6)", None),
+    (("Ferrari",), "p", (3850, 3905), (550, 730), (2014, 2027), "T", "F154 (3.9 V8 Twin-Turbo)", None),
+    (("Lotus", "MG", "Rover"), "p", (1795, 1796), (118, 192), (1996, 2005), "N", "Rover K-Series 1.8", None),
+]
+
+CHR = ("Chrysler", "Dodge", "Plymouth", "Jeep")
+R += [
+    # second pass over the largest remaining gaps
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (130, 136), (1994, 2003), "N", "X20XEV (Ecotec 2.0 16V)", None),
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (190, 240), (2001, 2010), "T", "Z20LET/Z20LEH (2.0 Turbo)", None),
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (220, 250), (2009, 2016), "T", "A20NHT (2.0 Turbo)", None),
+    (("Opel", "Vauxhall"), "p", (1995, 2000), (230, 260), (2017, 2022), "T", "2.0 Ecotec Turbo (LTG)", None),
+    (GM, "p", (1995, 2000), (228, 276), (2012, 2027), "T", "2.0 Ecotec Turbo (LTG)", r"^(ATS|CTS|CT4|CT5|XT4|XT5|XT6|Malibu|Camaro|Regal|Envision|Equinox|Traverse|Blazer|Terrain|Acadia)$"),
+    (("Opel", "Vauxhall"), "p", (1595, 1600), (71, 85), (1990, 2005), "N", "1.6 8V (C16NZ/X16SZR/Z16SE)", None),
+    (("Opel", "Vauxhall"), "p", (1195, 1200), (65, 80), (1997, 2010), "N", "Z12XE (Ecotec 1.2)", None),
+    (("Opel",), "p", (1195, 1200), (75, 136), (2017, 2018), None, "EB2 (1.2 PureTech)", r"^(Crossland|Crossland X|Grandland|Grandland X)$"),
+    (("Opel", "Vauxhall"), "p", (1385, 1392), (58, 62), (1988, 2001), "N", "C14NZ/X14SZ (1.4 8V)", None),
+    (("Opel", "Vauxhall"), "p", (1385, 1392), (82, 90), (1993, 2001), "N", "X14XE/C14SE (1.4)", None),
+    (("Opel", "Vauxhall"), "p", (2195, 2200), (136, 147), (1995, 1999), "N", "X22XE (Ecotec 2.2)", None),
+    (("Opel", "Vauxhall"), "p", (2195, 2200), (150, 155), (2003, 2010), "N", "Z22YH (2.2 Direct)", None),
+    (("Opel", "Vauxhall"), "d", (1680, 1690), (57, 82), (1988, 2004), None, "1.7 D/TD (17D/Isuzu 4EE1)", None),
+    (("Opel", "Vauxhall"), "d", (1955, 1960), (110, 130), (2008, 2016), None, "A20DTH (2.0 CDTI)", None),
+    (("Opel", "Vauxhall"), "d", (1955, 1960), (160, 215), (2017, 2022), None, "B20DTH (2.0 CDTI)", None),
+    (VAG, "d", (1960, 1970), (68, 75), (2004, 2011), None, "2.0 SDI (EA188)", None),
+    (VAG, "d", (1960, 1970), (84, 180), (2009, 2015), None, "EA189", r"^(Transporter|Multivan|Caravelle|California|Amarok|Crafter)$"),
+    (VAG, "d", (1960, 1970), (120, 190), (2007, 2008), None, "EA189", r"^(A4|A5|Q5|A4 Allroad|Q3)$"),
+    (VAG, "d", (2960, 2970), (240, 320), (2010, 2010), None, "3.0 TDI V6 (EA897)", r"^(A7|A8)$"),
+    (VAG, "p", (1980, 1990), (114, 122), (2005, 2018), "N", "2.0 8V (EA113)", None),
+    (VAG, "p", (1385, 1395), (55, 64), (1990, 2005), "N", "1.4 8V (EA111)", None),
+    (VAG, "p", (1385, 1395), (75, 105), (1996, 2010), "N", "1.4 16V (EA111)", None),
+    (VAG, "p", (1495, 1500), (114, 176), (2017, 2027), "T", "1.5 TSI (EA211 evo)", None),
+    (VAG, "p", (2220, 2230), (160, 170), (1988, 1995), "N", "2.2 5-cyl (EA828)", None),
+    (VAG, "p", (2220, 2230), (200, 320), (1988, 1997), "T", "2.2 20V Turbo 5-cyl (AAN/ABY/ADU)", None),
+    (VAG + ("Lamborghini",), "p", (5200, 5210), (430, 650), (2006, 2027), None, "5.2 V10 FSI", None),
+    (("Porsche",), "p", (3795, 3800), (385, 430), (2008, 2019), "N", "9A1 3.8", r"^(911|Cayman|Boxster|718)"),
+    (("Porsche",), "p", (3795, 3800), (500, 580), (2009, 2019), "T", "9A1 3.8 Turbo", r"^911"),
+    (("McLaren",), "p", (3795, 3800), (540, 660), (2011, 2021), "T", "M838T (3.8 V8 TT)", None),
+    (("McLaren",), "p", (3990, 3999), (620, 830), (2017, 2027), "T", "M840T (4.0 V8 TT)", None),
+    (("Aston Martin",), "p", (5200, 5210), (600, 840), (2016, 2027), "T", "AE31 (5.2 V12 TT)", None),
+    (BMW, "d", (1990, 2000), (116, 224), (2014, 2014), None, "N47", r"^(1 Series|2 Series|3 Series|4 Series|5 Series|X3|X4)$"),
+    (BMW, "d", (1990, 2000), (116, 231), (2014, 2014), None, "B47", r"^(2 Series Active Tourer|2 Series Gran Tourer)$"),
+    (BMW, "h", (1995, 2000), (180, 330), (2015, 2027), None, "B48 (гібрид)", None),
+    (BMW, "p", (1890, 1900), (100, 120), (1991, 2001), "N", "M43B19", None),
+    (BMW, "p", (1890, 1900), (138, 142), (1996, 2000), "N", "M44B19", None),
+    (BMW, "p", (2490, 2500), (189, 195), (1990, 1995), "N", "M50B25", None),
+    (BMW, "d", (2495, 2500), (113, 145), (1990, 2000), None, "M51 (2.5 TD/TDS)", None),
+    (BMW, "p", (2975, 2985), (405, 430), (2018, 2021), "T", "S55", r"^M2"),
+    (BMW, "p", (2970, 2980), (224, 235), (1997, 1999), None, "M54B30", None),
+    (("Mini",), "d", (1595, 1600), (90, 122), (2007, 2010), None, "DV6 (PSA 1.6 HDi)", None),
+    (("Mini",), "d", (1590, 1600), (90, 122), (2011, 2015), None, "N47D16", None),
+    (("Mitsubishi",), "p", (1995, 2000), (109, 145), (1990, 2003), "N", "4G63 (2.0)", r"^(Eclipse|Galant|Space Runner|Space Wagon|Chariot|RVR|Outlander|Airtrek)$"),
+    (FORD + ("Mercury",), "d", (1750, 1755), (60, 90), (1986, 1999), None, "1.8 D/TD (Endura-D)", None),
+    (FORD, "d", (1750, 1755), (75, 99), (2000, 2012), None, "1.8 TDCi (Lynx)", None),
+    (FORD, "d", (1995, 2000), (170, 210), (2014, 2018), None, "2.0 TDCi (Duratorq DW10)", None),
+    (FORD, "p", (1995, 2000), (98, 105), (1986, 1995), "N", "2.0 OHC (Pinto)", None),
+    (FORD, "p", (1995, 2000), (115, 150), (1989, 2000), "N", "2.0 DOHC (Ford I4 DOHC)", r"^(Sierra|Scorpio|Granada|Galaxy|Transit|Escort)$"),
+    (FORD + ("Mazda",), "p", (1385, 1390), (75, 105), (1995, 2014), "N", "1.4 Zetec-SE/Duratec (Sigma)", r"^(?!(323|Familia|Protege|Demio)$)"),
+    (FORD, "p", (995, 1000), (150, 170), (2019, 2027), "T", "1.0 EcoBoost (Fox)", None),
+    (FORD + ("Lincoln", "Mercury"), "h", (2485, 2495), (170, 250), (2008, 2027), None, "2.5 Duratec Atkinson (гібрид)", None),
+    (("Lincoln",), "p", (1995, 2000), (230, 255), (2013, 2027), "T", "2.0 EcoBoost", None),
+    (("Lincoln",), "p", (3495, 3500), (360, 460), (2009, 2027), "T", "3.5 EcoBoost", None),
+    (("Lincoln",), "p", (3495, 3500), (260, 300), (2006, 2020), "N", "3.5 Duratec 35 (Cyclone)", None),
+    (("Volvo",), "p", (1995, 2000), (145, 145), (2004, 2012), "N", "B4204S3 (Ford Duratec 2.0)", None),
+    (("Volvo",), "p", (1995, 2000), (203, 245), (2010, 2016), "T", "B4204T (2.0 EcoBoost)", None),
+    (("Volvo",), "p", (1980, 1986), (126, 165), (1992, 2012), "N", "B5204S (2.0 5-cyl)", None),
+    (("Volvo",), "p", (1980, 1986), (179, 226), (1992, 2012), "T", "B5204T (2.0T 5-cyl)", None),
+    (("Volvo",), "d", (1980, 1990), (136, 181), (2006, 2009), None, "D5204T", None),
+    (NIS, "p", (5550, 5555), (300, 430), (2003, 2027), "N", "VK56DE/VK56VD", None),
+    (NIS, "p", (2385, 2390), (100, 160), (1988, 2004), "N", "KA24E/KA24DE", None),
+    (NIS, "p", (2955, 2965), (145, 300), (1984, 1999), None, "VG30 (3.0 V6)", None),
+    (NIS, "p", (995, 1000), (100, 117), (2017, 2027), "T", "HR10DDT (1.0 DIG-T)", None),
+    (("Mazda",), "d", (1995, 2000), (75, 143), (1990, 2010), None, "RF (2.0 D/MZR-CD)", None),
+    (("Mazda",), "p", (1595, 1600), (84, 110), (1989, 2003), "N", "B6/ZM (1.6)", None),
+    (("Daihatsu",), "p", (1585, 1592), (85, 106), (1988, 2000), "N", "HD-E (1.6)", None),
+    (("Daihatsu",), "p", (1295, 1300), (85, 105), (1997, 2010), "N", "K3-VE (1.3)", None),
+    (("Kia",), "p", (1995, 2000), (125, 145), (1993, 2003), "N", "FE/T8D (2.0)", r"^(Clarus|Credos|Retona|Sportage|Carens|Joice|Shuma)$"),
+    (REN, "d", (1865, 1875), (55, 90), (1988, 2002), None, "F8Q (1.9 D/dT)", None),
+    (REN, "d", (2185, 2190), (113, 116), (1994, 2001), None, "G8T (2.2 dT)", None),
+    (REN, "d", (2185, 2190), (130, 150), (2000, 2008), None, "G9T (2.2 dCi)", None),
+    (REN, "p", (1990, 1998), (100, 122), (1984, 1998), "N", "J7R (2.0 8V)", None),
+    (REN, "p", (1990, 1998), (136, 150), (1993, 2001), "N", "N7Q (2.0 16V)", None),
+    (REN, "p", (1995, 2000), (165, 205), (1998, 2013), "N", "F4R (RS)", None),
+    (REN, "p", (1995, 2000), (140, 150), (1993, 1999), "N", "F7R (2.0 16V)", None),
+    (REN, "p", (1385, 1395), (55, 62), (1988, 1998), "N", "C3J/E7J (1.4 8V)", None),
+    (REN, "p", (1385, 1395), (73, 76), (1999, 2012), "N", "K7J (1.4 8V)", None),
+    (REN, "p", (1385, 1395), (78, 82), (1993, 2000), "N", "E7J", None),
+    (("SsangYong",), "p", (1495, 1500), (135, 170), (2019, 2027), "T", "G15DF (1.5 T-GDi)", None),
+    (("SsangYong",), "d", (2155, 2160), (178, 205), (2015, 2027), None, "D22DTR (e-XDi 2.2)", None),
+    (("SsangYong",), "p", (2290, 2300), (140, 150), (1996, 2012), "N", "E23 (MB M161)", None),
+    (("Subaru",), "p", (2455, 2460), (150, 165), (1995, 2012), "N", "EJ25", None),
+    (("Subaru",), "p", (2385, 2390), (228, 280), (2018, 2027), None, "FA24 (2.4 boxer)", None),
+    (("Subaru",), "d", (1995, 2000), (145, 151), (2008, 2020), None, "EE20 (2.0D boxer)", None),
+    (CHR, "p", (3295, 3305), (145, 185), (1990, 2011), "N", "3.3 V6 (EGA)", None),
+    (CHR, "p", (3515, 3520), (210, 260), (1993, 2010), "N", "3.5 V6 (EGJ/EGG)", None),
+    (CHR, "p", (3775, 3780), (150, 220), (1990, 2011), "N", "3.8 V6 (EGH)", None),
+    (CHR, "p", (1995, 1998), (130, 150), (1994, 2005), "N", "2.0 (Chrysler ECB/ECC)", None),
+    (("Jeep",), "p", (2460, 2470), (100, 135), (1984, 2002), "N", "AMC 2.5 I4", None),
+    (GM, "p", (3345, 3355), (160, 215), (1991, 2006), "N", "3.4 V6 (60°, LA1/L32)", None),
+    (GM, "p", (6160, 6165), (400, 440), (2005, 2016), "N", "LS3 6.2 V8", None),
+    (GM, "p", (6160, 6165), (450, 500), (2014, 2027), "N", "LT1 6.2 V8", None),
+    (GM, "p", (6160, 6165), (556, 660), (2009, 2027), None, "LSA/LT4 6.2 V8 (компресор)", None),
+    (("Cadillac",), "p", (1995, 2000), (175, 210), (2006, 2010), "T", "B207 (GM Ecotec)", r"^BLS$"),
+    (MB, "p", (3495, 3500), (245, 245), (2004, 2011), "N", "M272", None),
+    (MB, "p", (2290, 2300), (140, 150), (1993, 2001), "N", "M111 (2.3)", None),
+    (MB, "p", (2290, 2300), (190, 200), (1996, 2002), None, "M111 Kompressor (2.3)", None),
+    (MB, "d", (2495, 2500), (83, 95), (1988, 2002), None, "OM602 (2.5 D)", None),
+    (MB, "d", (2495, 2500), (113, 150), (1993, 2001), None, "OM605 (2.5 TD)", None),
+    (MB, "d", (1990, 1995), (160, 270), (2020, 2027), None, "OM654M", None),
+    (MB, "d", (1685, 1690), (60, 95), (1997, 2005), None, "OM668 (1.7 CDI)", None),
+    (MB, "p", (1990, 1995), (355, 385), (2013, 2018), "T", "M133 (AMG 2.0)", None),
+    (("Alfa Romeo", "Lancia"), "p", (2955, 2962), (180, 235), (1987, 2005), None, "Busso V6 3.0", None),
+    (PSA, "p", (2945, 2950), (190, 215), (1996, 2012), "N", "ES9 (3.0 V6)", None),
+    (PSA, "d", (1900, 1910), (64, 92), (1986, 2003), None, "XUD9 (1.9 D/TD)", None),
+    (("Fiat", "Lancia"), "p", (1745, 1750), (110, 140), (1995, 2020), "N", "1.8 16V (Fiat Torque/E.torQ)", None),
+    (("Alfa Romeo",), "p", (1745, 1750), (140, 144), (1995, 2010), "N", "1.8 Twin Spark", None),
+    (FCA, "p", (1330, 1335), (100, 110), (2016, 2027), "N", "FireFly 1.3 (GSE)", None),
+    (FCA, "p", (1330, 1335), (145, 190), (2018, 2027), "T", "FireFly 1.3 T4 (GSE)", None),
+    (FCA, "p", (870, 880), (80, 106), (2010, 2027), None, "TwinAir 0.9", None),
+    (TOY, "p", (3455, 3460), (306, 320), (2005, 2021), None, "2GR-FSE", r"^(?!ES$)"),
+    (TOY, "h", (3455, 3460), (229, 410), (2005, 2027), None, "2GR-FSE/FXS (гібрид)", None),
+    (TOY, "p", (3455, 3460), (295, 305), (2015, 2016), None, "2GR-FKS", None),
+    (TOY, "d", (2390, 2395), (145, 152), (2015, 2027), None, "2GD-FTV (2.4 D-4D)", None),
+    (("Lotus",), "p", (3455, 3460), (270, 440), (2009, 2027), None, "Toyota 2GR-FE (3.5 V6)", None),
+    (("Smart",), "p", (595, 700), (45, 105), (1998, 2007), None, "M160 (0.6/0.7 turbo)", None),
+    (("Perodua",), "p", (995, 999), (65, 70), (2005, 2027), "N", "1KR-VE", None),
+    (("Changan",), "p", (1995, 2000), (225, 240), (2017, 2027), "T", "Blue Whale 2.0T (JL486ZQ)", None),
+    (("Isuzu",), "d", (2995, 3000), (130, 195), (2004, 2027), None, "4JJ1 (3.0)", None),
+    (("Isuzu",), "d", (2995, 3000), (155, 165), (1998, 2003), None, "4JX1 (3.0)", None),
+    (("Isuzu",), "p", (3160, 3170), (170, 220), (1990, 2004), None, "6VD1/6VE1 (3.2 V6)", None),
+    (("Suzuki",), "p", (1460, 1465), (100, 106), (2014, 2027), "N", "K15B", None),
+    (("Tata",), "p", (1195, 1200), (84, 90), (2014, 2027), "N", "Revotron 1.2", None),
+    (("Tata",), "p", (1195, 1200), (105, 125), (2016, 2027), "T", "Revotron 1.2T", None),
+    (("Tata",), "d", (2175, 2185), (138, 160), (2005, 2020), None, "2.2 VARICOR/DICOR", None),
+]
+
+GROUPS = [VAG, TOY, HK, REN, NIS, PSA, ("Opel", "Vauxhall", "Holden"), ("Ford", "Mercury", "Lincoln"), HON,
+          ("BMW", "Mini"), ("Fiat", "Alfa Romeo", "Lancia"), ("Chrysler", "Dodge", "Jeep", "Ram")]
+
+
+def group_of(brand):
+    for g in GROUPS:
+        if brand in g:
+            return g[0]
+    return brand
+
+
+def same_engine(a, b):
+    """The same engine in another entry of the group: displacement, power, torque and era all agree."""
+    if a["fuel"] != b["fuel"] or abs(a["displacement"] - b["displacement"]) > 6:
+        return False
+    if abs(a["hp"] - b["hp"]) > max(2, 0.02 * a["hp"]) or abs(a["year_from"] - b["year_from"]) > 2:
+        return False
+    return not (a.get("torque") and b.get("torque") and abs(a["torque"] - b["torque"]) > 0.08 * a["torque"])
+
+
+def fits_family(row, code):
+    """A code from the table is only carried over within the makes and years its rules allow."""
+    rules = [x for x in R if x[6] == code]
+    return not rules or any(row["brand"] in x[0] and x[4][0] <= row["year_from"] <= x[4][1] for x in rules)
+
+
+def from_siblings(rows):
+    """Second pass: an entry gets the code that every matching entry of the same make group already carries."""
+    known = {}
+    for r in rows:
+        if r.get("engine_code") and r.get("displacement") and r.get("hp") and r.get("year_from"):
+            known.setdefault((group_of(r["brand"]), r["fuel"]), []).append(r)
+    found = {}
+    for i, r in enumerate(rows):
+        if r.get("engine_code") or not (r.get("displacement") and r.get("hp") and r.get("year_from")) or r["fuel"] == "electric":
+            continue
+        codes = {k["engine_code"] for k in known.get((group_of(r["brand"]), r["fuel"]), []) if same_engine(r, k)}
+        if len(codes) == 1 and fits_family(r, code := codes.pop()):
+            found[i] = code
+    for i, code in found.items():
+        rows[i]["engine_code"] = code
+    return len(found)
+
 def turbo(row):
     if row["fuel"] != "petrol" or not row.get("torque") or not row.get("displacement"):
         return None
@@ -487,6 +866,7 @@ def main():
             stats["filled"] += 1
         elif n > 1:
             stats["ambiguous"] += 1
+    stats["from_siblings"] = from_siblings(rows)
     print(dict(stats), "of", len(rows))
     if "--dry" not in sys.argv:
         with open(path, "w", encoding="utf-8") as f:

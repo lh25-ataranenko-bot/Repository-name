@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from ..models import CarModel, CarPhoto, Generation, Modification, Review
 from ..config import get_settings
 from .calc import Car, Env, cost_per_100km, real_range_km, running_per_year, tco
-from .estimates import estimate_running_costs
+from .estimates import estimate_running_costs, estimate_weights
 from .scoring import compute_scores
 from ..years import span, this_year
 
@@ -61,6 +61,7 @@ def load_cars(db: Session) -> list[Car]:
                       "license": LICENSES.get(p.license, p.license), "source_url": p.source_url} if p else None
     # yearly maintenance and repairs estimated by class where the catalogue has no data (see estimates.py)
     estimate_running_costs(cars)
+    estimate_weights(cars)  # curb weight from the same generation, model or body size where it is missing
     hide = not get_settings().show_prices
     for c in cars:
         c.setdefault("estimated", [])
@@ -126,7 +127,9 @@ def _est(c: Car, field: str) -> str | None:
     v = c.get(field)
     if v is None:
         return None
-    return f"≈ {fmt_num(v, 0)} (оцінка за класом)" if field in c.get("estimated", []) else fmt_num(v, 0)
+    if field not in c.get("estimated", []):
+        return fmt_num(v, 0)
+    return f"≈ {fmt_num(v, 0)} (оцінка {c['weight_basis']})" if field == "weight" else f"≈ {fmt_num(v, 0)} (оцінка за класом)"
 
 
 Row = tuple[str, Callable[[Car], Any], dict[str, Any]]
@@ -160,8 +163,8 @@ ROWS: list[tuple[str, list[Row]]] = [
         ("Колісна база, мм", lambda c: c["wheelbase"], {"num": 0, "best": "max"}),
         ("Кліренс, мм", lambda c: c["clearance"], {"num": 0, "best": "max"}),
         ("Багажник, л", lambda c: c["trunk"], {"num": 0, "best": "max"}),
-        ("Споряджена маса, кг", lambda c: c.get("weight"), {"num": 0}),
-        ("Маса на 1 к.с., кг", lambda c: round(c["weight"] / c["hp"], 1) if c.get("weight") and c.get("hp") else None,
+        ("Споряджена маса, кг", lambda c: _est(c, "weight"), {}),
+        ("Маса на 1 к.с., кг", lambda c: round(c["weight"] / c["hp"], 1) if c.get("weight") and c.get("hp") and "weight" not in c["estimated"] else None,
          {"num": 1, "best": "min"}),
     ]),
     ("Безпека і комфорт", [

@@ -210,3 +210,37 @@ def test_every_entry_has_engine_or_gearbox_faults():
     from pathlib import Path
     rows = json.loads((Path(__file__).parents[1] / "app/seed/cars.json").read_text(encoding="utf-8"))
     assert all(r["issues"] for r in rows)
+
+
+def test_ncap_ratings_are_plausible():
+    # a rating belongs to the generation (its first versions included), but cannot come years after it ended
+    last = {}
+    for c in CARS:
+        key = (c["brand"], c["model"], c["generation"])
+        last[key] = max(last.get(key, 0), c["year_to"] or max_year())
+    for c in CARS:
+        if c["ncap_year"] is not None:
+            assert 0 <= c["ncap"] <= 5, c["slug"]
+            assert 1997 <= c["ncap_year"] <= last[(c["brand"], c["model"], c["generation"])] + 1, c["slug"]
+
+
+def test_ncap_import_prefers_the_rating_in_force_for_each_version(tmp_path):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/catalog"))
+    import ncap_import
+
+    row = dict(brand="Volkswagen", model="T-Cross", generation="C1", ncap=None, ncap_year=None, status="partial")
+    cars = [dict(row, slug="old", year_from=2019, year_to=2023), dict(row, slug="new", year_from=2024, year_to=None),
+            dict(row, slug="kept", year_from=2019, year_to=2023, status="verified", ncap=4, ncap_year=2019)]
+    (tmp_path / "cars.json").write_text(json.dumps(cars))
+    url = "https://www.euroncap.com/assessments/volkswagen/t-cross/"
+    (tmp_path / "ncap.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"url": url + "0700/", "title": "VW T-Cross", "year": "2019", "stars": "5"},
+        {"url": url + "1200/", "title": "VW T-Cross", "year": "2025", "stars": "3"},
+        {"url": url + "1200sp/", "title": "VW T-Cross", "year": "2025", "stars": "4"},  # optional safety pack
+    ]))
+    sys.argv = ["ncap_import.py", str(tmp_path / "cars.json"), str(tmp_path / "ncap.jsonl"), "--write"]
+    ncap_import.main()
+    out = {c["slug"]: (c["ncap"], c["ncap_year"]) for c in json.loads((tmp_path / "cars.json").read_text())}
+    assert out == {"old": (5, 2019), "new": (3, 2025), "kept": (4, 2019)}

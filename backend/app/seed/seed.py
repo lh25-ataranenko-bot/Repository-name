@@ -140,9 +140,9 @@ def merge_alias(current: str | None, extra: str | None) -> str | None:
 NEW_FIELDS = ("weight", "engine_code")
 
 
-# Estimates the demo data recomputes (engine and gearbox faults, reliability); they follow the demo data while the
-# entry is an untouched demo one.
-ESTIMATES = ("reliability", "reliability_confidence")
+# Values the demo data recomputes (engine and gearbox faults, reliability; Euro NCAP stars matched from the official
+# results); they follow the demo data while the entry is an untouched demo one.
+ESTIMATES = ("reliability", "reliability_confidence", "ncap", "ncap_year")
 
 
 def fill_new_fields(mod: Modification, row: dict, edited: set[int]) -> bool:
