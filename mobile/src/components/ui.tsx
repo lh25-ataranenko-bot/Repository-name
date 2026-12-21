@@ -4,12 +4,12 @@ import {
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { API_BASE } from "@/lib/api";
-import { ART, carArt, type ArtShape } from "@/lib/carArt";
+import { ART, ART_THEME, carArt, type ArtShape } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { seriesColor, useTheme } from "@/lib/theme";
+import { seriesColor, useIsDark, useTheme } from "@/lib/theme";
 import type { Scores } from "@/lib/types";
 
 /* ---------- text ---------- */
@@ -157,15 +157,20 @@ function drawArt(s: ArtShape, i: number): ReactNode {
 }
 
 /** The AutoWise picture of a car without a licensed photo: its body type, the make's emblem and the model on the plate. */
-export function CarArt({ body, brand, model, logo, width = 120 }: { body: string; brand: string; model: string; logo?: string | null; width?: number }) {
+export function CarArt({ body, brand, model, logo, logoDark, width = 120 }: { body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; width?: number }) {
+  const theme = useIsDark() ? "dark" : "light";
+  const p = ART_THEME[theme];
   return (
     <Svg width={width} height={(width * ART.h) / ART.w} viewBox={`0 0 ${ART.w} ${ART.h}`} accessibilityLabel={`${brand} ${model}`}>
       <Defs>
         <LinearGradient id="artbg" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#ffffff" /><Stop offset="0.65" stopColor="#f1f3f6" /><Stop offset="1" stopColor="#e3e7ec" />
+          <Stop offset="0" stopColor={p.bg[0]} /><Stop offset="0.65" stopColor={p.bg[1]} /><Stop offset="1" stopColor={p.bg[2]} />
         </LinearGradient>
+        <RadialGradient id="arthalo" cx="0.5" cy="0.45" r="0.55">
+          <Stop offset="0" stopColor="#ffffff" stopOpacity={p.halo} /><Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+        </RadialGradient>
       </Defs>
-      {carArt({ body, brand, model, logo, base: API_BASE }).map(drawArt)}
+      {carArt({ body, brand, model, logo, logoDark, base: API_BASE, ink: p.ink, theme }).map(drawArt)}
     </Svg>
   );
 }

@@ -63,7 +63,7 @@ export default async function CarPage({ params, searchParams }: {
       </div>
       <div className="split">
         <div className="stack">
-          <Gallery slug={c.slug} body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} alt={nameOf(c)} />
+          <Gallery slug={c.slug} body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} alt={nameOf(c)} />
           <div className="row">{c.market && <span className={`mkt mkt-${c.market}`}>Ринок: {MARKET_OF[c.market]}</span>}<span className="small muted">Джерело: {c.source ?? "—"} · оновлено {c.updated_at ?? "—"}</span></div>
           <CarActions slug={c.slug} />
         </div>

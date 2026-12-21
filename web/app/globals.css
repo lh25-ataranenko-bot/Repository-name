@@ -171,7 +171,14 @@ button.chip{cursor:pointer}
 .price{font-family:var(--f-display);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .car-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .car-actions > *{white-space:nowrap;padding-inline:10px}
-.car-art{width:100%;height:auto;max-width:100%;display:block;border-radius:10px;background:#f1f3f6}
+:root{--art-bg1:#ffffff;--art-bg2:#f1f3f6;--art-bg3:#e3e7ec;--art-halo:0;--art-ink:#4b5563}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--art-bg1:#2a323d;--art-bg2:#1c232c;--art-bg3:#12171d;--art-halo:.16;--art-ink:#a3aebb}}
+:root[data-theme="dark"]{--art-bg1:#2a323d;--art-bg2:#1c232c;--art-bg3:#12171d;--art-halo:.16;--art-ink:#a3aebb}
+.art-on-dark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .art-on-dark{display:inline}:root:not([data-theme="light"]) .art-on-light{display:none}}
+:root[data-theme="dark"] .art-on-dark{display:inline}
+:root[data-theme="dark"] .art-on-light{display:none}
+.car-art{width:100%;height:auto;max-width:100%;display:block;border-radius:10px;background:var(--art-bg2)}
 
 /* tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}

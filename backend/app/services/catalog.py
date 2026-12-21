@@ -44,13 +44,15 @@ def to_dict(m: Modification) -> Car:
     return d
 
 
-_LOGOS = Path(__file__).resolve().parent.parent / "static" / "art" / "logos.json"
+_ART = Path(__file__).resolve().parent.parent / "static" / "art"
 
 
-@lru_cache(maxsize=1)
-def brand_logos() -> dict[str, str]:
-    """Make → emblem file under /api/art/logos (scripts/art/build_logos.py); makes without one are absent."""
-    return json.loads(_LOGOS.read_text()) if _LOGOS.exists() else {}
+@lru_cache(maxsize=2)
+def brand_logos(name: str = "logos.json") -> dict[str, str]:
+    """Make → emblem file under /api/art/logos (scripts/art/build_logos.py); makes without one are absent.
+    logos-dark.json lists the light versions of dark emblems, for the dark theme."""
+    f = _ART / name
+    return json.loads(f.read_text()) if f.exists() else {}
 
 
 def load_cars(db: Session) -> list[Car]:
@@ -72,9 +74,10 @@ def load_cars(db: Session) -> list[Car]:
         p = by_slug.get(c["slug"])
         c["photo"] = {"url": f"/api/media/photos/{p.filename}", "width": p.width, "height": p.height, "author": p.author,
                       "license": LICENSES.get(p.license, p.license), "source_url": p.source_url} if p else None
-    logos = brand_logos()
+    logos, dark = brand_logos(), brand_logos("logos-dark.json")
     for c in cars:
         c["brand_logo"] = f"/api/art/logos/{logos[c['brand']]}" if c["brand"] in logos else None
+        c["brand_logo_dark"] = f"/api/art/logos/{dark[c['brand']]}" if c["brand"] in dark else None
     # yearly maintenance and repairs estimated by class where the catalogue has no data (see estimates.py)
     estimate_running_costs(cars)
     estimate_weights(cars)  # curb weight from the same generation, model or body size where it is missing

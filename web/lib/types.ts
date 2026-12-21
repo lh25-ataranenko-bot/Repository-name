@@ -77,6 +77,7 @@ export interface Car {
   running_per_year?: number | null;
   photo?: CarPhotoRef | null;
   brand_logo?: string | null; // /api/art/logos/<make>.webp, the make's emblem; null when there is none
+  brand_logo_dark?: string | null; // a light version of a dark emblem, for the dark theme
   /** Present when a production year was requested */
   for_year?: number;
   price_for_year?: number | null;

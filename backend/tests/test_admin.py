@@ -150,6 +150,8 @@ def test_car_picture_has_body_image_and_make_emblem(client):
         assert r.status_code == 200 and r.headers["content-type"] == "image/webp", body
     car = client.get("/api/cars/toyota-rav4-xa30-2-0-cvt-4wd").json()
     assert car["brand_logo"] == "/api/art/logos/toyota.webp"
+    assert car["brand_logo_dark"] == "/api/art/logos/toyota-dark.webp"  # the black emblem, made light for the dark theme
+    assert client.get(car["brand_logo_dark"]).status_code == 200
     assert client.get(car["brand_logo"]).status_code == 200
     items = client.get("/api/cars", params={"q": "RAV4"}).json()
     items = items["items"] if isinstance(items, dict) else items

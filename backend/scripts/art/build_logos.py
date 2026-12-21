@@ -3,7 +3,9 @@
     python3 scripts/art/build_logos.py <car-logos-dataset> app/seed/models.json app/static/art
 
 Keeps the emblem alone: a logo whose wordmark sits under the badge (Mercedes-Benz, Mazda, Škoda…)
-is cut to its tallest block. Writes logos/<slug>.webp and logos.json {brand: file}.
+is cut to its tallest block. Writes logos/<slug>.webp and logos.json {brand: file}. A logo drawn mostly in black or dark grey also gets
+logos/<slug>-dark.webp for the dark theme, its dark neutral parts turned light (coloured parts kept),
+listed in logos-dark.json.
 Brands the dataset lacks get no emblem; the picture then shows the brand's name instead.
 The logos are trademarks of their owners and are shown only to identify the make.
 """
@@ -46,11 +48,25 @@ def emblem(im: Image.Image) -> Image.Image:
     return im.crop((int(xs[0]), t, int(xs[-1]) + 1, b + 1))
 
 
+def for_dark_theme(im: Image.Image) -> Image.Image | None:
+    """The logo with its dark neutral pixels made light, or None when there are few of them."""
+    a = np.asarray(im).astype(float)
+    rgb, alpha = a[..., :3], a[..., 3]
+    lum = rgb @ [0.299, 0.587, 0.114]
+    sat = rgb.max(2) - rgb.min(2)
+    dark = (alpha > 40) & (lum < 110) & (sat < 30)
+    if dark.sum() < 0.25 * (alpha > 40).sum():
+        return None
+    out = a.copy()
+    out[..., :3][dark] = (255 - lum[dark] * 0.55)[:, None]
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
 def main(dataset: str, models: str, out: str) -> None:
     src = Path(dataset) / "logos" / "optimized"
     dst = Path(out) / "logos"
     dst.mkdir(parents=True, exist_ok=True)
-    found = {}
+    found, dark = {}, {}
     for b in json.loads(Path(models).read_text())["brands"]:
         s = slug(b["name"])
         f = src / f"{ALIAS.get(s, s)}.png"
@@ -60,8 +76,13 @@ def main(dataset: str, models: str, out: str) -> None:
         im.thumbnail((480, 480), Image.LANCZOS)
         im.save(dst / f"{s}.webp", quality=88, method=6)
         found[b["name"]] = f"{s}.webp"
+        light = for_dark_theme(im)
+        if light is not None:
+            light.save(dst / f"{s}-dark.webp", quality=88, method=6)
+            dark[b["name"]] = f"{s}-dark.webp"
     (Path(out) / "logos.json").write_text(json.dumps(found, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
-    print(len(found), "emblems")
+    (Path(out) / "logos-dark.json").write_text(json.dumps(dark, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    print(len(found), "emblems,", len(dark), "with a dark-theme version")
 
 
 if __name__ == "__main__":

@@ -5,10 +5,16 @@
 
 export const ART = { w: 1344, h: 756 };
 
+// Light and dark backdrops: the car picture has a transparent background, so it sits on either.
+export const ART_THEME = {
+  light: { bg: ["#ffffff", "#f1f3f6", "#e3e7ec"], halo: 0, ink: "#4b5563" },
+  dark: { bg: ["#2a323d", "#1c232c", "#12171d"], halo: 0.16, ink: "#a3aebb" },
+};
+
 export type ArtShape =
   | { t: "rect"; x: number; y: number; w: number; h: number; r?: number; fill: string; op?: number; stroke?: string; sw?: number }
   | { t: "circle"; cx: number; cy: number; r: number; fill: string }
-  | { t: "image"; x: number; y: number; w: number; h: number; href: string; op?: number }
+  | { t: "image"; x: number; y: number; w: number; h: number; href: string; op?: number; theme?: "light" | "dark" }
   | { t: "text"; x: number; y: number; text: string; size: number; fill: string; weight?: number; op?: number; spacing?: number }
   | { t: "group"; transform: string; children: ArtShape[] };
 
@@ -27,14 +33,21 @@ const PLATE: Record<string, { x: number; y: number; w: number; k: number }> = {
 };
 export const BODIES = Object.keys(PLATE);
 
-/** Layers of the picture, back to front. `base` is the API origin ("" on the site, where /api is proxied). */
-export function carArt({ body, brand, model, logo, base = "" }: { body: string; brand: string; model: string; logo?: string | null; base?: string }): ArtShape[] {
+/** Layers of the picture, back to front. `base` is the API origin ("" on the site, where /api is proxied).
+ *  The backdrop is the gradients #artbg (studio sweep) and #arthalo (soft light behind the emblem, used in the dark theme),
+ *  which the renderer defines for the current theme; `ink` colours the make's name when it has no emblem. */
+export function carArt({ body, brand, model, logo, logoDark, base = "", ink = "#4b5563", theme }: {
+  body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; base?: string; ink?: string;
+  theme?: "light" | "dark"; // known on the phone; on the site both emblems are drawn and CSS shows the one for the theme
+}): ArtShape[] {
   const b = PLATE[body] ? body : "sedan";
   const p = PLATE[b];
-  const emblem = (op: number): ArtShape =>
-    logo
-      ? { t: "image", x: 40, y: 18, w: ART.w - 80, h: ART.h - 36, href: base + logo, op }
-      : { t: "text", x: ART.w / 2, y: 455, text: brand.toUpperCase(), size: Math.min(260, Math.round(1250 / (0.75 * Math.max(brand.length, 1)))), fill: "#4b5563", weight: 800, spacing: 4, op };
+  const img = (href: string, op: number, th?: "light" | "dark"): ArtShape => ({ t: "image", x: 40, y: 18, w: ART.w - 80, h: ART.h - 36, href: base + href, op, theme: th });
+  const emblem = (op: number): ArtShape[] =>
+    logo && logoDark
+      ? theme ? [img(theme === "dark" ? logoDark : logo, op)] : [img(logo, op, "light"), img(logoDark, op, "dark")]
+      : logo ? [img(logo, op)]
+      : [{ t: "text", x: ART.w / 2, y: 455, text: brand.toUpperCase(), size: Math.min(260, Math.round(1250 / (0.75 * Math.max(brand.length, 1)))), fill: ink, weight: 800, spacing: 4, op }];
   const pw = p.w, ph = pw / 4;
   const name = model.toUpperCase();
   const fs = Math.round(Math.min(ph * 0.72, (pw * 0.78) / (Math.max(name.length, 2) * 0.84)) * 10) / 10;
@@ -57,9 +70,10 @@ export function carArt({ body, brand, model, logo, base = "" }: { body: string; 
   };
   return [
     { t: "rect", x: 0, y: 0, w: ART.w, h: ART.h, fill: "url(#artbg)" },
-    emblem(0.95),
+    { t: "rect", x: 0, y: 0, w: ART.w, h: ART.h, fill: "url(#arthalo)" },
+    ...emblem(0.95),
     { t: "image", x: 0, y: 0, w: ART.w, h: ART.h, href: `${base}/api/art/bodies/${b}.webp` },
-    emblem(0.32),
+    ...emblem(0.32),
     plate,
   ];
 }
