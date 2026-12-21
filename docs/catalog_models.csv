@@ -150,7 +150,7 @@ BMW,Німеччина,2 Series Active Tourer,,2014–н.ч.,minivan,2,25,"бе�
 BMW,Німеччина,2 Series Gran Coupe,,2019–н.ч.,sedan,2,15,"бензин, дизель"
 BMW,Німеччина,3 Series,,1975–н.ч.,sedan,6,204,"бензин, гібрид, дизель"
 BMW,Німеччина,4 Series,,2013–н.ч.,coupe,2,37,"бензин, гібрид, дизель"
-BMW,Німеччина,5 Series,,1972–н.ч.,sedan,6,190,"бензин, гібрид, дизель, електро"
+BMW,Німеччина,5 Series,,1972–н.ч.,sedan,6,187,"бензин, гібрид, дизель, електро"
 BMW,Німеччина,6 Series,,1976–2023,coupe,4,39,"бензин, дизель"
 BMW,Німеччина,7 Series,,1977–н.ч.,sedan,6,73,"бензин, гібрид, дизель, електро"
 BMW,Німеччина,8 Series,,1989–н.ч.,coupe,3,22,"бензин, дизель"
@@ -264,7 +264,7 @@ Cadillac,США,Optiq,,2024–н.ч.,crossover,1,4,електро
 Cadillac,США,Seville,,1975–2004,sedan,2,6,бензин
 Cadillac,США,SRX,,2003–2016,crossover,2,9,бензин
 Cadillac,США,STS,,2004–2011,sedan,1,8,бензин
-Cadillac,США,Vistiq,,2025–н.ч.,crossover,1,1,електро
+Cadillac,США,Vistiq,,2023–н.ч.,crossover,1,1,електро
 Cadillac,США,XLR,,2003–2009,cabrio,1,3,бензин
 Cadillac,США,XT4,,2018–н.ч.,crossover,1,4,бензин
 Cadillac,США,XT5,,2016–н.ч.,crossover,1,6,бензин
@@ -417,7 +417,7 @@ Citroen,Франція,C3 Picasso,,2009–2017,minivan,1,7,"бензин, диз
 Citroen,Франція,C4,,2004–н.ч.,hatch,3,34,"бензин, гібрид, дизель, електро"
 Citroen,Франція,C4 Aircross,,2012–2017,crossover,1,6,"бензин, дизель"
 Citroen,Франція,C4 Cactus,,2014–2020,crossover,1,9,"бензин, дизель"
-Citroen,Франція,C4 Grand Picasso,,2013–2018,minivan,2,20,"бензин, дизель"
+Citroen,Франція,C4 Grand Picasso,,2006–2018,minivan,2,20,"бензин, дизель"
 Citroen,Франція,C4 Picasso,,2006–2022,minivan,2,27,"бензин, дизель"
 Citroen,Франція,C4 X,,2022–н.ч.,liftback,1,5,"бензин, дизель, електро"
 Citroen,Франція,C5,,2001–2017,liftback,3,42,"бензин, дизель"
@@ -788,7 +788,7 @@ GTA,Іспанія,Spano,,2012–2015,coupe,1,1,бензин
 Haval,Китай,Dargo,,2020–н.ч.,crossover,1,3,бензин
 Haval,Китай,F7,,2018–н.ч.,crossover,1,4,бензин
 Haval,Китай,H2,,2014–2021,crossover,1,4,бензин
-Haval,Китай,H5,,2023–н.ч.,crossover,2,5,"бензин, дизель"
+Haval,Китай,H5,,2011–н.ч.,crossover,2,5,"бензин, дизель"
 Haval,Китай,H6,,2011–н.ч.,crossover,3,8,"бензин, гібрид, дизель"
 Haval,Китай,H9,,2014–н.ч.,crossover,2,4,"бензин, дизель"
 Haval,Китай,Jolion,,2020–н.ч.,crossover,2,6,"бензин, гібрид"
@@ -952,7 +952,7 @@ Infiniti,Японія,QX30,,2016–2019,crossover,1,10,"бензин, дизел
 Infiniti,Японія,QX4,,1996–2003,crossover,1,3,бензин
 Infiniti,Японія,QX50,,2013–н.ч.,crossover,2,7,бензин
 Infiniti,Японія,QX55,,2021–н.ч.,crossover,1,2,бензин
-Infiniti,Японія,QX56,,2004–2013,crossover,2,5,бензин
+Infiniti,Японія,QX56,,2004–2013,crossover,2,4,бензин
 Infiniti,Японія,QX60,,2012–н.ч.,crossover,2,11,"бензин, гібрид"
 Infiniti,Японія,QX65,,2026–н.ч.,crossover,1,2,бензин
 Infiniti,Японія,QX70,,2013–2017,crossover,1,4,"бензин, дизель"
@@ -1319,7 +1319,7 @@ Mercedes-Benz,Німеччина,CLC,,2008–2011,coupe,1,12,"бензин, ди
 Mercedes-Benz,Німеччина,CLE,,2023–н.ч.,coupe,2,16,"бензин, гібрид, дизель"
 Mercedes-Benz,Німеччина,CLK,,1997–2010,coupe,2,31,"бензин, дизель"
 Mercedes-Benz,Німеччина,CLS,,2004–2023,liftback,3,40,"бензин, гібрид, дизель"
-Mercedes-Benz,Німеччина,E-Class,W124,1993–н.ч.,sedan,6,168,"бензин, гібрид, дизель"
+Mercedes-Benz,Німеччина,E-Class,W124,1990–н.ч.,sedan,6,168,"бензин, гібрид, дизель"
 Mercedes-Benz,Німеччина,EQA,,2021–н.ч.,crossover,1,5,електро
 Mercedes-Benz,Німеччина,EQB,,2021–н.ч.,crossover,1,4,електро
 Mercedes-Benz,Німеччина,EQC,,2019–2023,crossover,1,1,електро
@@ -1769,7 +1769,7 @@ Renault Samsung,Південна Корея,SM7,,2005–2011,sedan,1,2,бенз�
 Rimac,Хорватія,Nevera,,2021–н.ч.,coupe,1,2,електро
 Rivian,США,R1S,,2021–н.ч.,crossover,1,4,електро
 Rivian,США,R1T,,2021–н.ч.,pickup,1,4,електро
-Rivian,США,R2,,2026–н.ч.,crossover,1,3,електро
+Rivian,США,R2,,2024–н.ч.,crossover,1,3,електро
 Rolls-Royce,Велика Британія,Corniche,,1971–2002,cabrio,2,4,бензин
 Rolls-Royce,Велика Британія,Cullinan,,2018–н.ч.,crossover,1,3,бензин
 Rolls-Royce,Велика Британія,Dawn,,2015–2023,cabrio,1,2,бензин
@@ -1880,7 +1880,7 @@ Subaru,Японія,Ascent,,2018–н.ч.,crossover,1,2,бензин
 Subaru,Японія,B9 Tribeca,Tribeca,2005–2014,crossover,1,2,бензин
 Subaru,Японія,Baja,,2002–2006,pickup,1,4,бензин
 Subaru,Японія,BRZ,,2012–н.ч.,coupe,2,5,бензин
-Subaru,Японія,Crosstrek,,2023–н.ч.,crossover,2,8,"бензин, гібрид"
+Subaru,Японія,Crosstrek,,2017–н.ч.,crossover,2,8,"бензин, гібрид"
 Subaru,Японія,Exiga,,2008–2018,minivan,1,3,бензин
 Subaru,Японія,Forester,,1997–н.ч.,crossover,6,34,"бензин, гібрид, дизель"
 Subaru,Японія,Impreza,,1992–н.ч.,sedan,6,34,"бензин, гібрид, дизель"
@@ -1952,13 +1952,13 @@ Tata,Індія,Indica,,1998–2018,hatch,1,10,"бензин, дизель"
 Tata,Індія,Indigo,,2002–2017,sedan,2,7,"бензин, дизель"
 Tata,Індія,Nano,,2008–2018,hatch,1,1,бензин
 Tata,Індія,Nexon,,2017–н.ч.,crossover,1,6,"бензин, дизель, електро"
-Tata,Індія,Punch,,2024–н.ч.,crossover,1,4,"бензин, електро"
+Tata,Індія,Punch,,2021–н.ч.,crossover,1,4,"бензин, електро"
 Tata,Індія,Safari,,1998–н.ч.,crossover,4,12,"бензин, дизель"
 Tata,Індія,Sierra,,2025–н.ч.,crossover,1,4,"бензин, дизель, електро"
 Tata,Індія,Sumo,,2008–2019,crossover,1,2,дизель
 Tata,Індія,Telcoline,,1990–н.ч.,pickup,1,1,дизель
-Tata,Індія,Tiago,,2023–н.ч.,hatch,1,5,"бензин, електро"
-Tata,Індія,Tigor,,2021–н.ч.,sedan,1,3,"бензин, електро"
+Tata,Індія,Tiago,,2016–н.ч.,hatch,1,5,"бензин, електро"
+Tata,Індія,Tigor,,2017–н.ч.,sedan,1,3,"бензин, електро"
 Tata,Індія,Xenon,,2006–2016,pickup,1,3,дизель
 Tata,Індія,Zest,,2014–2019,sedan,1,2,"бензин, дизель"
 Tenet,Росія,T4,,2025–н.ч.,crossover,1,2,бензин
@@ -2038,7 +2038,7 @@ Toyota,Японія,Paseo,,1991–1999,coupe,2,5,бензин
 Toyota,Японія,Picnic,,1996–2001,minivan,1,3,"бензин, дизель"
 Toyota,Японія,Premio,,2001–2021,sedan,1,2,бензин
 Toyota,Японія,Previa,Estima,1990–2019,minivan,3,17,"бензин, гібрид, дизель"
-Toyota,Японія,Prius,,1997–н.ч.,liftback,5,17,гібрид
+Toyota,Японія,Prius,,1997–н.ч.,liftback,5,16,гібрид
 Toyota,Японія,Prius+,Prius v,2011–2021,minivan,1,3,гібрид
 Toyota,Японія,ProAce,,2013–н.ч.,van,2,6,дизель
 Toyota,Японія,ProAce City,,2019–н.ч.,van,1,4,"бензин, дизель, електро"
@@ -2098,7 +2098,7 @@ Volkswagen,Німеччина,Crafter,,2006–н.ч.,van,2,8,"дизель, ел
 Volkswagen,Німеччина,Eos,,2006–2015,cabrio,1,11,"бензин, дизель"
 Volkswagen,Німеччина,Fox,,2003–2011,hatch,1,3,"бензин, дизель"
 Volkswagen,Німеччина,Gol,,1980–2023,hatch,1,2,бензин
-Volkswagen,Німеччина,Golf,Rabbit/GTI,1974–н.ч.,hatch,6,184,"бензин, гібрид, дизель, електро"
+Volkswagen,Німеччина,Golf,Rabbit/GTI,1974–н.ч.,hatch,6,182,"бензин, гібрид, дизель, електро"
 Volkswagen,Німеччина,Golf Cabriolet,,1979–2016,cabrio,3,7,"бензин, дизель"
 Volkswagen,Німеччина,Golf Plus,,2005–2014,minivan,1,26,"бензин, дизель"
 Volkswagen,Німеччина,Golf Sportsvan,,2014–2020,minivan,1,11,"бензин, дизель"

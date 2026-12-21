@@ -199757,7 +199757,7 @@
   "brand": "Renault",
   "model": "Safrane",
   "generation": "B54",
-  "name": "2.5 V6 АКП-4",
+  "name": "3.0 V6 АКП-4",
   "year_from": 1992,
   "year_to": 2000,
   "year_ref": 1996,
@@ -260810,7 +260810,7 @@
   "brand": "Lynk & Co",
   "model": "05",
   "generation": "I",
-  "name": "2.0 PHEV DCT-7",
+  "name": "1.5 PHEV DCT-7",
   "year_from": 2021,
   "year_to": null,
   "year_ref": 2022,
@@ -272058,7 +272058,7 @@
   "brand": "Nissan",
   "model": "Kicks",
   "generation": "P15",
-  "name": "1.6 e-Power",
+  "name": "1.2 e-Power",
   "year_from": 2020,
   "year_to": null,
   "year_ref": 2022,
@@ -283202,7 +283202,7 @@
   "brand": "Saab",
   "model": "9000",
   "generation": "CS",
-  "name": "2.0 Turbo Aero МКП-5",
+  "name": "2.3 Turbo Aero МКП-5",
   "year_from": 1993,
   "year_to": 1998,
   "year_ref": 1995,
@@ -293164,7 +293164,7 @@
   "brand": "UAZ",
   "model": "469",
   "generation": "Hunter",
-  "name": "2.9 ЗМЗ-409 МКП-5 (Евро-4)",
+  "name": "2.7 ЗМЗ-409 МКП-5 (Евро-4)",
   "year_from": 2012,
   "year_to": null,
   "year_ref": 2016,
@@ -316604,14 +316604,14 @@
   "brand": "Dacia",
   "model": "Bigster",
   "generation": "I",
-  "name": "1.4 Hybrid 155 4x2",
+  "name": "1.8 Hybrid 155 4x2",
   "year_from": 2025,
   "year_to": null,
   "year_ref": 2025,
   "body": "crossover",
   "fuel": "hybrid",
   "engine_code": null,
-  "displacement": 1598,
+  "displacement": 1798,
   "hp": 155,
   "torque": null,
   "transmission": "Multi-mode",
@@ -342691,7 +342691,7 @@
   "brand": "Mazda",
   "model": "Millenia",
   "generation": "TA",
-  "name": "2.0 Miller V6 S АКП-4",
+  "name": "2.3 Miller V6 S АКП-4",
   "year_from": 2001,
   "year_to": 2002,
   "year_ref": 2001,
@@ -680492,9 +680492,9 @@
   "year_ref": 2019,
   "body": "coupe",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "S63",
   "displacement": 4395,
-  "hp": 325,
+  "hp": 625,
   "torque": 750,
   "transmission": "АКП-8",
   "trans_type": "auto",
@@ -680523,8 +680523,8 @@
    "RCTA"
   ],
   "comfort": 8.0,
-  "reliability": 69,
-  "reliability_confidence": "низька",
+  "reliability": 66,
+  "reliability_confidence": "середня",
   "maint_per_year": null,
   "repair_per_year": null,
   "depreciation": 0.14,
@@ -680550,9 +680550,9 @@
     "cost": 350
    },
    {
-    "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
+    "part": "Ланцюги ГРМ, витоки оливи (S63)",
     "frequency": "іноді",
-    "cost": 450
+    "cost": 3000
    }
   ]
  },
@@ -705947,82 +705947,6 @@
   ]
  },
  {
-  "slug": "bmw-5-series-e60-2-0-525d-mkp-6",
-  "brand": "BMW",
-  "model": "5 Series",
-  "generation": "E60",
-  "name": "2.0 525d МКП-6",
-  "year_from": 2003,
-  "year_to": 2009,
-  "year_ref": 2003,
-  "body": "sedan",
-  "fuel": "diesel",
-  "engine_code": null,
-  "displacement": 1995,
-  "hp": 218,
-  "torque": 450,
-  "transmission": "МКП-6",
-  "trans_type": "manual",
-  "drive": "RWD",
-  "acc": 7.0,
-  "vmax": 243,
-  "cons_pass": 5.0,
-  "cons_real": 5.8,
-  "tank": 70.0,
-  "battery": null,
-  "length": 4841,
-  "width": 1846,
-  "height": 1468,
-  "wheelbase": 2888,
-  "clearance": 140,
-  "weight": 1720,
-  "trunk": 520,
-  "ncap": 5,
-  "ncap_year": 2005,
-  "airbags": 10,
-  "assists": [
-   "ACC"
-  ],
-  "comfort": 8.0,
-  "reliability": 54,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.1,
-  "liquidity": "середня",
-  "price": 8700.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Витоки оливи",
-    "frequency": "часто",
-    "cost": 500
-   },
-   {
-    "part": "Помпа (електрична)",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Паливна апаратура (ТНВД, форсунки)",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Двомасовий маховик",
-    "frequency": "іноді",
-    "cost": 650
-   },
-   {
-    "part": "Форсунки Common Rail",
-    "frequency": "іноді",
-    "cost": 900
-   }
-  ]
- },
- {
   "slug": "bmw-5-series-e60-3-0-525d-akp-8",
   "brand": "BMW",
   "model": "5 Series",
@@ -706093,168 +706017,6 @@
    },
    {
     "part": "Демпфер колінвала (N57)",
-    "frequency": "іноді",
-    "cost": 400
-   }
-  ]
- },
- {
-  "slug": "bmw-5-series-e60-2-0-525d-akp-8",
-  "brand": "BMW",
-  "model": "5 Series",
-  "generation": "E60",
-  "name": "2.0 525d АКП-8",
-  "year_from": 2009,
-  "year_to": 2009,
-  "year_ref": 2009,
-  "body": "sedan",
-  "fuel": "diesel",
-  "engine_code": "N47",
-  "displacement": 1995,
-  "hp": 218,
-  "torque": 450,
-  "transmission": "АКП-8",
-  "trans_type": "auto",
-  "drive": "RWD",
-  "acc": 7.0,
-  "vmax": 240,
-  "cons_pass": 4.8,
-  "cons_real": 5.5,
-  "tank": 70.0,
-  "battery": null,
-  "length": 4841,
-  "width": 1846,
-  "height": 1468,
-  "wheelbase": 2888,
-  "clearance": 140,
-  "weight": 1720,
-  "trunk": 520,
-  "ncap": 5,
-  "ncap_year": 2005,
-  "airbags": 10,
-  "assists": [
-   "ACC"
-  ],
-  "comfort": 8.0,
-  "reliability": 48,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.1,
-  "liquidity": "середня",
-  "price": 8700.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Витоки оливи",
-    "frequency": "часто",
-    "cost": 500
-   },
-   {
-    "part": "Помпа (електрична)",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Заміна оливи АКП (регламент)",
-    "frequency": "рідко",
-    "cost": 350
-   },
-   {
-    "part": "Сажовий фільтр DPF і EGR",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Ланцюг ГРМ (з боку КПП, N47)",
-    "frequency": "часто",
-    "cost": 2500
-   },
-   {
-    "part": "Вихрові заслінки впуску (N47)",
-    "frequency": "іноді",
-    "cost": 400
-   }
-  ]
- },
- {
-  "slug": "bmw-5-series-e60-2-0-525d-xdrive-akp-8",
-  "brand": "BMW",
-  "model": "5 Series",
-  "generation": "E60",
-  "name": "2.0 525d xDrive АКП-8",
-  "year_from": 2009,
-  "year_to": 2009,
-  "year_ref": 2009,
-  "body": "sedan",
-  "fuel": "diesel",
-  "engine_code": "N47",
-  "displacement": 1995,
-  "hp": 218,
-  "torque": 450,
-  "transmission": "АКП-8",
-  "trans_type": "auto",
-  "drive": "AWD",
-  "acc": 7.0,
-  "vmax": 233,
-  "cons_pass": 5.3,
-  "cons_real": 6.1,
-  "tank": 70.0,
-  "battery": null,
-  "length": 4841,
-  "width": 1846,
-  "height": 1468,
-  "wheelbase": 2888,
-  "clearance": 140,
-  "weight": 1720,
-  "trunk": 520,
-  "ncap": 5,
-  "ncap_year": 2005,
-  "airbags": 10,
-  "assists": [
-   "ACC"
-  ],
-  "comfort": 8.0,
-  "reliability": 48,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.1,
-  "liquidity": "середня",
-  "price": 8700.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Витоки оливи",
-    "frequency": "часто",
-    "cost": 500
-   },
-   {
-    "part": "Помпа (електрична)",
-    "frequency": "часто",
-    "cost": 600
-   },
-   {
-    "part": "Заміна оливи АКП (регламент)",
-    "frequency": "рідко",
-    "cost": 350
-   },
-   {
-    "part": "Сажовий фільтр DPF і EGR",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Ланцюг ГРМ (з боку КПП, N47)",
-    "frequency": "часто",
-    "cost": 2500
-   },
-   {
-    "part": "Вихрові заслінки впуску (N47)",
     "frequency": "іноді",
     "cost": 400
    }
@@ -734791,7 +734553,7 @@
   "transmission": "МКП-5",
   "trans_type": "manual",
   "drive": "FWD",
-  "acc": 6.2,
+  "acc": 9.5,
   "vmax": 225,
   "cons_pass": 8.0,
   "cons_real": 9.6,
@@ -753650,7 +753412,7 @@
   "brand": "Citroen",
   "model": "Evasion",
   "generation": "U6",
-  "name": "1.8 МКП-5 235",
+  "name": "1.8 МКП-5 101",
   "year_from": 1994,
   "year_to": 1998,
   "year_ref": 1994,
@@ -753658,7 +753420,7 @@
   "fuel": "petrol",
   "engine_code": null,
   "displacement": 1761,
-  "hp": 235,
+  "hp": 101,
   "torque": 153,
   "transmission": "МКП-5",
   "trans_type": "manual",
@@ -815198,7 +814960,7 @@
   "engine_code": null,
   "displacement": 1993,
   "hp": 143,
-  "torque": 1286,
+  "torque": 189,
   "transmission": "e-CVT",
   "trans_type": "cvt",
   "drive": "FWD",
@@ -815245,6 +815007,11 @@
     "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
     "frequency": "іноді",
     "cost": 450
+   },
+   {
+    "part": "Котушки й свічки запалювання",
+    "frequency": "рідко",
+    "cost": 150
    }
   ]
  },
@@ -906608,7 +906375,7 @@
   "transmission": "АКП-9",
   "trans_type": "auto",
   "drive": "RWD",
-  "acc": 5.7,
+  "acc": 10.3,
   "vmax": 208,
   "cons_pass": 4.6,
   "cons_real": 5.3,
@@ -918205,7 +917972,7 @@
   "transmission": "АКП-7",
   "trans_type": "auto",
   "drive": "AWD",
-  "acc": 8.1,
+  "acc": 5.4,
   "vmax": 161,
   "cons_pass": 13.8,
   "cons_real": 17.2,
@@ -925920,8 +925687,8 @@
   "drive": "AWD",
   "acc": 5.4,
   "vmax": 249,
-  "cons_pass": 1.0,
-  "cons_real": 1.2,
+  "cons_pass": 10.8,
+  "cons_real": 13.0,
   "tank": 59.0,
   "battery": null,
   "length": 4879,
@@ -972615,7 +972382,7 @@
   "fuel": "petrol",
   "engine_code": null,
   "displacement": 1497,
-  "hp": 1463,
+  "hp": 163,
   "torque": 300,
   "transmission": "CVT",
   "trans_type": "cvt",
@@ -989821,7 +989588,7 @@
   "transmission": "АКП-6",
   "trans_type": "auto",
   "drive": "FWD",
-  "acc": 12.9,
+  "acc": 9.6,
   "vmax": 192,
   "cons_pass": 6.6,
   "cons_real": 7.9,
@@ -1026365,8 +1026132,8 @@
   "drive": "AWD",
   "acc": 3.7,
   "vmax": 295,
-  "cons_pass": 2.0,
-  "cons_real": 2.5,
+  "cons_pass": 13.9,
+  "cons_real": 16.7,
   "tank": 75.0,
   "battery": null,
   "length": 4918,
@@ -1118111,74 +1117878,6 @@
   ]
  },
  {
-  "slug": "toyota-prius-iv-xw50-1-5-hybrid-e-cvt",
-  "brand": "Toyota",
-  "model": "Prius",
-  "generation": "IV (XW50)",
-  "name": "1.5 Hybrid e-CVT",
-  "year_from": 2016,
-  "year_to": 2018,
-  "year_ref": 2016,
-  "body": "liftback",
-  "fuel": "hybrid",
-  "engine_code": null,
-  "displacement": 1497,
-  "hp": 74,
-  "torque": 82,
-  "transmission": "e-CVT",
-  "trans_type": "cvt",
-  "drive": "FWD",
-  "acc": 11.5,
-  "vmax": 171,
-  "cons_pass": 5.1,
-  "cons_real": 6.1,
-  "tank": 43.0,
-  "battery": null,
-  "length": 4540,
-  "width": 1760,
-  "height": 1470,
-  "wheelbase": 2700,
-  "clearance": 135,
-  "weight": null,
-  "trunk": 502,
-  "ncap": 5,
-  "ncap_year": 2016,
-  "airbags": 7,
-  "assists": [
-   "AEB",
-   "LKA",
-   "ACC"
-  ],
-  "comfort": 6.5,
-  "reliability": 90,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.08,
-  "liquidity": "висока",
-  "price": 14800.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Каталізатор (крадіжки)",
-    "frequency": "іноді",
-    "cost": 900
-   },
-   {
-    "part": "12-В акумулятор",
-    "frequency": "іноді",
-    "cost": 180
-   },
-   {
-    "part": "Помпа охолодження інвертора",
-    "frequency": "рідко",
-    "cost": 400
-   }
-  ]
- },
- {
   "slug": "toyota-hilux-viii-an120-2-7-mkp-5",
   "brand": "Toyota",
   "model": "Hilux",
@@ -1134019,9 +1133718,9 @@
   "year_ref": 2020,
   "body": "sedan",
   "fuel": "diesel",
-  "engine_code": null,
+  "engine_code": "EA288",
   "displacement": 1598,
-  "hp": 190,
+  "hp": 120,
   "torque": 400,
   "transmission": "DSG-7",
   "trans_type": "robot",
@@ -1134049,7 +1133748,7 @@
    "BSM"
   ],
   "comfort": 8,
-  "reliability": 68,
+  "reliability": 67,
   "reliability_confidence": "висока",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -1134071,9 +1133770,9 @@
     "cost": 700
    },
    {
-    "part": "Форсунки Common Rail",
+    "part": "Клапан і охолоджувач EGR (EA288)",
     "frequency": "іноді",
-    "cost": 900
+    "cost": 500
    }
   ]
  },
@@ -1136586,7 +1136285,7 @@
   "transmission": "DSG-6",
   "trans_type": "robot",
   "drive": "AWD",
-  "acc": 5.1,
+  "acc": 8.0,
   "vmax": 217,
   "cons_pass": 6.7,
   "cons_real": 8.0,
@@ -1137313,78 +1137012,6 @@
     "part": "Клапан і охолоджувач EGR (EA288)",
     "frequency": "іноді",
     "cost": 500
-   }
-  ]
- },
- {
-  "slug": "volkswagen-golf-mk7-1-4-tsi-dsg-6",
-  "brand": "Volkswagen",
-  "model": "Golf",
-  "generation": "Mk7",
-  "name": "1.4 TSI DSG-6",
-  "year_from": 2017,
-  "year_to": 2020,
-  "year_ref": 2017,
-  "body": "hatch",
-  "fuel": "petrol",
-  "engine_code": "1.4 TSI (EA211)",
-  "displacement": 1395,
-  "hp": 150,
-  "torque": 250,
-  "transmission": "DSG-6",
-  "trans_type": "robot",
-  "drive": "FWD",
-  "acc": 7.6,
-  "vmax": 222,
-  "cons_pass": 1.6,
-  "cons_real": 1.9,
-  "tank": 50.0,
-  "battery": null,
-  "length": 4255,
-  "width": 1799,
-  "height": 1452,
-  "wheelbase": 2637,
-  "clearance": 141,
-  "weight": 1280,
-  "trunk": 380,
-  "ncap": 5,
-  "ncap_year": 2012,
-  "airbags": 7,
-  "assists": [
-   "AEB",
-   "ACC"
-  ],
-  "comfort": 7,
-  "reliability": 71,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.1,
-  "liquidity": "висока",
-  "price": 14000.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Помпа з термостатом (пластиковий корпус)",
-    "frequency": "іноді",
-    "cost": 300
-   },
-   {
-    "part": "Турбіна / нагнітач",
-    "frequency": "рідко",
-    "cost": 1000
-   },
-   {
-    "part": "Помпа і термостат (пластиковий модуль) (EA211)",
-    "frequency": "іноді",
-    "cost": 350
-   },
-   {
-    "part": "Мехатронік DSG-6 (DQ250, мокре зчеплення)",
-    "frequency": "іноді",
-    "cost": 1200
    }
   ]
  },
@@ -1145059,8 +1144686,8 @@
   "drive": "FWD",
   "acc": 10.7,
   "vmax": 195,
-  "cons_pass": 2.0,
-  "cons_real": 2.4,
+  "cons_pass": 5.5,
+  "cons_real": 6.6,
   "tank": 55.0,
   "battery": null,
   "length": 4659,
@@ -1154702,70 +1154329,6 @@
   ]
  },
  {
-  "slug": "volkswagen-golf-mk6-2-0-tsi-mkp-6",
-  "brand": "Volkswagen",
-  "model": "Golf",
-  "generation": "Mk6",
-  "name": "2.0 TSI МКП-6",
-  "year_from": 2009,
-  "year_to": 2012,
-  "year_ref": 2009,
-  "body": "hatch",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 1984,
-  "hp": 260,
-  "torque": 194,
-  "transmission": "МКП-6",
-  "trans_type": "manual",
-  "drive": "AWD",
-  "acc": 5.8,
-  "vmax": 249,
-  "cons_pass": 10.7,
-  "cons_real": 12.8,
-  "tank": 55.0,
-  "battery": null,
-  "length": 4199,
-  "width": 1786,
-  "height": 1479,
-  "wheelbase": 2578,
-  "clearance": 140,
-  "weight": 1477,
-  "trunk": 350,
-  "ncap": 5,
-  "ncap_year": 2008,
-  "airbags": 7,
-  "assists": [],
-  "comfort": 7.0,
-  "reliability": 66,
-  "reliability_confidence": "висока",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.09,
-  "liquidity": "висока",
-  "price": 10900.0,
-  "source": "Характеристики: autoevolution.com (відкритий набір ilyasozkurt); оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Підвіска",
-    "frequency": "іноді",
-    "cost": 250
-   },
-   {
-    "part": "Турбіна / нагнітач",
-    "frequency": "рідко",
-    "cost": 1000
-   },
-   {
-    "part": "Нагар на впускних клапанах (безпосереднє впорскування)",
-    "frequency": "іноді",
-    "cost": 450
-   }
-  ]
- },
- {
   "slug": "volkswagen-golf-mk6-2-0-tsi-mkp-6-271",
   "brand": "Volkswagen",
   "model": "Golf",
@@ -1161701,10 +1161264,10 @@
   "year_ref": 2005,
   "body": "sedan",
   "fuel": "petrol",
-  "engine_code": null,
+  "engine_code": "2.0 TFSI (EA113)",
   "displacement": 1984,
   "hp": 200,
-  "torque": 144,
+  "torque": 280,
   "transmission": "МКП-6",
   "trans_type": "manual",
   "drive": "FWD",
@@ -1161726,7 +1161289,7 @@
   "airbags": 6,
   "assists": [],
   "comfort": 6.5,
-  "reliability": 64,
+  "reliability": 61,
   "reliability_confidence": "висока",
   "maint_per_year": null,
   "repair_per_year": null,
@@ -1161748,9 +1161311,14 @@
     "cost": 1000
    },
    {
-    "part": "Турбіна і клапан перепуску",
+    "part": "Кулачок і штовхач ТНВД (2.0 TFSI (EA113))",
     "frequency": "іноді",
-    "cost": 900
+    "cost": 150
+   },
+   {
+    "part": "Нагар на впускних клапанах (2.0 TFSI (EA113))",
+    "frequency": "іноді",
+    "cost": 450
    }
   ]
  },
@@ -1281447,70 +1281015,6 @@
   ]
  },
  {
-  "slug": "infiniti-qx56-ja60-3-5-akp-4",
-  "brand": "Infiniti",
-  "model": "QX56",
-  "generation": "JA60",
-  "name": "3.5 АКП-4",
-  "year_from": 2003,
-  "year_to": 2003,
-  "year_ref": 2003,
-  "body": "crossover",
-  "fuel": "petrol",
-  "engine_code": null,
-  "displacement": 3507,
-  "hp": 243,
-  "torque": 3559,
-  "transmission": "АКП-4",
-  "trans_type": "auto",
-  "drive": "AWD",
-  "acc": 9.1,
-  "vmax": 177,
-  "cons_pass": 15.7,
-  "cons_real": 18.8,
-  "tank": 106.0,
-  "battery": null,
-  "length": 5255,
-  "width": 2000,
-  "height": 1995,
-  "wheelbase": 3130,
-  "clearance": 255,
-  "weight": null,
-  "trunk": 570,
-  "ncap": null,
-  "ncap_year": null,
-  "airbags": 6,
-  "assists": [],
-  "comfort": 7.5,
-  "reliability": 62,
-  "reliability_confidence": "низька",
-  "maint_per_year": null,
-  "repair_per_year": null,
-  "depreciation": 0.08,
-  "liquidity": "низька",
-  "price": 7000.0,
-  "source": "Характеристики: vehicle-makes-models (ODbL), дані autoevolution.com; оцінки та ціна — розрахунок AutoWise (демо)",
-  "updated_at": "2026-12-14",
-  "status": "partial",
-  "issues": [
-   {
-    "part": "Колектор (тріщини)",
-    "frequency": "часто",
-    "cost": 900
-   },
-   {
-    "part": "Задня пневмопідвіска",
-    "frequency": "іноді",
-    "cost": 700
-   },
-   {
-    "part": "Турбіна і клапан перепуску",
-    "frequency": "іноді",
-    "cost": 900
-   }
-  ]
- },
- {
   "slug": "infiniti-qx30-h15-1-6-t-mkp-6",
   "brand": "Infiniti",
   "model": "QX30",
@@ -1282559,8 +1282063,8 @@
   "drive": "RWD",
   "acc": 3.5,
   "vmax": 322,
-  "cons_pass": 3.7,
-  "cons_real": 4.6,
+  "cons_pass": 11.1,
+  "cons_real": 13.3,
   "tank": 70.0,
   "battery": null,
   "length": 4470,
@@ -1299846,7 +1299350,7 @@
   "brand": "Subaru",
   "model": "Forester",
   "generation": "I (SF)",
-  "name": "2.0 МКП-5 2400",
+  "name": "2.0 Turbo МКП-5 240",
   "year_from": 2000,
   "year_to": 2002,
   "year_ref": 2000,
@@ -1299854,7 +1299358,7 @@
   "fuel": "petrol",
   "engine_code": null,
   "displacement": 1994,
-  "hp": 2400,
+  "hp": 240,
   "torque": 350,
   "transmission": "МКП-5",
   "trans_type": "manual",
