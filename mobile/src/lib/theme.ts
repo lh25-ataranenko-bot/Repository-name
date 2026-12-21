@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
-import { useColorScheme } from "react-native";
+import { Appearance } from "react-native";
 
 // Same palette as the website: cool slate neutrals, cobalt accent, amber "needle" for highlights.
 const light = {
@@ -17,10 +17,11 @@ const dark: typeof light = {
 };
 export type Theme = typeof light;
 
-/** "auto" follows the phone setting; the choice is remembered on the device. */
-export type ThemePref = "auto" | "light" | "dark";
+/** Light or dark. On the first launch the phone setting decides and is saved; after that the theme
+ *  changes only when the user picks the other one, not when the phone setting changes. */
+export type ThemePref = "light" | "dark";
 const PREF_KEY = "autowise-theme";
-let pref: ThemePref = "auto";
+let pref: ThemePref = Appearance.getColorScheme() === "dark" ? "dark" : "light";
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const getPref = () => pref;
@@ -28,16 +29,17 @@ const getPref = () => pref;
 export function setThemePref(p: ThemePref) {
   pref = p;
   listeners.forEach((f) => f());
-  (p === "auto" ? AsyncStorage.removeItem(PREF_KEY) : AsyncStorage.setItem(PREF_KEY, p)).catch(() => null);
+  AsyncStorage.setItem(PREF_KEY, p).catch(() => null);
 }
-AsyncStorage.getItem(PREF_KEY).then((v) => { if (v === "light" || v === "dark") { pref = v; listeners.forEach((f) => f()); } }).catch(() => null);
+AsyncStorage.getItem(PREF_KEY).then((v) => {
+  if (v === "light" || v === "dark") { if (v !== pref) { pref = v; listeners.forEach((f) => f()); } }
+  else AsyncStorage.setItem(PREF_KEY, pref).catch(() => null);
+}).catch(() => null);
 
 export const useThemePref = () => useSyncExternalStore(subscribe, getPref, getPref);
 
 export function useIsDark(): boolean {
-  const system = useColorScheme();
-  const p = useThemePref();
-  return (p === "auto" ? system : p) === "dark";
+  return useThemePref() === "dark";
 }
 
 export function useTheme(): Theme {

@@ -14,7 +14,7 @@ import type { Car, GarageCar, User } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { MarketCurrency } from "@/components/MarketCurrency";
 
-const THEMES: [ThemePref, string][] = [["auto", "Як у системі"], ["light", "Світла"], ["dark", "Темна"]];
+const THEMES: [ThemePref, string][] = [["light", "☀ Світла"], ["dark", "☾ Темна"]];
 
 function Appearance() {
   const pref = useThemePref();
