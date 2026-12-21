@@ -4,8 +4,8 @@ const { chromium } = require("playwright");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const PAGES = {
-  "/": ["#smartQ", "#q-brand", "#q-model", "#q-year", "#qBody", "#qFuel", "#qTrans"],
-  "/catalog": ["#f-q", "#f-brand", "#f-model", "#f-year", "#f-body", "#f-fuel", "#f-trans", "#f-drive", "#f-sort", ".car"],
+  "/": ["#smartQ", "#q-brand", "#q-model", "#q-yfrom", "#q-yto", "#qBody", "#qFuel", "#qDrive", "#q-trans", "#qPurpose"],
+  "/catalog": ["#f-q", "#f-brand", "#f-model", "#f-yfrom", "#f-yto", "#f-body", "#f-fuel", "#f-trans", "#f-drive", "#f-sort", ".car"],
   "/models": [".model-tile"],
   "/models/Toyota/Camry": [".tl-bar", ".car"],
   "/models/Fiat": [".model-tile"],
@@ -13,7 +13,7 @@ const PAGES = {
   "/cars/toyota-camry-xv70": ["#car-year", ".spec-grid", "h3:text('Відгуки власників')"],
   "/compare": ["table.cmp"],
   "/tco": ["#e-km", "#e-petrol", "#e-rate", "select[aria-label^='Рік випуску']", "input[id^='price-']", "#sc-car"],
-  "/rating": ["#rt-brand", "#rt-model", "#rt-year", "#rt-trans", "#rt-drive", "#rt-fuel", "#rt-body", ".rank-item"],
+  "/rating": ["#rt-brand", "#rt-model", "#rt-yfrom", "#rt-yto", "#rt-trans", "#rt-clr", "#rt-drive", "#rt-fuel", "#rt-body", ".rank-item"],
   "/check": ["#c-id", "#c-year", "#c-km", "#c-price", "#c-vin"],
   "/assistant": ["input[aria-label='Ваше запитання']"],
   "/customs": ["#cu-price", "#cu-year", "#cu-fuel", "#cu-cc", ".stats"],
