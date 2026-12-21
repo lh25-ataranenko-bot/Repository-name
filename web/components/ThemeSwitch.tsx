@@ -8,22 +8,23 @@ const Sun = () => (
 );
 const Moon = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>;
 
-/** Two buttons, light and dark; the pressed one is the theme in use, and the choice is saved in the browser. */
+/** One button: a click switches between light and dark; the icon shows the theme in use, and the choice is saved in the browser. */
 export function ThemeSwitch() {
-  const [theme, setTheme] = useState<Theme | null>(null);
+  const [theme, setTheme] = useState<Theme>("light");
   useEffect(() => {
-    const a = document.documentElement.getAttribute("data-theme");
-    setTheme(a === "dark" ? "dark" : "light");
+    setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
   }, []);
-  const choose = (t: Theme) => {
-    setTheme(t);
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem(THEME_KEY, t); } catch {}
+  const next: Theme = theme === "dark" ? "light" : "dark";
+  const choose = () => {
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
   };
   return (
-    <div className="theme-switch" role="group" aria-label="Тема оформлення">
-      <button type="button" aria-pressed={theme === "light"} onClick={() => choose("light")} title="Світла тема" aria-label="Світла тема"><Sun /></button>
-      <button type="button" aria-pressed={theme === "dark"} onClick={() => choose("dark")} title="Темна тема" aria-label="Темна тема"><Moon /></button>
-    </div>
+    <button type="button" className="btn btn-sm btn-ghost theme-btn" onClick={choose}
+      aria-label={`Тема: ${theme === "dark" ? "темна" : "світла"}. Натисніть, щоб увімкнути ${next === "dark" ? "темну" : "світлу"}`}
+      title={theme === "dark" ? "Темна тема" : "Світла тема"}>
+      {theme === "dark" ? <Moon /> : <Sun />}
+    </button>
   );
 }

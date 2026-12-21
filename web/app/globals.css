@@ -393,11 +393,8 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .fx-note{margin-left:auto}
-.theme-switch{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px;background:var(--surface)}
-.theme-switch button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:4px 8px;min-height:0;line-height:0;cursor:pointer}
-.theme-switch button:hover{color:var(--ink)}
-.theme-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.theme-switch svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme-btn{padding:5px 7px}
+.theme-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.fx-note{display:none}.subbar .wrap{justify-content:space-between}.seg button{padding:4px 9px}}
 nav.tabs .menu{position:relative}
 nav.tabs .menu summary{list-style:none;cursor:pointer;padding:8px 11px;border-radius:8px;color:var(--muted);white-space:nowrap;font-weight:500;font-size:14px}
