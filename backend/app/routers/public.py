@@ -121,7 +121,7 @@ def list_cars(
         key = lambda c: c["price_for_year"] if c["price_for_year"] is not None else 1e12  # noqa: E731
     found.sort(key=key)
     return {"total": len(cars), "count": len(found), "offset": offset, "limit": limit,
-            "items": found[offset:offset + limit]}
+            "items": [{k: v for k, v in c.items() if k != "nhtsa"} for c in found[offset:offset + limit]]}  # details only
 
 
 def as_of_year(car: dict[str, Any], year: int | None, env: Env | None = None) -> dict[str, Any]:

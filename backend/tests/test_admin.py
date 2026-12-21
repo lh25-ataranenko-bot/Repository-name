@@ -131,3 +131,13 @@ def test_ncap_ratings_carry_their_source(client):
     assert official["ncap_source"].startswith("https://www.euroncap.com/") and official["ncap_reference"] is False
     old = client.get("/api/cars/volkswagen-golf-mk3-1-8-mkp-5-107").json()  # a 1990s rating: no open source
     assert old["ncap"] is not None and old["ncap_source"] is None and old["ncap_reference"] is True
+
+
+def test_nhtsa_complaints_on_details_only(client):
+    car = client.get("/api/cars/toyota-rav4-xa30-2-0-cvt-4wd").json()
+    n = car["nhtsa"]
+    assert n["complaints"] >= 30 and n["page"].startswith("https://www.nhtsa.gov/vehicle/")
+    assert n["systems"] and all(0 < s["share"] <= 1 for s in n["systems"])
+    items = client.get("/api/cars", params={"q": "RAV4"}).json()
+    items = items["items"] if isinstance(items, dict) else items
+    assert items and all("nhtsa" not in c for c in items)

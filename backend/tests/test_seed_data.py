@@ -244,3 +244,20 @@ def test_ncap_import_prefers_the_rating_in_force_for_each_version(tmp_path):
     ncap_import.main()
     out = {c["slug"]: (c["ncap"], c["ncap_year"]) for c in json.loads((tmp_path / "cars.json").read_text())}
     assert out == {"old": (5, 2019), "new": (3, 2025), "kept": (4, 2019)}
+
+
+def test_nhtsa_models_match_catalogue_names_and_generations():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/catalog"))
+    import nhtsa_import as n
+
+    assert n.model_matches("Toyota", "RAV4", "RAV4 HYBRID") and n.model_matches("Honda", "CR-V", "CR-V")
+    assert not n.model_matches("Toyota", "RAV4", "RAV4 EV PROTOTYPE") and not n.model_matches("Kia", "Rio", "RIO5X")
+    assert n.model_matches("BMW", "3 Series", "330I") and not n.model_matches("BMW", "3 Series", "M340")
+    assert n.model_matches("Mercedes-Benz", "C-Class", "C300") and n.model_matches("Lexus", "RX", "RX 350")
+    row = dict(brand="Toyota", model="RAV4")
+    gens = n.generations([dict(row, generation="XA40", year_from=2012, year_to=2018),
+                          dict(row, generation="XA50", year_from=2018, year_to=None)])[("Toyota", "RAV4")]
+    assert n.gen_for_year(gens, 2015) == "XA40" and n.gen_for_year(gens, 2021) == "XA50"
+    assert n.gen_for_year(gens, 2018) is None  # the changeover year is ambiguous: skipped

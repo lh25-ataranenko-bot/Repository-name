@@ -43,6 +43,8 @@ export interface Car {
   ncap_source?: string | null;
   /** a rating with no official source and not verified by an editor: shown as reference only */
   ncap_reference?: boolean;
+  /** owners' complaints and safety recalls in the US for the generation (NHTSA open data) */
+  nhtsa?: Nhtsa | null;
   airbags: number | null;
   assists: string[];
   comfort: number | null;
@@ -193,4 +195,15 @@ export interface AuctionResult {
   recommended: { bid: number; target_total: number; total: number | null } | null;
   current: Landed | null; example: Landed | null; verdict: { tone: "good" | "bad"; kind: "over" | "room"; amount: number } | null;
   notes: string[]; warnings: string[]; links: { label: string; url: string }[]; disclaimer: string;
+}
+
+export interface Nhtsa {
+  complaints: number;
+  years: [number, number];
+  crash: number;
+  fire: number;
+  systems: { name: string; share: number }[];
+  recalls_total: number;
+  recalls: { id: string; year: number; component: string }[];
+  page: string;
 }

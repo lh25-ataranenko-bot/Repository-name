@@ -6,7 +6,7 @@ import { Gallery } from "@/components/Gallery";
 import { api, ApiError } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, thisYear, usd, years } from "@/lib/format";
-import type { Car } from "@/lib/types";
+import type { Car, Nhtsa } from "@/lib/types";
 import { CarActions } from "./actions";
 import { YearPicker } from "./year";
 import { Residual } from "@/components/Residual";
@@ -111,6 +111,43 @@ export default async function CarPage({ params, searchParams }: {
           </>
         ) : <p>{ND}</p>}
       </div>
+      {c.nhtsa && <OwnersComplaints n={c.nhtsa} />}
+    </div>
+  );
+}
+
+/** Owners' complaints and recalls in the US (NHTSA open data) for this generation. */
+function OwnersComplaints({ n }: { n: Nhtsa }) {
+  const years = n.years[0] === n.years[1] ? `${n.years[0]}` : `${n.years[0]}–${n.years[1]}`;
+  return (
+    <div className="stack">
+      <h3>Скарги власників у США</h3>
+      <p className="small muted">
+        {nf(n.complaints)} скарг власників цього покоління (модельні роки {years}) до NHTSA, держрегулятора безпеки США.
+        Це не частота поломок, бо невідомо, скільки авто продано, а лише те, на що власники скаржаться найчастіше.
+      </p>
+      {n.systems.length > 0 && (
+        <div className="stack" style={{ gap: 4 }}>
+          {n.systems.map((s) => (
+            <div key={s.name} className="spread small">
+              <span style={{ minWidth: 170 }}>{s.name}</span>
+              <span className="bar" style={{ flex: 1, margin: "0 10px" }}><i style={{ width: `${Math.round(s.share * 100)}%` }} /></span>
+              <span className="n">{Math.round(s.share * 100)} %</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {n.recalls_total > 0 && (
+        <>
+          <p className="small"><b>Відкличні кампанії: {n.recalls_total}</b> (безкоштовний ремонт у дилера; перевіряйте за VIN).</p>
+          <ul className="small" style={{ margin: 0 }}>
+            {n.recalls.map((r) => <li key={r.id}>{r.component} <span className="muted">— {r.id}, {r.year}</span></li>)}
+          </ul>
+        </>
+      )}
+      <p className="small muted">
+        Джерело: <a href={n.page} target="_blank" rel="noopener noreferrer">nhtsa.gov</a> (відкриті дані уряду США). Стосується версій для ринку США.
+      </p>
     </div>
   );
 }

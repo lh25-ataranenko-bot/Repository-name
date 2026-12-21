@@ -155,3 +155,49 @@ def mark_ncap_sources(cars: list[dict]) -> None:
         s = src.get(c["slug"])
         c["ncap_source"] = s[2] if s and c.get("ncap") == s[0] and c.get("ncap_year") == s[1] else None
         c["ncap_reference"] = c.get("ncap") is not None and not c["ncap_source"] and c.get("status") != "verified"
+
+
+NHTSA_STATS = Path(__file__).parents[1] / "seed" / "nhtsa_stats.json"
+# NHTSA complaint systems, in Ukrainian
+NHTSA_SYSTEMS = {
+    "ENGINE": "Двигун", "ENGINE AND ENGINE COOLING": "Двигун і охолодження", "POWER TRAIN": "Трансмісія",
+    "FUEL/PROPULSION SYSTEM": "Паливна система", "HYBRID PROPULSION SYSTEM": "Гібридна установка",
+    "ELECTRICAL SYSTEM": "Електрика", "STEERING": "Кермо", "SERVICE BRAKES": "Гальма", "SERVICE BRAKES, HYDRAULIC": "Гальма",
+    "AIR BAGS": "Подушки безпеки", "SUSPENSION": "Підвіска", "STRUCTURE": "Кузов", "VEHICLE SPEED CONTROL": "Круїз-контроль",
+    "VISIBILITY": "Оглядовість (скло, двірники)", "VISIBILITY/WIPER": "Двірники", "EXTERIOR LIGHTING": "Зовнішнє освітлення",
+    "SEAT BELTS": "Ремені безпеки", "SEATS": "Сидіння", "WHEELS": "Колеса", "TIRES": "Шини", "LATCHES/LOCKS/LINKAGES": "Замки",
+    "FORWARD COLLISION AVOIDANCE": "Автоматичне гальмування", "LANE DEPARTURE": "Утримання смуги",
+    "BACK OVER PREVENTION": "Камера / парктронік", "PARKING BRAKE": "Стоянкове гальмо", "UNKNOWN OR OTHER": "Інше",
+    "EQUIPMENT": "Обладнання", "ELECTRONIC STABILITY CONTROL (ESC)": "Система стабілізації", "ELECTRONIC STABILITY CONTROL": "Система стабілізації",
+    "COMMUNICATION": "Мультимедіа і зв'язок", "INTERIOR LIGHTING": "Освітлення салону", "TRACTION CONTROL SYSTEM": "Антипробуксовка",
+}
+
+
+@lru_cache(maxsize=1)
+def _nhtsa() -> dict[str, dict]:
+    try:
+        return json.loads(NHTSA_STATS.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def attach_nhtsa(cars: list[dict]) -> None:
+    """Owners' complaints and recalls in the US (NHTSA, see scripts/catalog/nhtsa_import.py) for the generation, when
+    this version was made in the model years they cover."""
+    stats = _nhtsa()
+    for c in cars:
+        s = stats.get(f"{c['brand']}|{c['model']}|{c['generation']}")
+        if s and (c.get("year_from") or 9999) <= s["years"][1] and (c.get("year_to") or 9999) >= s["years"][0]:
+            n = s["complaints"] or 1
+            c["nhtsa"] = {
+                "complaints": s["complaints"], "years": s["years"], "crash": s["crash"], "fire": s["fire"],
+                "systems": [{"name": NHTSA_SYSTEMS.get(k, k.capitalize()), "share": round(v / n, 3)} for k, v in s["systems"]],
+                "recalls_total": s["recalls_total"],
+                "recalls": [{"id": r["id"], "year": r["year"],
+                             "component": NHTSA_SYSTEMS.get(r["component"].split(":")[0], r["component"].split(":")[0].capitalize())
+                             + (": " + r["component"].split(":", 1)[1].lower() if ":" in r["component"] else "")}
+                            for r in s["recalls"]],
+                "page": s["page"],
+            }
+        else:
+            c["nhtsa"] = None

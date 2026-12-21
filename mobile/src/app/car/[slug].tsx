@@ -6,7 +6,7 @@ import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, Silhouette, 
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
-import type { Car, CarPhoto } from "@/lib/types";
+import type { Car, CarPhoto, Nhtsa } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { Reviews } from "@/components/Reviews";
 
@@ -158,6 +158,24 @@ export default function CarScreen() {
         )) : <T v="muted">Немає даних</T>}
         <T v="muted">Упевненість в оцінці надійності: {c.reliability_confidence ?? "—"}{c.owners_reliability ? `. Враховано оцінки власників: ${c.owners_reliability.average} з 5 (${c.owners_reliability.count})` : ""}</T>
       </Card>
+      {c.nhtsa && <OwnersComplaints n={c.nhtsa} />}
     </Screen>
+  );
+}
+
+function OwnersComplaints({ n }: { n: Nhtsa }) {
+  return (
+    <Card>
+      <T v="h3">Скарги власників у США (NHTSA)</T>
+      <T v="muted">{nf(n.complaints)} скарг за {n.years[0]}–{n.years[1]} мод. роки{n.crash ? `, ДТП: ${n.crash}` : ""}{n.fire ? `, займання: ${n.fire}` : ""}</T>
+      {n.systems.map((s) => (
+        <Row key={s.name} style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+          <T v="small" style={{ flex: 1 }}>{s.name}</T>
+          <T v="small" style={{ fontWeight: "700" }}>{Math.round(s.share * 100)}%</T>
+        </Row>
+      ))}
+      {n.recalls_total > 0 && <T v="small">Відкличні кампанії: {n.recalls_total}{n.recalls.length ? ` (${n.recalls.slice(0, 3).map((r) => `${r.year} ${r.component.toLowerCase()}`).join("; ")})` : ""}</T>}
+      <T v="muted">Це кількість звернень до регулятора, а не частота поломок. Для версій, що не продавалися в США, даних може не бути.</T>
+    </Card>
   );
 }
