@@ -76,6 +76,7 @@ export interface Car {
   /** Yearly fuel, maintenance, repairs and other costs at 15 000 km, USD (no price-based items) */
   running_per_year?: number | null;
   photo?: CarPhotoRef | null;
+  brand_logo?: string | null; // /api/art/logos/<make>.webp, the make's emblem; null when there is none
   /** Present when a production year was requested */
   for_year?: number;
   price_for_year?: number | null;

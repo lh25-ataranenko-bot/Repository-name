@@ -141,3 +141,16 @@ def test_nhtsa_complaints_on_details_only(client):
     items = client.get("/api/cars", params={"q": "RAV4"}).json()
     items = items["items"] if isinstance(items, dict) else items
     assert items and all("nhtsa" not in c for c in items)
+
+
+def test_car_picture_has_body_image_and_make_emblem(client):
+    from app.services.catalog import BODY
+    for body in BODY:
+        r = client.get(f"/api/art/bodies/{body}.webp")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/webp", body
+    car = client.get("/api/cars/toyota-rav4-xa30-2-0-cvt-4wd").json()
+    assert car["brand_logo"] == "/api/art/logos/toyota.webp"
+    assert client.get(car["brand_logo"]).status_code == 200
+    items = client.get("/api/cars", params={"q": "RAV4"}).json()
+    items = items["items"] if isinstance(items, dict) else items
+    assert items and all(c["brand_logo"] for c in items)

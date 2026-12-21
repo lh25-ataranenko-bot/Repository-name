@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { api, API_BASE } from "@/lib/api";
 import { Image, Pressable, ScrollView, View } from "react-native";
-import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, Silhouette, T, useToast } from "@/components/ui";
+import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, CarArt, T, useToast } from "@/components/ui";
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
@@ -61,7 +61,7 @@ export default function CarScreen() {
             </ScrollView>
           )}
         </View>
-      ) : <View style={{ alignItems: "center" }}><Silhouette body={c.body} width={260} /></View>}
+      ) : <View style={{ alignItems: "center" }}><CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} width={300} /></View>}
       <Row>{c.market && <Pill text={`Ринок: ${MARKET_OF[c.market]}`} tone="plain" />}<T v="muted">{c.source ?? "—"} · {c.updated_at ?? "—"}</T></Row>
       <Row>
         <Button kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />

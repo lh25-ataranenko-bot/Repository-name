@@ -4,7 +4,9 @@ import {
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Line, Path } from "react-native-svg";
+import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
+import { API_BASE } from "@/lib/api";
+import { ART, carArt, type ArtShape } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
@@ -144,26 +146,26 @@ export function ScoreBars({ series }: { series: Scores[] }) {
   );
 }
 
-const SIL: Record<string, { b: string; w: number[] }> = {
-  sedan: { b: "M8 58 C8 51 12 47 22 46 L56 42 L79 28 C83 25 87 24 93 24 L125 24 C131 24 135 26 139 29 L157 42 L183 46 C189 47 192 51 192 57 L192 62 L8 62 Z", w: [50, 150] },
-  liftback: { b: "M8 58 C8 51 12 47 22 46 L56 42 L81 27 C85 24 89 23 95 23 L121 23 C127 23 131 25 137 28 L171 44 L184 47 C189 48 192 52 192 57 L192 62 L8 62 Z", w: [50, 150] },
-  crossover: { b: "M10 58 L10 44 C10 39 14 37 20 36 L44 34 L64 18 C67 16 71 15 77 15 L143 15 C149 15 153 17 156 20 L170 33 L184 36 C189 37 192 41 192 47 L192 62 L10 62 Z", w: [50, 152] },
-  hatch: { b: "M14 58 L14 46 C14 41 18 39 24 38 L50 36 L72 19 C75 17 78 16 84 16 L144 16 C150 16 153 18 155 22 L164 41 L170 44 C173 46 174 50 174 55 L174 62 L14 62 Z", w: [48, 144] },
-  wagon: { b: "M8 58 C8 51 12 47 22 46 L56 42 L80 26 C84 24 88 23 94 23 L172 23 C177 23 180 26 182 31 L188 46 C191 48 192 52 192 57 L192 62 L8 62 Z", w: [50, 150] },
-  coupe: { b: "M8 58 C8 51 12 47 22 46 L60 42 L88 30 C92 28 96 27 102 27 L122 27 C128 27 133 29 138 32 L160 44 L183 47 C189 48 192 52 192 57 L192 62 L8 62 Z", w: [50, 150] },
-  cabrio: { b: "M8 58 C8 51 12 47 22 46 L72 43 L88 31 L92 31 L82 43 L183 46 C189 47 192 51 192 57 L192 62 L8 62 Z", w: [50, 150] },
-  minivan: { b: "M10 58 L10 40 C10 34 14 32 20 31 L40 29 L58 14 C61 12 65 11 71 11 L176 11 C182 11 186 14 187 19 L190 40 C191 46 192 50 192 56 L192 62 L10 62 Z", w: [46, 156] },
-  van: { b: "M8 58 L8 40 C8 34 12 31 18 30 L34 28 L46 10 C48 8 51 7 55 7 L186 7 C190 7 192 9 192 13 L192 62 L8 62 Z", w: [44, 158] },
-  pickup: { b: "M8 58 L8 44 C8 39 12 37 18 36 L40 34 L58 16 C61 14 64 13 70 13 L112 13 C116 13 118 15 118 19 L118 36 L192 36 L192 62 L8 62 Z", w: [46, 156] },
-};
-export function Silhouette({ body, width = 120 }: { body: string; width?: number }) {
-  const t = useTheme();
-  const s = SIL[body] ?? SIL.sedan;
+function drawArt(s: ArtShape, i: number): ReactNode {
+  switch (s.t) {
+    case "rect": return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} fill={s.fill} opacity={s.op} stroke={s.stroke} strokeWidth={s.sw} />;
+    case "circle": return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill} />;
+    case "image": return <SvgImage key={i} x={s.x} y={s.y} width={s.w} height={s.h} href={{ uri: s.href }} opacity={s.op} preserveAspectRatio="xMidYMid meet" />;
+    case "text": return <SvgText key={i} x={s.x} y={s.y} textAnchor="middle" fontSize={s.size} fontWeight={s.weight} letterSpacing={s.spacing} fill={s.fill} opacity={s.op}>{s.text}</SvgText>;
+    case "group": return <G key={i} transform={s.transform}>{s.children.map(drawArt)}</G>;
+  }
+}
+
+/** The AutoWise picture of a car without a licensed photo: its body type, the make's emblem and the model on the plate. */
+export function CarArt({ body, brand, model, logo, width = 120 }: { body: string; brand: string; model: string; logo?: string | null; width?: number }) {
   return (
-    <Svg width={width} height={(width * 76) / 200} viewBox="0 0 200 76">
-      <Line x1="2" y1="72.5" x2="198" y2="72.5" stroke={t.line} strokeWidth={1.5} />
-      <Path d={s.b} fill={t.accentSoft} stroke={t.accent} strokeWidth={1.5} />
-      {s.w.map((x) => [<Circle key={`t${x}`} cx={x} cy={62} r={11} fill={t.ink} />, <Circle key={`h${x}`} cx={x} cy={62} r={5} fill={t.surface2} />])}
+    <Svg width={width} height={(width * ART.h) / ART.w} viewBox={`0 0 ${ART.w} ${ART.h}`} accessibilityLabel={`${brand} ${model}`}>
+      <Defs>
+        <LinearGradient id="artbg" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#ffffff" /><Stop offset="0.65" stopColor="#f1f3f6" /><Stop offset="1" stopColor="#e3e7ec" />
+        </LinearGradient>
+      </Defs>
+      {carArt({ body, brand, model, logo, base: API_BASE }).map(drawArt)}
     </Svg>
   );
 }

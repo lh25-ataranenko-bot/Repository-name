@@ -1,5 +1,6 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -58,3 +59,5 @@ app.include_router(photos.router)
 app.include_router(car_requests.router)
 # Uploaded photos. Mounted under /api so the site proxy and Caddy route them to the API as well.
 app.mount("/api/media", StaticFiles(directory=media_root(), check_dir=False), name="media")
+# Body-type pictures and make emblems for cars without a licensed photo (see services/catalog.py: brand_logo).
+app.mount("/api/art", StaticFiles(directory=Path(__file__).parent / "static" / "art"), name="art")

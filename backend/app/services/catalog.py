@@ -1,5 +1,9 @@
 """Loads modifications as plain dicts and builds the comparison table."""
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 from .markets import market_of
 from collections.abc import Callable
 from typing import Any
@@ -40,6 +44,15 @@ def to_dict(m: Modification) -> Car:
     return d
 
 
+_LOGOS = Path(__file__).resolve().parent.parent / "static" / "art" / "logos.json"
+
+
+@lru_cache(maxsize=1)
+def brand_logos() -> dict[str, str]:
+    """Make → emblem file under /api/art/logos (scripts/art/build_logos.py); makes without one are absent."""
+    return json.loads(_LOGOS.read_text()) if _LOGOS.exists() else {}
+
+
 def load_cars(db: Session) -> list[Car]:
     stmt = (
         select(Modification)
@@ -59,6 +72,9 @@ def load_cars(db: Session) -> list[Car]:
         p = by_slug.get(c["slug"])
         c["photo"] = {"url": f"/api/media/photos/{p.filename}", "width": p.width, "height": p.height, "author": p.author,
                       "license": LICENSES.get(p.license, p.license), "source_url": p.source_url} if p else None
+    logos = brand_logos()
+    for c in cars:
+        c["brand_logo"] = f"/api/art/logos/{logos[c['brand']]}" if c["brand"] in logos else None
     # yearly maintenance and repairs estimated by class where the catalogue has no data (see estimates.py)
     estimate_running_costs(cars)
     estimate_weights(cars)  # curb weight from the same generation, model or body size where it is missing

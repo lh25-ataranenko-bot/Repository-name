@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
-import { Silhouette } from "./Silhouette";
+import { CarArt } from "./CarArt";
 
 export const ND = <span className="nd">Немає даних</span>;
 
@@ -22,7 +22,7 @@ export function CarCard({ car: c }: { car: Car }) {
       </div>
       {c.photo
         ? <img className="car-photo" src={c.photo.url} alt={`${c.brand} ${c.model} ${c.generation}`} loading="lazy" width={c.photo.width} height={c.photo.height} />
-        : <Silhouette body={c.body} />}
+        : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} />}
       <div>
         <h3>{c.name}</h3>
         <p className="sub">{years(c)} · {FUEL[c.fuel]} · {BODY[c.body]} · {DRIVE[c.drive]} привід</p>
