@@ -11,7 +11,7 @@ from ..models import Modification, Review, User
 from ..schemas import ReviewIn, ReviewModerationIn
 from ..security import current_user, require_editor
 from ..services import notify
-from ..services.cache import Counter
+from ..services.cache import Counter, catalog_cache
 from ..years import span
 
 router = APIRouter(prefix="/api", tags=["reviews"])
@@ -30,7 +30,7 @@ def public_out(r: Review) -> dict[str, Any]:
     name = (r.user.name or "").strip()
     return {"id": r.id, "author": name.split()[0] if name else "Власник", "rating": r.rating, "pros": r.pros, "cons": r.cons,
             "car_year": r.car_year, "owned_years": r.owned_years, "mileage_km": r.mileage_km,
-            "created_at": r.created_at.isoformat()}
+            "reliability": r.reliability, "created_at": r.created_at.isoformat()}
 
 
 def summary(db: Session, modification_id: int) -> dict[str, Any]:
@@ -67,10 +67,13 @@ def write_review(slug: str, body: ReviewIn, user: User = Depends(current_user), 
     if r is None:
         r = Review(user_id=user.id, modification_id=m.id)
         db.add(r)
+    counted = r.status == "published" and r.reliability is not None
     for k, v in body.model_dump().items():
         setattr(r, k, v.strip() if isinstance(v, str) else v)
     r.status, r.reject_reason = "pending", None
     db.commit()
+    if counted:
+        catalog_cache.bump()  # its reliability rating stops counting until it is published again
     return {"id": r.id, "status": r.status}
 
 
@@ -87,8 +90,11 @@ def delete_my_review(rid: int, user: User = Depends(current_user), db: Session =
     r = db.get(Review, rid)
     if r is None or r.user_id != user.id:
         raise HTTPException(404, "Відгук не знайдено")
+    counted = r.status == "published" and r.reliability is not None
     db.delete(r)
     db.commit()
+    if counted:
+        catalog_cache.bump()
     return Response(status_code=204)
 
 
@@ -118,4 +124,6 @@ def moderate(rid: int, body: ReviewModerationIn, db: Session = Depends(get_db), 
     elif body.status == "rejected":
         notify.notify_author(db, r.user, m, f"Ваш відгук про {car} не опубліковано: {r.reject_reason}")
     db.commit()
+    if r.reliability is not None and (was_published or body.status == "published"):
+        catalog_cache.bump()  # owners' reliability ratings feed the catalogue's index
     return {"id": r.id, "status": r.status}

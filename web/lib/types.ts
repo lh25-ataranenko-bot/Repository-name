@@ -44,6 +44,10 @@ export interface Car {
   comfort: number | null;
   reliability: number | null;
   reliability_confidence: string | null;
+  /** Present when at least 3 owners rated reliability in published reviews; their ratings are mixed into reliability. */
+  owners_reliability?: { count: number; average: number };
+  reliability_expert?: number | null;
+  reliability_confidence_expert?: string | null;
   maint_per_year: number | null;
   repair_per_year: number | null;
   /** Fields estimated by class (yearly maintenance and repairs) where the catalogue has no data. */

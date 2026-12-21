@@ -220,6 +220,7 @@ class Review(Base):
     car_year: Mapped[int | None] = mapped_column(Integer)
     owned_years: Mapped[float | None] = mapped_column(Float)
     mileage_km: Mapped[int | None] = mapped_column(Integer)
+    reliability: Mapped[int | None] = mapped_column(Integer)  # 1–5, optional: how trouble-free the car has been
     status: Mapped[str] = mapped_column(String(20), default="pending", index=True)  # pending | published | rejected
     reject_reason: Mapped[str | None] = mapped_column(String(300))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

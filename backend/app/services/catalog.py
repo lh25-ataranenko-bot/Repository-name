@@ -4,10 +4,10 @@ from .markets import market_of
 from collections.abc import Callable
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from ..models import CarModel, CarPhoto, Generation, Modification
+from ..models import CarModel, CarPhoto, Generation, Modification, Review
 from ..config import get_settings
 from .calc import Car, Env, cost_per_100km, real_range_km, running_per_year, tco
 from .estimates import estimate_running_costs
@@ -66,6 +66,42 @@ def load_cars(db: Session) -> list[Car]:
         c.setdefault("estimated", [])
         if hide:
             c["price"] = None  # new-car list price; see Settings.show_prices
+    return cars
+
+
+OWNERS_MIN = 3  # owners' reliability ratings needed before they count
+
+
+def blend_owner_reliability(db: Session, cars: list[Car]) -> list[Car]:
+    """Mixes owners' 1–5 reliability ratings from published reviews into the expert index.
+
+    The owners' share grows with their number, up to half at 10 ratings; the expert value stays in
+    reliability_expert. With 5 or more owners the confidence is at least medium, with 15 or more high.
+    """
+    rows = db.execute(select(Modification.slug, func.count(Review.reliability), func.avg(Review.reliability))
+                      .join(Review, Review.modification_id == Modification.id)
+                      .where(Review.status == "published", Review.reliability.is_not(None))
+                      .group_by(Modification.slug)).all()
+    stats = {slug: (n, float(avg)) for slug, n, avg in rows if n >= OWNERS_MIN}
+    for c in cars:
+        st = stats.get(c["slug"])
+        if not st:
+            continue
+        n, avg = st
+        owner = (avg - 1) / 4 * 100
+        expert = c.get("reliability")
+        c["reliability_expert"] = expert
+        c["reliability_confidence_expert"] = c.get("reliability_confidence")
+        c["owners_reliability"] = {"count": n, "average": round(avg, 1)}
+        if expert is None:
+            c["reliability"] = round(owner)
+        else:
+            w = min(0.5, n / 20)
+            c["reliability"] = round(expert * (1 - w) + owner * w)
+        rank = {"низька": 0, "середня": 1, "висока": 2}
+        need = 2 if n >= 15 else 1 if n >= 5 else 0
+        if rank.get(c.get("reliability_confidence") or "низька", 0) < need:
+            c["reliability_confidence"] = ("низька", "середня", "висока")[need]
     return cars
 
 

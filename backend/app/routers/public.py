@@ -14,7 +14,7 @@ from ..services import assistant, auction, customs, delivery, listing, vin
 from ..services.calc import Credit, Env, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
-from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, comparison_table, load_cars, unit, with_scores
+from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, blend_owner_reliability, comparison_table, load_cars, unit, with_scores
 from ..models import Brand, CarModel
 from ..services.names import NameIndex
 from ..services.query_parser import parse_query
@@ -31,7 +31,7 @@ def env_key(env: Env) -> tuple:
 def scored(db: Session, env: Env | None = None) -> list[dict[str, Any]]:
     """The whole catalogue with scores, from the cache. Treat the returned dicts as read-only."""
     env = env or Env.default()
-    return catalog_cache.get(("scored", *env_key(env)), lambda: with_scores(load_cars(db), env))
+    return catalog_cache.get(("scored", *env_key(env)), lambda: with_scores(blend_owner_reliability(db, load_cars(db)), env))
 
 
 def index(db: Session, env: Env | None = None) -> dict[str, dict[str, Any]]:

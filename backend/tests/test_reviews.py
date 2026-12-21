@@ -82,3 +82,28 @@ def test_rejected_review_tells_the_author_why(client, admin_token):
     assert n["unread"] == 1 and n["items"][0]["kind"] == "review" and n["items"][0]["text"].endswith(reason)
     assert n["items"][0]["slug"] == slug
     assert client.get("/api/me/reviews", headers=author).json()[0]["reject_reason"] == reason
+
+
+def test_owner_reliability_blends_into_the_index(client, admin_token):
+    admin = {"Authorization": f"Bearer {admin_token}"}
+    slug = "skoda-octavia-a7-16tdi"
+    before = client.get(f"/api/cars/{slug}").json()
+    assert "owners_reliability" not in before
+    ids = []
+    for i in range(3):
+        h = register(client, f"rel{i}@example.com")
+        r = client.put(f"/api/cars/{slug}/reviews/mine", headers=h,
+                       json={**GOOD, "car_year": None, "reliability": 1}).json()
+        ids.append(r["id"])
+    assert client.put(f"/api/cars/{slug}/reviews/mine", headers=register(client, "rel9@example.com"),
+                      json={**GOOD, "reliability": 6}).status_code == 422
+    for rid in ids[:2]:
+        client.patch(f"/api/admin/reviews/{rid}", headers=admin, json={"status": "published"})
+    assert "owners_reliability" not in client.get(f"/api/cars/{slug}").json()  # fewer than 3 owners don't count
+    client.patch(f"/api/admin/reviews/{ids[2]}", headers=admin, json={"status": "published"})
+    after = client.get(f"/api/cars/{slug}").json()
+    assert after["owners_reliability"] == {"count": 3, "average": 1.0}
+    assert after["reliability_expert"] == before["reliability"]
+    w = 3 / 20
+    assert after["reliability"] == round(before["reliability"] * (1 - w))
+    assert client.get(f"/api/cars/{slug}/reviews").json()["items"][0]["reliability"] == 1

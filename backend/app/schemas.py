@@ -336,6 +336,7 @@ class ReviewIn(BaseModel):
     car_year: Year | None = None
     owned_years: float | None = Field(None, ge=0, le=60)
     mileage_km: int | None = Field(None, ge=0, le=2_000_000)
+    reliability: int | None = Field(None, ge=1, le=5)
 
 
 class ReviewModerationIn(BaseModel):

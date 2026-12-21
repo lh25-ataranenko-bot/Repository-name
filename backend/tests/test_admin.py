@@ -93,3 +93,18 @@ def test_xlsx_import(client, admin_token):
     assert client.post("/api/admin/import/xlsx/validate", headers=h, files=bad).status_code == 422
     csvf = {"file": ("cars.csv", b"a,b", "text/csv")}
     assert client.post("/api/admin/import/xlsx/validate", headers=h, files=csvf).status_code == 422
+
+
+def test_verify_queue(client, admin_token):
+    h = auth(client, admin_token)
+    assert client.get("/api/admin/verify-queue").status_code == 401
+    q = client.get("/api/admin/verify-queue?limit=20", headers=h).json()
+    assert q["total"] > 0 and 0 < q["top_total"] <= q["total"] and len(q["items"]) == 20
+    tops = [x["top"] for x in q["items"]]
+    assert tops == sorted(tops, reverse=True) and tops[0]  # the market's top models come first
+    assert all(x["status"] != "verified" for x in q["items"])
+    first = q["items"][0]
+    assert {c["key"] for c in first["checklist"]} >= {"hp", "torque", "weight", "ncap"}
+    client.post(f"/api/admin/cars/{first['slug']}/review", headers=h)
+    q2 = client.get("/api/admin/verify-queue?limit=20", headers=h).json()
+    assert first["slug"] not in {x["slug"] for x in q2["items"]} and q2["verified"] == q["verified"] + 1

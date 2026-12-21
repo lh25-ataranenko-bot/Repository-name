@@ -156,7 +156,7 @@ export default function CarScreen() {
             <T v="small" style={{ fontWeight: "700" }}>{i.cost ? usd(i.cost) : "—"}</T>
           </Row>
         )) : <T v="muted">Немає даних</T>}
-        <T v="muted">Упевненість в оцінці надійності: {c.reliability_confidence ?? "—"}</T>
+        <T v="muted">Упевненість в оцінці надійності: {c.reliability_confidence ?? "—"}{c.owners_reliability ? `. Враховано оцінки власників: ${c.owners_reliability.average} з 5 (${c.owners_reliability.count})` : ""}</T>
       </Card>
     </Screen>
   );

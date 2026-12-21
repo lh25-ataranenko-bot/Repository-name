@@ -12,7 +12,7 @@ from ..models import Brand, CarModel, ChangeLog, Generation, Issue, Modification
 from ..schemas import CarCreate, CarPatch, ImportIn, IssueIn, RoleIn, fuel_unit_errors
 from ..security import require_admin, require_editor
 from ..years import max_year
-from ..services import importer, notify
+from ..services import importer, notify, priority
 from ..services.cache import catalog_cache
 from ..services.catalog import load_cars
 
@@ -67,6 +67,12 @@ def quality(db: Session = Depends(get_db), _: User = Depends(require_editor)) ->
                       "missing": [k for k in COMPLETENESS if c[k] is None or k in est]})
     counts = {s: sum(1 for c in cars if c["status"] == s) for s in ("verified", "partial", "unverified")}
     return {"total": len(cars), "counts": counts, "items": items}
+
+
+@router.get("/verify-queue")
+def verify_queue(limit: int = 50, db: Session = Depends(get_db), _: User = Depends(require_editor)) -> dict[str, Any]:
+    """What to verify next: the most common models in Ukraine and the most viewed pages first, with a checklist."""
+    return priority.queue(db, load_cars(db), max(1, min(limit, 200)))
 
 
 @router.post("/import/validate")

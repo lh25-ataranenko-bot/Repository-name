@@ -70,7 +70,9 @@ export function CarEditor({ slug }: { slug?: string }) {
       // the API fills year_to with the current year for cars still in production; the editor shows it empty
       // estimated running costs are not data: the editor shows those fields empty
       const est = Object.fromEntries((loaded.estimated ?? []).map((k) => [k, null]));
-      const c = { ...loaded, ...est, ...(loaded.in_production ? { year_to: null } : {}) };
+      // owners' ratings are mixed into reliability on the public side; the editor edits the expert values
+      const expert = loaded.owners_reliability ? { reliability: loaded.reliability_expert ?? null, reliability_confidence: loaded.reliability_confidence_expert ?? null } : {};
+      const c = { ...loaded, ...est, ...expert, ...(loaded.in_production ? { year_to: null } : {}) };
       setCar(c); setForm(toForm(c)); setAssists(c.assists); setIssues(c.issues); }).catch((e) => setError(e.message));
     api<Change[]>(`/api/admin/changelog?slug=${slug}`).then(setLog).catch(() => null);
   };

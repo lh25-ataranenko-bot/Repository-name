@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import { Button, Card, Field, Pill, Row, T, useToast } from "./ui";
 
-interface Review { id: number; author: string; rating: number; pros: string; cons: string; car_year: number | null; mileage_km: number | null }
+interface Review { id: number; author: string; rating: number; pros: string; cons: string; car_year: number | null; mileage_km: number | null; reliability?: number | null }
 interface Summary { count: number; average: number | null; items: Review[] }
 interface Mine extends Review { slug: string; status: "pending" | "published" | "rejected"; reject_reason: string | null }
 
@@ -20,7 +20,7 @@ export function Reviews({ slug }: { slug: string }) {
   const [data, setData] = useState<Summary | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ rating: 0, pros: "", cons: "" });
+  const [form, setForm] = useState({ rating: 0, reliability: 0, pros: "", cons: "" });
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -28,7 +28,7 @@ export function Reviews({ slug }: { slug: string }) {
     if (user) api<Mine[]>("/api/me/reviews").then((l) => {
       const m = l.find((r) => r.slug === slug) ?? null;
       setMine(m);
-      if (m) setForm({ rating: m.rating, pros: m.pros, cons: m.cons });
+      if (m) setForm({ rating: m.rating, reliability: m.reliability ?? 0, pros: m.pros, cons: m.cons });
     }).catch(() => null);
   }, [slug, user]);
   useEffect(load, [load]);
@@ -37,7 +37,7 @@ export function Reviews({ slug }: { slug: string }) {
     setError(null);
     if (!form.rating) return setError("Поставте оцінку від 1 до 5.");
     try {
-      await api(`/api/cars/${slug}/reviews/mine`, { method: "PUT", json: form });
+      await api(`/api/cars/${slug}/reviews/mine`, { method: "PUT", json: { ...form, reliability: form.reliability || null } });
       toast("Дякуємо! Відгук з’явиться після перевірки");
       setOpen(false);
       load();
@@ -55,7 +55,7 @@ export function Reviews({ slug }: { slug: string }) {
       {data?.count === 0 && <T v="muted">Відгуків ще немає.</T>}
       {data?.items.slice(0, 5).map((r) => (
         <View key={r.id} style={{ gap: 2, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 8 }}>
-          <T v="small"><T v="small" style={{ color: t.needle }}>{stars(r.rating)}</T> {r.author}{r.car_year ? ` · авто ${r.car_year} р.` : ""}</T>
+          <T v="small"><T v="small" style={{ color: t.needle }}>{stars(r.rating)}</T> {r.author}{r.car_year ? ` · авто ${r.car_year} р.` : ""}{r.reliability ? ` · надійність ${r.reliability}/5` : ""}</T>
           {r.pros !== "" && <T v="small">+ {r.pros}</T>}
           {r.cons !== "" && <T v="small" style={{ color: t.bad }}>− {r.cons}</T>}
         </View>
@@ -72,6 +72,11 @@ export function Reviews({ slug }: { slug: string }) {
               onPress={() => setForm({ ...form, rating: k })}>
               <T style={{ fontSize: 30, color: form.rating >= k ? t.needle : t.line }}>★</T>
             </Pressable>
+          ))}</Row>
+          <T v="label">Надійність (необов’язково): 1 — постійні ремонти, 5 — без несподіваних поломок</T>
+          <Row>{[1, 2, 3, 4, 5].map((k) => (
+            <Button key={k} small kind={form.reliability === k ? "primary" : "default"} title={String(k)}
+              onPress={() => setForm({ ...form, reliability: form.reliability === k ? 0 : k })} />
           ))}</Row>
           <Field label="Плюси" value={form.pros} onChangeText={(pros) => setForm({ ...form, pros })} multiline maxLength={2000} />
           <Field label="Мінуси" value={form.cons} onChangeText={(cons) => setForm({ ...form, cons })} multiline maxLength={2000} />

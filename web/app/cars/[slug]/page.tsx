@@ -105,7 +105,7 @@ export default async function CarPage({ params, searchParams }: {
               <thead><tr><th>Вузол</th><th>Частота</th><th className="n">Орієнтовно</th></tr></thead>
               <tbody>{c.issues.map((i) => <tr key={i.part}><td>{i.part}</td><td><span className={`pill ${i.frequency === "часто" ? "warn" : i.frequency === "іноді" ? "plain" : "good"}`}>{i.frequency}</span></td><td className="n">{i.cost ? <Money v={i.cost} /> : "—"}</td></tr>)}</tbody>
             </table></div>
-            <p className="small muted">Рівень упевненості в оцінці надійності: <b>{c.reliability_confidence ?? "—"}</b>. Вартість ремонту орієнтовна, для незалежного СТО.</p>
+            <p className="small muted">Рівень упевненості в оцінці надійності: <b>{c.reliability_confidence ?? "—"}</b>.{c.owners_reliability && <> Індекс враховує оцінки власників: {nf(c.owners_reliability.average, 1)} з 5 ({c.owners_reliability.count}).</>} Вартість ремонту орієнтовна, для незалежного СТО.</p>
           </>
         ) : <p>{ND}</p>}
       </div>

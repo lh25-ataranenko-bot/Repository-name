@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-interface Review { id: number; author: string; rating: number; pros: string; cons: string; car_year: number | null; owned_years: number | null; mileage_km: number | null; created_at: string }
+interface Review { id: number; author: string; rating: number; pros: string; cons: string; car_year: number | null; owned_years: number | null; mileage_km: number | null; reliability?: number | null; created_at: string }
 interface Summary { count: number; average: number | null; distribution: Record<string, number>; items: Review[] }
 interface Mine extends Review { slug: string; status: "pending" | "published" | "rejected"; reject_reason: string | null }
 
@@ -20,7 +20,7 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
   const [data, setData] = useState<Summary | null>(null);
   const [mine, setMine] = useState<Mine | null>(null);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ rating: 0, pros: "", cons: "", car_year: "", owned_years: "", mileage_km: "" });
+  const [form, setForm] = useState({ rating: 0, reliability: 0, pros: "", cons: "", car_year: "", owned_years: "", mileage_km: "" });
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -28,7 +28,7 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
     if (user) api<Mine[]>("/api/me/reviews").then((l) => {
       const m = l.find((r) => r.slug === slug) ?? null;
       setMine(m);
-      if (m) setForm({ rating: m.rating, pros: m.pros, cons: m.cons, car_year: m.car_year ? String(m.car_year) : "",
+      if (m) setForm({ rating: m.rating, reliability: m.reliability ?? 0, pros: m.pros, cons: m.cons, car_year: m.car_year ? String(m.car_year) : "",
         owned_years: m.owned_years != null ? String(m.owned_years) : "", mileage_km: m.mileage_km != null ? String(m.mileage_km) : "" });
     }).catch(() => null);
   }, [slug, user]);
@@ -40,7 +40,7 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
     if (!form.rating) return setError("Поставте оцінку від 1 до 5.");
     try {
       await api(`/api/cars/${slug}/reviews/mine`, { method: "PUT", json: {
-        rating: form.rating, pros: form.pros, cons: form.cons,
+        rating: form.rating, reliability: form.reliability || null, pros: form.pros, cons: form.cons,
         car_year: form.car_year ? Number(form.car_year) : null,
         owned_years: form.owned_years ? Number(form.owned_years.replace(",", ".")) : null,
         mileage_km: form.mileage_km ? Number(form.mileage_km) : null,
@@ -72,7 +72,7 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
       {data?.items.map((r) => (
         <article key={r.id} className="panel panel-tight stack" style={{ gap: 6 }}>
           <div className="spread"><span><b className="stars">{stars(r.rating)}</b> <b>{r.author}</b></span>
-            <span className="small muted">{[r.car_year && `авто ${r.car_year} р.`, r.owned_years != null && `володіє ${nf(r.owned_years, r.owned_years % 1 ? 1 : 0)} р.`, r.mileage_km != null && `пробіг ${nf(r.mileage_km)} км`].filter(Boolean).join(" · ")}</span></div>
+            <span className="small muted">{[r.car_year && `авто ${r.car_year} р.`, r.owned_years != null && `володіє ${nf(r.owned_years, r.owned_years % 1 ? 1 : 0)} р.`, r.mileage_km != null && `пробіг ${nf(r.mileage_km)} км`, r.reliability && `надійність ${r.reliability}/5`].filter(Boolean).join(" · ")}</span></div>
           {r.pros && <p><span className="pill good">Плюси</span> {r.pros}</p>}
           {r.cons && <p><span className="pill bad">Мінуси</span> {r.cons}</p>}
         </article>
@@ -97,6 +97,14 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
                       aria-label={`${k} з 5`} onClick={() => setForm({ ...form, rating: k })}>★</button>
                   ))}
                 </div></div>
+              <div className="field"><span className="label" id="rv-rel-l">Надійність (необов’язково)</span>
+                <div className="row" role="radiogroup" aria-labelledby="rv-rel-l">
+                  {[1, 2, 3, 4, 5].map((k) => (
+                    <button key={k} type="button" role="radio" aria-checked={form.reliability === k} className={`btn-sm${form.reliability === k ? " btn-primary" : ""}`}
+                      onClick={() => setForm({ ...form, reliability: form.reliability === k ? 0 : k })}>{k}</button>
+                  ))}
+                </div>
+                <span className="small muted">1 — постійні ремонти, 5 — жодних несподіваних поломок. Коли таких оцінок щонайменше три, вони враховуються в індексі надійності.</span></div>
               <div className="field"><label htmlFor="rv-pros">Плюси</label><textarea id="rv-pros" rows={3} maxLength={2000} value={form.pros} onChange={(e) => setForm({ ...form, pros: e.target.value })} style={{ fontFamily: "var(--f-body)", fontSize: 14 }} /></div>
               <div className="field"><label htmlFor="rv-cons">Мінуси</label><textarea id="rv-cons" rows={3} maxLength={2000} value={form.cons} onChange={(e) => setForm({ ...form, cons: e.target.value })} style={{ fontFamily: "var(--f-body)", fontSize: 14 }} /></div>
               <div className="fields">
