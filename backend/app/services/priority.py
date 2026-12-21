@@ -82,3 +82,67 @@ def queue(db: Session, cars: list[dict], limit: int = 50) -> dict:
                    "checklist": [{"key": k, "label": label, "value": check_value(c, k)} for k, label in CHECKLIST]}
                   for c in todo],
     }
+
+
+# Per-row checks that point the editor at the values most likely to need a correction.
+def row_flags(c: dict, siblings: list[dict]) -> list[str]:
+    flags = []
+    if c.get("fuel") != "electric" and not c.get("engine_code"):
+        flags.append("код двигуна невідомий")
+    if "weight" in c.get("estimated", []):
+        flags.append("маса — оцінка")
+    elif not c.get("weight"):
+        flags.append("немає маси")
+    for key, label in (("hp", "потужності"), ("torque", "моменту"), ("acc", "розгону"), ("cons_pass", "витрати")):
+        if c.get(key) is None:
+            flags.append(f"немає {label}")
+    if c.get("ncap_reference"):
+        flags.append("NCAP довідково")
+    twin = [s for s in siblings if s is not c and all(s.get(k) == c.get(k) for k in
+                                                      ("fuel", "displacement", "hp", "trans_type", "drive", "year_from"))]
+    if twin:
+        flags.append("схожа на " + twin[0]["name"] + " — можливий дублікат")
+    return flags
+
+
+def generations(db: Session, cars: list[dict], limit: int = 30) -> dict:
+    """The verify queue by generation: an editor checks all versions of a popular generation in one go, against the
+    manufacturer's data and Euro NCAP, with the values that most likely need a correction flagged."""
+    since = date.today() - timedelta(days=90)
+    ids = dict(db.execute(select(Modification.slug, Modification.id)).all())
+    views = dict(db.execute(select(CarViewDay.modification_id, func.sum(CarViewDay.views))
+                            .where(CarViewDay.day >= since).group_by(CarViewDay.modification_id)).all())
+    groups: dict[tuple, list[dict]] = {}
+    for c in cars:
+        groups.setdefault((c["brand"], c["model"], c["generation"]), []).append(c)
+
+    def popular(key, rows):
+        return key[:2] in TOP and max((r["year_to"] or 9999) for r in rows) >= 2000
+
+    pop = {k: rows for k, rows in groups.items() if popular(k, rows)}
+    seen = {k: sum(views.get(ids.get(r["slug"])) or 0 for r in rows) for k, rows in groups.items()}
+    todo = [k for k, rows in groups.items() if any(r["status"] != "verified" for r in rows) and (k in pop or seen[k])]
+    todo.sort(key=lambda k: (k in pop, seen[k], max(r["year_from"] or 0 for r in groups[k])), reverse=True)
+    items = []
+    for k in todo[:limit]:
+        rows = sorted(groups[k], key=lambda r: (r["year_from"] or 0, r["fuel"], r["displacement"] or 0, r["hp"] or 0))
+        ncap = {(r["ncap"], r["ncap_year"], r.get("ncap_source")) for r in rows if r.get("ncap") is not None}
+        items.append({
+            "brand": k[0], "model": k[1], "generation": k[2], "top": k in pop, "views": seen[k],
+            "years": f"{min(r['year_from'] for r in rows)}–{max(r['year_to'] or 0 for r in rows) or 'н.ч.'}",
+            "verified": sum(r["status"] == "verified" for r in rows), "total": len(rows),
+            "ncap": [{"stars": s, "year": y, "source": src} for s, y, src in sorted(ncap, key=lambda x: (x[1], x[0]))],
+            "sources": sorted({r["source"] for r in rows if r.get("source")}),
+            "rows": [{"slug": r["slug"], "name": r["name"], "status": r["status"],
+                      "years": f"{r['year_from']}–{r['year_to'] or 'н.ч.'}",
+                      "values": {key: check_value(r, key) for key, _ in CHECKLIST if key not in ("ncap", "years")},
+                      "flags": row_flags(r, rows)} for r in rows],
+        })
+    pop_rows = [r for rows in pop.values() for r in rows]
+    return {
+        "popular_generations": len(pop),
+        "popular_generations_verified": sum(all(r["status"] == "verified" for r in rows) for rows in pop.values()),
+        "popular_rows": len(pop_rows), "popular_rows_verified": sum(r["status"] == "verified" for r in pop_rows),
+        "columns": [{"key": key, "label": label} for key, label in CHECKLIST if key not in ("ncap", "years")],
+        "items": items,
+    }

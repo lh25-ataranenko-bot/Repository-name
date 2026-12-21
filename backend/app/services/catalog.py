@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 from ..models import CarModel, CarPhoto, Generation, Modification, Review
 from ..config import get_settings
 from .calc import Car, Env, cost_per_100km, real_range_km, running_per_year, tco
-from .estimates import estimate_running_costs, estimate_weights
+from .estimates import estimate_running_costs, estimate_weights, mark_ncap_sources
 from .scoring import compute_scores
 from ..years import span, this_year
 
@@ -62,6 +62,7 @@ def load_cars(db: Session) -> list[Car]:
     # yearly maintenance and repairs estimated by class where the catalogue has no data (see estimates.py)
     estimate_running_costs(cars)
     estimate_weights(cars)  # curb weight from the same generation, model or body size where it is missing
+    mark_ncap_sources(cars)  # the euroncap.com page (or dataset) behind each rating; the rest is reference only
     hide = not get_settings().show_prices
     for c in cars:
         c.setdefault("estimated", [])
@@ -169,7 +170,9 @@ ROWS: list[tuple[str, list[Row]]] = [
     ]),
     ("Безпека і комфорт", [
         ("Euro NCAP, зірок", lambda c: c["ncap"],
-         {"num": 0, "best": "max", "fmt": lambda c: f"{c['ncap']} ({c['ncap_year']})" if c["ncap"] is not None else None}),
+         {"num": 0, "best": "max", "fmt": lambda c: (f"{c['ncap']} ({c['ncap_year']}"
+                                                    + (", довідково)" if c.get("ncap_reference") else ")"))
+                                                   if c["ncap"] is not None else None}),
         ("Подушки безпеки", lambda c: c["airbags"], {"num": 0, "best": "max"}),
         ("Асистенти", lambda c: len(c["assists"]) or None,
          {"num": 0, "best": "max", "fmt": lambda c: ", ".join(ASSIST.get(a, a) for a in c["assists"]) or None}),

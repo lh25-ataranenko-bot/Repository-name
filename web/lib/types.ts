@@ -39,6 +39,10 @@ export interface Car {
   trunk: number | null;
   ncap: number | null;
   ncap_year: number | null;
+  /** euroncap.com assessment page (or the public dataset) behind the rating; null for reference (demo) values */
+  ncap_source?: string | null;
+  /** a rating with no official source and not verified by an editor: shown as reference only */
+  ncap_reference?: boolean;
   airbags: number | null;
   assists: string[];
   comfort: number | null;

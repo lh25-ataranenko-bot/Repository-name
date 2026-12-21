@@ -108,3 +108,26 @@ def test_verify_queue(client, admin_token):
     client.post(f"/api/admin/cars/{first['slug']}/review", headers=h)
     q2 = client.get("/api/admin/verify-queue?limit=20", headers=h).json()
     assert first["slug"] not in {x["slug"] for x in q2["items"]} and q2["verified"] == q["verified"] + 1
+
+
+def test_verify_queue_by_generation(client, admin_token):
+    h = auth(client, admin_token)
+    assert client.get("/api/admin/verify-generations").status_code == 401
+    q = client.get("/api/admin/verify-generations?limit=5", headers=h).json()
+    assert q["popular_generations"] > 100 and len(q["items"]) == 5 and q["items"][0]["top"]
+    g = q["items"][0]
+    assert g["rows"] and {c["key"] for c in q["columns"]} >= {"hp", "weight", "engine_code"}
+    assert all(isinstance(r["flags"], list) for r in g["rows"])
+    todo = [r["slug"] for r in g["rows"] if r["status"] != "verified"][:2]
+    assert client.post("/api/admin/cars/review", headers=h, json={"slugs": todo + ["no-such-car"]}).status_code == 404
+    assert client.post("/api/admin/cars/review", headers=h, json={"slugs": todo}).json() == {"verified": len(todo)}
+    assert client.post("/api/admin/cars/review", headers=h, json={"slugs": todo}).json() == {"verified": 0}
+    q2 = client.get("/api/admin/verify-generations?limit=5", headers=h).json()
+    assert q2["popular_rows_verified"] == q["popular_rows_verified"] + len(todo)
+
+
+def test_ncap_ratings_carry_their_source(client):
+    official = client.get("/api/cars/toyota-c-hr-ii-ax20-1-8-hybrid-e-cvt").json()
+    assert official["ncap_source"].startswith("https://www.euroncap.com/") and official["ncap_reference"] is False
+    old = client.get("/api/cars/volkswagen-golf-mk3-1-8-mkp-5-107").json()  # a 1990s rating: no open source
+    assert old["ncap"] is not None and old["ncap_source"] is None and old["ncap_reference"] is True

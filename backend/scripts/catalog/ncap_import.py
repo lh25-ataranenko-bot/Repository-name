@@ -3,6 +3,7 @@
     python3 ncap_import.py cars.json ncap.jsonl            # report only
     python3 ncap_import.py cars.json ncap.jsonl --write    # fill ncap / ncap_year
     ... --extra import/ncap_2009_2016.csv                  # also the 2009-2016 ratings (see below)
+    ... --sources ../../app/seed/ncap_sources.json         # which rows carry an official rating, and its source
 
 ncap.jsonl comes from import/ncap_fetch.py: one record per euroncap.com assessment page (2017 onwards, the ratings the
 site still publishes): {"url", "title", "year" (publication year), "stars"}. Ratings with an optional safety pack
@@ -80,7 +81,9 @@ class Catalogue:
             return [alias]
         rest_s, rest_f = squash(DROP.sub(" ", rest)), fold(DROP.sub(" ", rest))
         hits = [m for m in self.models.get(brand, ()) if squash(m) and rest_s.startswith(squash(m))]
-        return sorted(hits, key=lambda m: (-len(squash(m)), not (rest_f + " ").startswith(fold(m) + " ")))
+        exact = rest.strip().lower()
+        return sorted(hits, key=lambda m: (-len(squash(m)), not (rest_f + " ").startswith(fold(m) + " "),
+                                           not exact.startswith(m.lower()), len(m), m))
 
     def model_of(self, brand, rest):
         hits = self.models_of(brand, rest)
@@ -113,13 +116,15 @@ def euroncap(path):
             continue  # "sp"/"s2": the rating with an optional safety pack; the standard car's rating is used
         # "ra": a re-assessment, which replaces the first result of the same test; "pm"/"p2": a twin model rated on
         # an earlier test of its sister car (Renault Rafale on the Austral), so it may reach the market later
-        yield slug.replace("-", " "), title, int(r["year"]), int(r["stars"]), suffix == "ra", suffix.startswith("p")
+        yield (slug.replace("-", " "), title, int(r["year"]), int(r["stars"]), suffix == "ra", suffix.startswith("p"),
+               r["url"])
 
 
 def datasets(path):
     with open(path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            yield r["make"], r["make"] + " " + r["model"], int(r["year"]), int(r["stars"]), False, False
+            yield (r["make"], r["make"] + " " + r["model"], int(r["year"]), int(r["stars"]), False, False,
+                   "github.com/" + r["dataset"])
 
 
 def main():
@@ -131,7 +136,7 @@ def main():
     unmatched = []
     per = collections.defaultdict(lambda: collections.defaultdict(set))
     records = itertools.chain(euroncap(ncap_p), datasets(extra) if extra else ())
-    for brand_txt, title, year, stars, reassessed, twin in records:
+    for brand_txt, title, year, stars, reassessed, twin, source in records:
         brand, rest = cat.brand_of(title)
         if not brand:
             brand, rest = cat.brand_of(brand_txt + " " + title)
@@ -144,14 +149,15 @@ def main():
         if not gen:
             unmatched.append(f"{title} ({year})")
             continue
-        per[(brand, model, gen)][year].add((reassessed, stars))
+        per[(brand, model, gen)][year].add((reassessed, stars, source))
     for key, years in per.items():
         for y in sorted(years):
             top = max(years[y])[0]
-            stars = {st for ra, st in years[y] if ra == top}
-            if len(stars) == 1:  # two different ratings in one year (rare) are left out
-                found.setdefault(key, []).append((y, stars.pop()))
+            best = sorted((st, src) for ra, st, src in years[y] if ra == top)
+            if len({st for st, _ in best}) == 1:  # two different ratings in one year (rare) are left out
+                found.setdefault(key, []).append((y, best[0][0], best[0][1]))
     stats = collections.Counter()
+    sources = {}  # slug -> the official rating and where it comes from (shown on the site; see app/seed)
     for (brand, model, gen), ratings in found.items():
         stats["generations"] += 1
         for c in cat.gens[(brand, model)][gen]:
@@ -159,7 +165,8 @@ def main():
             if last < ratings[0][0] - 1:
                 continue  # an early version of a long-running generation, gone before the first test
             # a re-test (often under a stricter protocol) applies to the versions still made after it
-            year, stars = [r for r in ratings if r[0] <= last + 1][-1]
+            year, stars, source = [r for r in ratings if r[0] <= last + 1][-1]
+            sources[c["slug"]] = {"stars": stars, "year": year, "source": source}
             if c.get("status") == "verified":
                 stats["verified_kept"] += 1
                 continue
@@ -175,6 +182,11 @@ def main():
     print(len(unmatched), "ratings of models the catalogue has no generation for:", ", ".join(unmatched))
     print("rows with a rating:", sum(1 for c in cars if c.get("ncap") is not None), "of", len(cars),
           "| from Euro NCAP's results:", stats["rows"] + stats["verified_kept"])
+    if "--sources" in sys.argv:
+        with open(sys.argv[sys.argv.index("--sources") + 1], "w", encoding="utf-8") as f:
+            # one line per entry: {"slug": [stars, year, source]}
+            f.write("{\n" + ",\n".join(json.dumps(k) + ": " + json.dumps([v["stars"], v["year"], v["source"]])
+                                       for k, v in sorted(sources.items())) + "\n}\n")
     if "--write" in sys.argv:
         with open(cars_p, "w", encoding="utf-8") as f:
             json.dump(cars, f, ensure_ascii=False, indent=1)

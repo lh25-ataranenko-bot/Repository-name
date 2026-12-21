@@ -4,6 +4,7 @@ from datetime import date
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -73,6 +74,34 @@ def quality(db: Session = Depends(get_db), _: User = Depends(require_editor)) ->
 def verify_queue(limit: int = 50, db: Session = Depends(get_db), _: User = Depends(require_editor)) -> dict[str, Any]:
     """What to verify next: the most common models in Ukraine and the most viewed pages first, with a checklist."""
     return priority.queue(db, load_cars(db), max(1, min(limit, 200)))
+
+
+@router.get("/verify-generations")
+def verify_generations(limit: int = 30, db: Session = Depends(get_db), _: User = Depends(require_editor)) -> dict[str, Any]:
+    """The verify queue by generation: popular generations first, every version with its flagged values."""
+    return priority.generations(db, load_cars(db), max(1, min(limit, 100)))
+
+
+class ReviewMany(BaseModel):
+    slugs: list[str] = Field(min_length=1, max_length=200)
+
+
+@router.post("/cars/review")
+def review_many(body: ReviewMany, db: Session = Depends(get_db), user: User = Depends(require_editor)) -> dict[str, int]:
+    """Editor confirms several versions at once (e.g. a whole generation checked against the manufacturer's data)."""
+    mods = list(db.scalars(select(Modification).where(Modification.slug.in_(body.slugs))))
+    if len(mods) != len(set(body.slugs)):
+        raise HTTPException(404, "Деяких модифікацій не знайдено")
+    n = 0
+    for m in mods:
+        if m.status != "verified":
+            log(db, m, user, "review", "status", m.status, "verified")
+            m.status, m.updated_at = "verified", date.today()
+            n += 1
+    db.commit()
+    if n:
+        catalog_cache.bump()
+    return {"verified": n}
 
 
 @router.post("/import/validate")

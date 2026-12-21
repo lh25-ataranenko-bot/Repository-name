@@ -10,8 +10,11 @@ it says nothing reliable about a $300 000 supercar. Estimated fields are listed 
 shown as «оцінка за класом» and can be replaced with the user's own figures in the calculator.
 """
 
+import json
 import math
 import statistics
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 FIELDS = ("maint_per_year", "repair_per_year")
@@ -130,3 +133,25 @@ def estimate_weights(cars: list[dict[str, Any]]) -> int:
         c.setdefault("estimated", []).append("weight")
         n += 1
     return n
+
+
+NCAP_SOURCES = Path(__file__).parents[1] / "seed" / "ncap_sources.json"
+
+
+@lru_cache(maxsize=1)
+def _ncap_sources() -> dict[str, list]:
+    try:
+        return json.loads(NCAP_SOURCES.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+
+
+def mark_ncap_sources(cars: list[dict]) -> None:
+    """Where each Euro NCAP rating comes from (see scripts/catalog/ncap_import.py): the euroncap.com assessment page
+    or the public dataset collected from it. A rating with no source (older demo values) is shown as reference only,
+    unless an editor verified the entry; a rating an editor changed no longer matches and loses its source."""
+    src = _ncap_sources()
+    for c in cars:
+        s = src.get(c["slug"])
+        c["ncap_source"] = s[2] if s and c.get("ncap") == s[0] and c.get("ncap_year") == s[1] else None
+        c["ncap_reference"] = c.get("ncap") is not None and not c["ncap_source"] and c.get("status") != "verified"

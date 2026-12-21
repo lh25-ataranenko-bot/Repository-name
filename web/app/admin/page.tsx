@@ -6,6 +6,7 @@ import { api } from "@/lib/api";
 import { CarRequests } from "@/components/CarRequests";
 import { PopularStats } from "@/components/PopularStats";
 import { ReviewModeration } from "@/components/ReviewModeration";
+import { VerifyGenerations } from "@/components/VerifyGenerations";
 import { VerifyQueue } from "@/components/VerifyQueue";
 import { ACTION, STATUS, logValue } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -172,6 +173,7 @@ export default function Admin() {
           ))}
         </div>
       </section>
+      <VerifyGenerations />
       <VerifyQueue />
       <ReviewModeration />
       <CarRequests />

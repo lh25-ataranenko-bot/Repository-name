@@ -32,7 +32,7 @@ export function VerifyQueue() {
 
   return (
     <section className="stack" style={{ marginTop: 32 }}>
-      <h3>Черга перевірки даних</h3>
+      <h3>Окремі модифікації</h3>
       <p className="small muted">
         Перевірено вручну: {nf(q.verified)} з {nf(q.total)} модифікацій; з найпоширеніших в Україні моделей — {nf(q.top_verified)} з {nf(q.top_total)}.
         Звірте кожне значення з офіційним джерелом виробника (каталог, прес-реліз, техпаспорт) і Euro NCAP, виправте розбіжності в редакторі, тоді підтвердьте.
