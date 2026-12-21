@@ -2,11 +2,17 @@
 
     python3 ncap_import.py cars.json ncap.jsonl            # report only
     python3 ncap_import.py cars.json ncap.jsonl --write    # fill ncap / ncap_year
+    ... --extra import/ncap_2009_2016.csv                  # also the 2009-2016 ratings (see below)
 
 ncap.jsonl comes from import/ncap_fetch.py: one record per euroncap.com assessment page (2017 onwards, the ratings the
 site still publishes): {"url", "title", "year" (publication year), "stars"}. Ratings with an optional safety pack
 (URL suffix "sp"/"s2") are skipped in favour of the standard car's rating; a re-assessment ("ra") replaces the first
 result of the same test.
+
+The site no longer publishes ratings before 2017. import/ncap_2009_2016.csv holds the 2009-2016 ratings (overall
+stars) from two public datasets that were collected from euroncap.com while those pages were online (GitHub
+enesbkorkmaz/euroncap and jdmichaud/euroncap); only make, model, year and stars are kept. Older ratings (1997-2008,
+adult-occupant stars) are in neither, so those years keep their reference values.
 
 A rating is matched to a model by name (the longest catalogue model name the title starts with, plus a few European
 names the catalogue spells differently) and to the generation on sale in the rating year (the latest generation with a
@@ -16,7 +22,9 @@ versions of a long-running generation that were gone before the first test keep 
 from the same year are left out. Rows an editor marked "verified" are never touched.
 """
 import collections
+import csv
 import html
+import itertools
 import json
 import re
 import sys
@@ -32,7 +40,9 @@ MODEL_ALIAS = {("Mini", "cooper e"): "Hatch", ("Mini", "cooper"): "Hatch", ("Lyn
                ("Lynk & Co", "2"): "02", ("Lynk & Co", "8"): "08",
                ("Omoda", "9"): "C9", ("Omoda", "7"): "C7", ("Omoda", "5"): "C5", ("Jaecoo", "7"): "J7",
                ("Jaecoo", "7 phev"): "J7", ("Jaecoo", "5"): "J5", ("Jaecoo", "8"): "J8", ("Zeekr", "1"): "001",
-               ("MG", "mgs5 ev"): "S5 EV", ("Ford", "grand c max"): "C-Max", ("Subaru", "e outback"): "Trailseeker"}
+               ("MG", "mgs5 ev"): "S5 EV", ("Ford", "grand c max"): "C-Max", ("Subaru", "e outback"): "Trailseeker",
+               ("Kia", "optima"): "K5", ("Nissan", "np300 navara"): "Navara", ("Alfa Romeo", "giuletta"): "Giulietta",
+               ("Nissan", "evalia"): "NV200", ("Nissan", "e nv200 evalia"): "NV200"}
 DROP = re.compile(r"\b(new|all new|the|iv|hybrid|plug in|phev|hev|lwb|swb|\d dr|\d door)\b")
 
 
@@ -106,14 +116,22 @@ def euroncap(path):
         yield slug.replace("-", " "), title, int(r["year"]), int(r["stars"]), suffix == "ra", suffix.startswith("p")
 
 
+def datasets(path):
+    with open(path, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            yield r["make"], r["make"] + " " + r["model"], int(r["year"]), int(r["stars"]), False, False
+
+
 def main():
     cars_p, ncap_p = sys.argv[1:3]
+    extra = sys.argv[sys.argv.index("--extra") + 1] if "--extra" in sys.argv else None
     cars = json.load(open(cars_p, encoding="utf-8"))
     cat = Catalogue(cars)
     found = {}   # (brand, model, generation) -> [(year, stars)], oldest first
     unmatched = []
     per = collections.defaultdict(lambda: collections.defaultdict(set))
-    for brand_txt, title, year, stars, reassessed, twin in euroncap(ncap_p):
+    records = itertools.chain(euroncap(ncap_p), datasets(extra) if extra else ())
+    for brand_txt, title, year, stars, reassessed, twin in records:
         brand, rest = cat.brand_of(title)
         if not brand:
             brand, rest = cat.brand_of(brand_txt + " " + title)

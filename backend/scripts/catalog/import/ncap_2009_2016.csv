@@ -1,0 +1,324 @@
+make,model,year,stars,dataset
+Alfa Romeo,Giuletta,2010,5,enesbkorkmaz/euroncap
+Alfa Romeo,Giulia,2016,5,enesbkorkmaz/euroncap
+Alfa Romeo,Giulia,2016,5,jdmichaud/euroncap
+Audi,A1,2010,5,enesbkorkmaz/euroncap
+Audi,A3,2012,5,enesbkorkmaz/euroncap
+Audi,A3 Sportback e-tron,2014,5,enesbkorkmaz/euroncap
+Audi,A4,2009,5,enesbkorkmaz/euroncap
+Audi,A4,2015,5,enesbkorkmaz/euroncap
+Audi,A4/A5,2015,5,jdmichaud/euroncap
+Audi,A6,2011,5,enesbkorkmaz/euroncap
+Audi,Q2,2016,5,enesbkorkmaz/euroncap
+Audi,Q2,2016,5,jdmichaud/euroncap
+Audi,Q3,2011,5,enesbkorkmaz/euroncap
+Audi,Q5,2009,5,enesbkorkmaz/euroncap
+Audi,Q7,2015,5,enesbkorkmaz/euroncap
+Audi,Q7,2015,5,jdmichaud/euroncap
+Audi,TT,2015,5,enesbkorkmaz/euroncap
+BMW,1 Series,2012,5,enesbkorkmaz/euroncap
+BMW,2 Series Active Tourer,2014,5,enesbkorkmaz/euroncap
+BMW,2 Series Active Tourer,2014,5,jdmichaud/euroncap
+BMW,3 series,2012,5,enesbkorkmaz/euroncap
+BMW,5 Series,2010,5,enesbkorkmaz/euroncap
+BMW,X1,2012,5,enesbkorkmaz/euroncap
+BMW,X1,2015,5,enesbkorkmaz/euroncap
+BMW,X1 / X2,2015,5,jdmichaud/euroncap
+BMW,X3,2011,5,enesbkorkmaz/euroncap
+BMW,Z4,2015,3,enesbkorkmaz/euroncap
+BMW,i3,2013,4,enesbkorkmaz/euroncap
+Chevrolet,Aveo,2011,5,enesbkorkmaz/euroncap
+Chevrolet,Captiva,2011,5,enesbkorkmaz/euroncap
+Chevrolet,Cruze,2009,5,enesbkorkmaz/euroncap
+Chevrolet,Malibu,2011,5,enesbkorkmaz/euroncap
+Chevrolet,Orlando,2011,5,enesbkorkmaz/euroncap
+Chevrolet,Spark,2009,4,enesbkorkmaz/euroncap
+Chevrolet,Trax,2013,5,enesbkorkmaz/euroncap
+Chevrolet,Volt,2011,5,enesbkorkmaz/euroncap
+Citroen,Berlingo,2014,3,enesbkorkmaz/euroncap
+Citroen,C-Elysee,2014,3,enesbkorkmaz/euroncap
+Citroen,C-ZERO,2011,4,enesbkorkmaz/euroncap
+Citroen,C1,2012,3,enesbkorkmaz/euroncap
+Citroen,C1,2014,4,enesbkorkmaz/euroncap
+Citroen,C3,2009,4,enesbkorkmaz/euroncap
+Citroen,C3 Picasso,2009,4,enesbkorkmaz/euroncap
+Citroen,C4,2010,5,enesbkorkmaz/euroncap
+Citroen,C4 CACTUS,2014,4,enesbkorkmaz/euroncap
+Citroen,C4 Picasso,2009,5,enesbkorkmaz/euroncap
+Citroen,C4 Picasso,2013,5,enesbkorkmaz/euroncap
+Citroen,C5,2009,5,enesbkorkmaz/euroncap
+Citroen,DS3,2009,5,enesbkorkmaz/euroncap
+Citroen,DS4,2011,5,enesbkorkmaz/euroncap
+Citroen,DS5,2011,5,enesbkorkmaz/euroncap
+Citroen,Jumpy,2012,3,enesbkorkmaz/euroncap
+Citroen,Nemo,2010,3,enesbkorkmaz/euroncap
+Citroen,Spacetourer,2015,5,enesbkorkmaz/euroncap
+Dacia,Duster,2011,3,enesbkorkmaz/euroncap
+Dacia,Lodgy,2012,3,enesbkorkmaz/euroncap
+Dacia,Logan MCV,2014,3,enesbkorkmaz/euroncap
+Dacia,Sandero,2013,4,enesbkorkmaz/euroncap
+Fiat,500L,2012,5,enesbkorkmaz/euroncap
+Fiat,500X,2015,4,enesbkorkmaz/euroncap
+Fiat,Freemont,2011,5,enesbkorkmaz/euroncap
+Fiat,Panda,2011,4,enesbkorkmaz/euroncap
+Fiat,Panda Cross,2015,3,enesbkorkmaz/euroncap
+Fiat,Scudo,2012,3,enesbkorkmaz/euroncap
+Fiat,Tipo,2016,3,enesbkorkmaz/euroncap
+Fiat,Tipo(SP),2016,4,enesbkorkmaz/euroncap
+Ford,B-MAX,2012,5,enesbkorkmaz/euroncap
+Ford,C-MAX,2010,5,enesbkorkmaz/euroncap
+Ford,EcoSport,2013,4,enesbkorkmaz/euroncap
+Ford,Edge,2016,5,enesbkorkmaz/euroncap
+Ford,Edge,2016,5,jdmichaud/euroncap
+Ford,Fiesta,2012,5,enesbkorkmaz/euroncap
+Ford,Focus,2012,5,enesbkorkmaz/euroncap
+Ford,Galaxy,2015,5,enesbkorkmaz/euroncap
+Ford,Grand C-MAX,2010,5,enesbkorkmaz/euroncap
+Ford,Kuga,2012,5,enesbkorkmaz/euroncap
+Ford,Mondeo,2014,5,enesbkorkmaz/euroncap
+Ford,Ranger,2012,5,enesbkorkmaz/euroncap
+Ford,S-MAX,2015,5,enesbkorkmaz/euroncap
+Ford,Tourneo Connect,2013,5,enesbkorkmaz/euroncap
+Ford,Tourneo Courier,2014,4,enesbkorkmaz/euroncap
+Ford,Transit,2012,5,enesbkorkmaz/euroncap
+Geely Emgrand,EC7,2011,4,enesbkorkmaz/euroncap
+Honda,Accord,2009,5,enesbkorkmaz/euroncap
+Honda,CR-V,2013,5,enesbkorkmaz/euroncap
+Honda,CR-Z,2010,5,enesbkorkmaz/euroncap
+Honda,Civic,2009,5,enesbkorkmaz/euroncap
+Honda,Civic,2012,5,enesbkorkmaz/euroncap
+Honda,HR-V,2015,5,enesbkorkmaz/euroncap
+Honda,Insight Hybrid,2009,5,enesbkorkmaz/euroncap
+Honda,JAZZ,2015,5,enesbkorkmaz/euroncap
+Honda,Jazz,2009,5,enesbkorkmaz/euroncap
+Hyundai,H-1,2012,3,enesbkorkmaz/euroncap
+Hyundai,Ioniq,2016,5,enesbkorkmaz/euroncap
+Hyundai,Ioniq,2016,5,jdmichaud/euroncap
+Hyundai,Santa Fe,2012,5,enesbkorkmaz/euroncap
+Hyundai,Tucson,2015,5,enesbkorkmaz/euroncap
+Hyundai,Veloster,2011,5,enesbkorkmaz/euroncap
+Hyundai,i10,2014,4,enesbkorkmaz/euroncap
+Hyundai,i20,2009,5,enesbkorkmaz/euroncap
+Hyundai,i20,2015,4,enesbkorkmaz/euroncap
+Hyundai,i30,2012,5,enesbkorkmaz/euroncap
+Hyundai,i40,2011,5,enesbkorkmaz/euroncap
+Hyundai,ix20,2011,5,enesbkorkmaz/euroncap
+Hyundai,ix35,2010,5,enesbkorkmaz/euroncap
+Infiniti,FX,2009,5,enesbkorkmaz/euroncap
+Infiniti,Q30,2015,5,enesbkorkmaz/euroncap
+Infiniti,Q50,2013,5,enesbkorkmaz/euroncap
+Isuzu,D-Max,2012,4,enesbkorkmaz/euroncap
+Jaguar,XE,2015,5,enesbkorkmaz/euroncap
+Jaguar,XE,2015,5,jdmichaud/euroncap
+Jaguar,XF,2010,4,enesbkorkmaz/euroncap
+Jaguar,XF,2011,4,enesbkorkmaz/euroncap
+Jaguar,XF,2015,5,enesbkorkmaz/euroncap
+Jaguar,XF,2015,5,jdmichaud/euroncap
+Jeep,Cherokee,2013,5,enesbkorkmaz/euroncap
+Jeep,Compass,2012,2,enesbkorkmaz/euroncap
+Jeep,Grand Cherokee,2011,4,enesbkorkmaz/euroncap
+Jeep,Renegade,2014,5,enesbkorkmaz/euroncap
+Kia,Carens,2013,5,enesbkorkmaz/euroncap
+Kia,Ceed,2012,5,enesbkorkmaz/euroncap
+Kia,Niro,2016,4,enesbkorkmaz/euroncap
+Kia,Niro (SP),2016,5,enesbkorkmaz/euroncap
+Kia,Optima,2015,5,enesbkorkmaz/euroncap
+Kia,Picanto,2011,4,enesbkorkmaz/euroncap
+Kia,Rio,2011,5,enesbkorkmaz/euroncap
+Kia,Sorento,2009,5,enesbkorkmaz/euroncap
+Kia,Sorento,2014,5,enesbkorkmaz/euroncap
+Kia,Soul,2009,5,enesbkorkmaz/euroncap
+Kia,Soul,2014,4,enesbkorkmaz/euroncap
+Kia,Soul EV,2014,4,enesbkorkmaz/euroncap
+Kia,Sportage,2010,5,enesbkorkmaz/euroncap
+Kia,Sportage,2015,5,enesbkorkmaz/euroncap
+Kia,Venga,2010,5,enesbkorkmaz/euroncap
+Lancia,Chrysler Voyager,2011,4,enesbkorkmaz/euroncap
+Lancia,Thema,2011,5,enesbkorkmaz/euroncap
+Lancia,Ypsilon,2015,2,enesbkorkmaz/euroncap
+Land Rover,Discovery Sport,2014,5,enesbkorkmaz/euroncap
+Land Rover,Discovery Sport,2014,5,jdmichaud/euroncap
+Land Rover,Range Rover,2012,5,enesbkorkmaz/euroncap
+Land Rover,Range Rover Evoque,2011,5,enesbkorkmaz/euroncap
+Landwind,CV9,2010,2,enesbkorkmaz/euroncap
+Lexus,CT200h,2011,5,enesbkorkmaz/euroncap
+Lexus,IS,2013,5,enesbkorkmaz/euroncap
+Lexus,NX,2014,5,enesbkorkmaz/euroncap
+Lexus,RX,2015,5,enesbkorkmaz/euroncap
+Lexus,RX,2015,5,jdmichaud/euroncap
+MG,3,2014,3,enesbkorkmaz/euroncap
+MG,6,2011,4,enesbkorkmaz/euroncap
+MINI,Clubman,2015,4,jdmichaud/euroncap
+Maserati,Ghibli,2013,5,enesbkorkmaz/euroncap
+Mazda,2,2015,4,enesbkorkmaz/euroncap
+Mazda,3,2009,5,enesbkorkmaz/euroncap
+Mazda,3,2013,5,enesbkorkmaz/euroncap
+Mazda,6,2009,5,enesbkorkmaz/euroncap
+Mazda,6,2013,5,enesbkorkmaz/euroncap
+Mazda,CX-30,2015,4,enesbkorkmaz/euroncap
+Mazda,CX-5,2012,5,enesbkorkmaz/euroncap
+Mazda,CX-7,2010,4,enesbkorkmaz/euroncap
+Mazda,MX-5,2015,4,enesbkorkmaz/euroncap
+Mercedes-Benz,A-Class,2012,5,enesbkorkmaz/euroncap
+Mercedes-Benz,B-Class,2011,5,enesbkorkmaz/euroncap
+Mercedes-Benz,C-Class,2009,5,enesbkorkmaz/euroncap
+Mercedes-Benz,C-Class,2014,5,enesbkorkmaz/euroncap
+Mercedes-Benz,C-Class,2014,5,jdmichaud/euroncap
+Mercedes-Benz,C-Class Coupe,2011,5,enesbkorkmaz/euroncap
+Mercedes-Benz,CLA,2013,5,enesbkorkmaz/euroncap
+Mercedes-Benz,Citan Kombi,2013,4,enesbkorkmaz/euroncap
+Mercedes-Benz,E-Class,2010,5,enesbkorkmaz/euroncap
+Mercedes-Benz,E-Class,2016,5,enesbkorkmaz/euroncap
+Mercedes-Benz,E-Class / CLS-Class,2016,5,jdmichaud/euroncap
+Mercedes-Benz,GLA,2014,5,enesbkorkmaz/euroncap
+Mercedes-Benz,GLA-Class,2014,5,jdmichaud/euroncap
+Mercedes-Benz,GLC,2015,5,enesbkorkmaz/euroncap
+Mercedes-Benz,GLC,2015,5,jdmichaud/euroncap
+Mercedes-Benz,GLK,2010,5,enesbkorkmaz/euroncap
+Mercedes-Benz,M-Class,2012,5,enesbkorkmaz/euroncap
+Mercedes-Benz,V-Class,2014,5,enesbkorkmaz/euroncap
+Mini,Clubman,2015,4,enesbkorkmaz/euroncap
+Mini,Cooper,2014,4,enesbkorkmaz/euroncap
+Mitsubishi,L200,2015,4,enesbkorkmaz/euroncap
+Mitsubishi,Outlander PHEV,2013,5,enesbkorkmaz/euroncap
+Mitsubishi,Space Star,2013,4,enesbkorkmaz/euroncap
+Nissan,Cube,2010,4,enesbkorkmaz/euroncap
+Nissan,Evalia,2013,3,enesbkorkmaz/euroncap
+Nissan,Juke,2011,5,enesbkorkmaz/euroncap
+Nissan,Leaf,2012,5,enesbkorkmaz/euroncap
+Nissan,Micra,2010,4,enesbkorkmaz/euroncap
+Nissan,NP300 Navara,2015,4,enesbkorkmaz/euroncap
+Nissan,Note,2013,4,enesbkorkmaz/euroncap
+Nissan,Pulsar,2014,5,enesbkorkmaz/euroncap
+Nissan,Qashqai,2014,5,enesbkorkmaz/euroncap
+Nissan,X-Trail,2014,5,enesbkorkmaz/euroncap
+Nissan,e-NV200 Evalia,2014,3,enesbkorkmaz/euroncap
+Opel,Adam,2013,4,enesbkorkmaz/euroncap
+Opel,Ampera,2011,5,enesbkorkmaz/euroncap
+Opel,Astra,2009,5,enesbkorkmaz/euroncap
+Opel,Astra,2015,5,enesbkorkmaz/euroncap
+Opel,Astra GTC,2011,5,enesbkorkmaz/euroncap
+Opel,Corsa,2014,4,enesbkorkmaz/euroncap
+Opel,Insignia,2009,5,enesbkorkmaz/euroncap
+Opel,Karl,2015,4,enesbkorkmaz/euroncap
+Opel,Meriva,2010,5,enesbkorkmaz/euroncap
+Opel,Mokka,2012,5,enesbkorkmaz/euroncap
+Opel,Vivaro,2015,3,enesbkorkmaz/euroncap
+Opel,Zafira,2011,5,enesbkorkmaz/euroncap
+Peugeot,107,2012,3,enesbkorkmaz/euroncap
+Peugeot,108,2014,4,enesbkorkmaz/euroncap
+Peugeot,2008,2013,5,enesbkorkmaz/euroncap
+Peugeot,208,2012,5,enesbkorkmaz/euroncap
+Peugeot,3008,2009,5,enesbkorkmaz/euroncap
+Peugeot,3008/5008,2016,5,enesbkorkmaz/euroncap
+Peugeot,301,2014,3,enesbkorkmaz/euroncap
+Peugeot,308,2009,5,enesbkorkmaz/euroncap
+Peugeot,308,2013,5,enesbkorkmaz/euroncap
+Peugeot,308CC,2009,5,enesbkorkmaz/euroncap
+Peugeot,5008,2009,5,enesbkorkmaz/euroncap
+Peugeot,508,2011,5,enesbkorkmaz/euroncap
+Peugeot,Expert,2012,3,enesbkorkmaz/euroncap
+Peugeot,Partner,2014,3,enesbkorkmaz/euroncap
+Peugeot,Traveller,2015,5,enesbkorkmaz/euroncap
+Peugeot,iOn,2011,4,enesbkorkmaz/euroncap
+Porsche,Macan,2014,5,enesbkorkmaz/euroncap
+Qoros,3 Sedan,2013,5,enesbkorkmaz/euroncap
+Renault,Captur,2013,5,enesbkorkmaz/euroncap
+Renault,Clio,2012,5,enesbkorkmaz/euroncap
+Renault,Espace,2015,5,enesbkorkmaz/euroncap
+Renault,Fluence ZE,2011,4,enesbkorkmaz/euroncap
+Renault,Grand Scenic,2009,5,enesbkorkmaz/euroncap
+Renault,Kadjar,2015,5,enesbkorkmaz/euroncap
+Renault,Megane,2015,5,enesbkorkmaz/euroncap
+Renault,Megane Hatch,2014,4,enesbkorkmaz/euroncap
+Renault,Scenic,2016,5,enesbkorkmaz/euroncap
+Renault,Scenic,2016,5,jdmichaud/euroncap
+Renault,Talisman,2015,5,enesbkorkmaz/euroncap
+Renault,Trafic,2012,2,enesbkorkmaz/euroncap
+Renault,Trafic,2015,3,enesbkorkmaz/euroncap
+Renault,Twingo,2014,4,enesbkorkmaz/euroncap
+Renault,Zoe,2013,5,enesbkorkmaz/euroncap
+SEAT,Ateca,2016,5,jdmichaud/euroncap
+Saab,9-5,2009,5,enesbkorkmaz/euroncap
+Seat,Alhambra,2010,5,enesbkorkmaz/euroncap
+Seat,Ateca,2016,5,enesbkorkmaz/euroncap
+Seat,Exeo,2010,4,enesbkorkmaz/euroncap
+Seat,Ibiza,2011,5,enesbkorkmaz/euroncap
+Seat,Leon,2012,5,enesbkorkmaz/euroncap
+Seat,Mii,2011,5,enesbkorkmaz/euroncap
+Seat,Toledo,2012,5,enesbkorkmaz/euroncap
+Skoda,Citigo,2011,5,enesbkorkmaz/euroncap
+Skoda,Fabia,2014,5,enesbkorkmaz/euroncap
+Skoda,Octavia,2013,5,enesbkorkmaz/euroncap
+Skoda,Rapid,2012,5,enesbkorkmaz/euroncap
+Skoda,Superb,2009,5,enesbkorkmaz/euroncap
+Skoda,Superb,2015,5,enesbkorkmaz/euroncap
+Skoda,Yeti,2009,5,enesbkorkmaz/euroncap
+Smart,forfour,2014,4,enesbkorkmaz/euroncap
+Smart,fortwo,2014,4,enesbkorkmaz/euroncap
+SsangYong,Tivoli,2016,4,jdmichaud/euroncap
+SsangYong,XLV,2016,4,jdmichaud/euroncap
+SsangYong,Tivoli,2016,4,enesbkorkmaz/euroncap
+SsangYong,XLV,2016,4,enesbkorkmaz/euroncap
+Subaru,Forester,2012,5,enesbkorkmaz/euroncap
+Subaru,Impreza,2009,4,enesbkorkmaz/euroncap
+Subaru,Legacy,2009,5,enesbkorkmaz/euroncap
+Subaru,Levorg,2016,5,enesbkorkmaz/euroncap
+Subaru,Levorg,2016,5,jdmichaud/euroncap
+Subaru,Outback,2014,5,enesbkorkmaz/euroncap
+Subaru,XV,2012,5,enesbkorkmaz/euroncap
+Suzuki,Alto,2009,3,enesbkorkmaz/euroncap
+Suzuki,Baleno,2016,3,enesbkorkmaz/euroncap
+Suzuki,Baleno (SP),2016,4,enesbkorkmaz/euroncap
+Suzuki,Celerio,2014,3,enesbkorkmaz/euroncap
+Suzuki,Ignis,2016,3,enesbkorkmaz/euroncap
+Suzuki,Ignis (SP),2016,5,enesbkorkmaz/euroncap
+Suzuki,SX4,2013,5,enesbkorkmaz/euroncap
+Suzuki,Swift,2010,5,enesbkorkmaz/euroncap
+Suzuki,Vitara,2015,5,enesbkorkmaz/euroncap
+Tesla,Model S,2014,5,enesbkorkmaz/euroncap
+Toyota,Auris,2013,5,enesbkorkmaz/euroncap
+Toyota,Avensis,2009,5,enesbkorkmaz/euroncap
+Toyota,Avensis,2015,5,enesbkorkmaz/euroncap
+Toyota,Avensis,2015,5,jdmichaud/euroncap
+Toyota,Aygo,2012,3,enesbkorkmaz/euroncap
+Toyota,Aygo,2014,4,enesbkorkmaz/euroncap
+Toyota,Corolla,2013,5,enesbkorkmaz/euroncap
+Toyota,Hilux,2016,3,enesbkorkmaz/euroncap
+Toyota,Hilux (SP),2016,5,enesbkorkmaz/euroncap
+Toyota,Prius,2009,5,enesbkorkmaz/euroncap
+Toyota,Prius,2016,5,enesbkorkmaz/euroncap
+Toyota,Prius,2016,5,jdmichaud/euroncap
+Toyota,Proace,2015,5,enesbkorkmaz/euroncap
+Toyota,RAV4,2013,5,enesbkorkmaz/euroncap
+Toyota,Urban Cruiser,2009,3,enesbkorkmaz/euroncap
+Toyota,Verso,2010,5,enesbkorkmaz/euroncap
+Toyota,Yaris,2011,5,enesbkorkmaz/euroncap
+Toyota,iQ,2009,5,enesbkorkmaz/euroncap
+VW,Tiguan,2016,5,jdmichaud/euroncap
+Volkswagen,Amarok,2010,4,enesbkorkmaz/euroncap
+Volkswagen,Beetle,2011,5,enesbkorkmaz/euroncap
+Volkswagen,Caddy,2015,4,enesbkorkmaz/euroncap
+Volkswagen,Golf,2009,5,enesbkorkmaz/euroncap
+Volkswagen,Golf,2012,5,enesbkorkmaz/euroncap
+Volkswagen,Golf Cabriolet,2011,5,enesbkorkmaz/euroncap
+Volkswagen,Golf Sportsvan,2014,5,enesbkorkmaz/euroncap
+Volkswagen,Jetta,2011,5,enesbkorkmaz/euroncap
+Volkswagen,Passat,2010,5,enesbkorkmaz/euroncap
+Volkswagen,Passat,2014,5,enesbkorkmaz/euroncap
+Volkswagen,Polo,2009,5,enesbkorkmaz/euroncap
+Volkswagen,Scirocco,2009,5,enesbkorkmaz/euroncap
+Volkswagen,Sharan,2010,5,enesbkorkmaz/euroncap
+Volkswagen,Tiguan,2009,5,enesbkorkmaz/euroncap
+Volkswagen,Tiguan,2016,5,enesbkorkmaz/euroncap
+Volkswagen,Touran,2015,5,enesbkorkmaz/euroncap
+Volkswagen,Transporter,2013,4,enesbkorkmaz/euroncap
+Volkswagen,up!,2011,5,enesbkorkmaz/euroncap
+Volvo,C30,2009,5,enesbkorkmaz/euroncap
+Volvo,V40,2012,5,enesbkorkmaz/euroncap
+Volvo,V60,2012,5,enesbkorkmaz/euroncap
+Volvo,V60 Plug-In Hybrid,2012,5,enesbkorkmaz/euroncap
+Volvo,V70,2009,5,enesbkorkmaz/euroncap
+Volvo,XC60,2009,5,enesbkorkmaz/euroncap
+Volvo,XC90,2015,5,enesbkorkmaz/euroncap
+Volvo,XC90,2015,5,jdmichaud/euroncap
