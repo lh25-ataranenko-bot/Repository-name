@@ -174,7 +174,7 @@ function Garage() {
           <form className="fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); addEntry(g.id, e.currentTarget); e.currentTarget.reset(); }}>
             <div className="field"><label htmlFor={`ge-type-${g.id}`}>Запис</label><select id={`ge-type-${g.id}`} name="type">{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
             <div className="field"><label htmlFor={`ge-cost-${g.id}`}>Сума, грн</label><input id={`ge-cost-${g.id}`} name="cost" type="number" min={0} step={10} required /></div>
-            <div className="field"><label htmlFor={`ge-km-${g.id}`}>Пробіг, км</label><input id={`ge-km-${g.id}`} name="km" type="number" min={0} defaultValue={g.current_km} /></div>
+            <div className="field"><label htmlFor={`ge-km-${g.id}`}>Пробіг, км</label><input id={`ge-km-${g.id}`} name="km" type="number" min={0} defaultValue={nf(g.current_km)} /></div>
             <div className="field"><label htmlFor={`ge-note-${g.id}`}>Примітка</label><input id={`ge-note-${g.id}`} name="note" placeholder="45 л, А-95" /></div>
             <button type="submit">Додати запис</button>
           </form>

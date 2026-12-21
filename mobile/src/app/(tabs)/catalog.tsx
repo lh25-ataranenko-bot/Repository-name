@@ -7,7 +7,9 @@ import { MissingCar } from "@/components/MissingCar";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { useStore } from "@/lib/store";
 import { NameSearch } from "@/components/NameSearch";
-import { AUTO_TYPES, BODY, DRIVES, FUEL, nf, plural } from "@/lib/format";
+import { AUTO_TYPES, BODY, DRIVES, FUEL, HYBRID_TYPES, nf, plural } from "@/lib/format";
+import { optList, useOptions } from "@/lib/options";
+import { YearRange } from "@/components/YearRange";
 import { useTheme } from "@/lib/theme";
 import type { Car, Facets } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -27,6 +29,7 @@ export default function Catalog() {
   const [yFrom, setYFrom] = useState<number | null>(null);
   const [yTo, setYTo] = useState<number | null>(null);
   const year = yFrom && yFrom === yTo ? yFrom : null;
+  const [hybridType, setHybridType] = useState("");
   const [trans, setTrans] = useState("any");
   const [transType, setTransType] = useState("");
   const [drive, setDrive] = useState("any");
@@ -40,6 +43,7 @@ export default function Catalog() {
   const params = new URLSearchParams({ sort });
   if (q) params.set("q", q);
   if (fuel !== "any") params.set("fuel", fuel);
+  if (fuel === "hybrid" && hybridType) params.set("hybrid_type", hybridType);
   if (body !== "any") params.set("body", body);
   if (brand) params.set("brand", brand);
   if (model) params.set("model", model);
@@ -60,12 +64,14 @@ export default function Catalog() {
   if (brand) chips.push([brand, () => { setBrand(""); setModel(""); }]);
   if (model) chips.push([model, () => setModel("")]);
   if (yFrom || yTo) chips.push([yFrom && yTo ? (yFrom === yTo ? `${yFrom} р.` : `${yFrom}–${yTo}`) : yFrom ? `від ${yFrom} р.` : `до ${yTo} р.`, () => { setYFrom(null); setYTo(null); }]);
-  if (fuel !== "any") chips.push([FUEL[fuel], () => setFuel("any")]);
+  if (fuel !== "any") chips.push([FUEL[fuel], () => { setFuel("any"); setHybridType(""); }]);
+  if (fuel === "hybrid" && hybridType) chips.push([HYBRID_TYPES[hybridType].replace(/ \(.*\)$/, ""), () => setHybridType("")]);
   if (body !== "any") chips.push([BODY[body], () => setBody("any")]);
   if (trans !== "any") chips.push([trans === "manual" ? "Механіка" : "Автомат", () => { setTrans("any"); setTransType(""); }]);
   if (transType) chips.push([AUTO_TYPES[transType].replace(/ \(.*\)$/, ""), () => setTransType("")]);
   if (drive !== "any") chips.push([`${DRIVES[drive]} привід`, () => setDrive("any")]);
   if (current) chips.push(["Випускаються зараз", () => setCurrent(false)]);
+  const opts = useOptions({ brand, model, year_from: yFrom, year_to: yTo, body, fuel, hybrid_type: fuel === "hybrid" ? hybridType : "", trans, trans_type: transType, drive, in_production: current ? "true" : "" });
   const resetAll = () => chips.forEach(([, off]) => off());
   // Further pages are appended as the list scrolls.
   const [extra, setExtra] = useState<Car[]>([]);
@@ -134,22 +140,14 @@ export default function Catalog() {
               </Row>
             </>
           )}
-          <T v="label">Рік випуску від</T>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            <Chip label="Будь-який" on={!yFrom} onPress={() => setYFrom(null)} />
-            {years.map((y) => <Chip key={y} label={String(y)} on={yFrom === y} onPress={() => { setYFrom(y); if (yTo && yTo < y) setYTo(y); }} />)}
-          </ScrollView>
-          <T v="label">Рік випуску до</T>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-            <Chip label="Будь-який" on={!yTo} onPress={() => setYTo(null)} />
-            {years.map((y) => <Chip key={y} label={String(y)} on={yTo === y} onPress={() => { setYTo(y); if (yFrom && yFrom > y) setYFrom(y); }} />)}
-          </ScrollView>
+          <YearRange from={yFrom} to={yTo} years={years} onChange={(a, b) => { setYFrom(a); setYTo(b); }} />
           {year !== null && <T v="muted">Модифікації, що випускалися у {year} році, з оцінкою ціни для цього року.</T>}
-          <Row><Chip label="Будь-яке паливо" on={fuel === "any"} onPress={() => setFuel("any")} />{Object.entries(FUEL).map(([k, v]) => <Chip key={k} label={v} on={fuel === k} onPress={() => setFuel(k)} />)}</Row>
-          <Row><Chip label="Будь-який кузов" on={body === "any"} onPress={() => setBody("any")} />{Object.entries(BODY).map(([k, v]) => <Chip key={k} label={v} on={body === k} onPress={() => setBody(k)} />)}</Row>
-          <Row>{([["any", "Будь-яка коробка"], ["automatic", "Автомат"], ["manual", "Механіка"]] as const).map(([k, v]) => <Chip key={k} label={v} on={trans === k} onPress={() => { setTrans(k); setTransType(""); }} />)}</Row>
-          {trans === "automatic" && <Row><Chip label="Будь-який автомат" on={!transType} onPress={() => setTransType("")} />{Object.entries(AUTO_TYPES).map(([k, v]) => <Chip key={k} label={v} on={transType === k} onPress={() => setTransType(k)} />)}</Row>}
-          <Row><Chip label="Будь-який привід" on={drive === "any"} onPress={() => setDrive("any")} />{Object.entries(DRIVES).map(([k, v]) => <Chip key={k} label={v} on={drive === k} onPress={() => setDrive(k)} />)}</Row>
+          <Row><Chip label="Будь-яке паливо" on={fuel === "any"} onPress={() => { setFuel("any"); setHybridType(""); }} />{optList(Object.entries(FUEL), opts?.fuels, fuel).map(([k, v]) => <Chip key={k} label={v} on={fuel === k} onPress={() => { setFuel(k); setHybridType(""); }} />)}</Row>
+          {fuel === "hybrid" && <Row><Chip label="Будь-який гібрид" on={!hybridType} onPress={() => setHybridType("")} />{optList(Object.entries(HYBRID_TYPES), opts?.hybrid_types, hybridType).map(([k, v]) => <Chip key={k} label={v} on={hybridType === k} onPress={() => setHybridType(k)} />)}</Row>}
+          <Row><Chip label="Будь-який кузов" on={body === "any"} onPress={() => setBody("any")} />{optList(Object.entries(BODY), opts?.bodies, body).map(([k, v]) => <Chip key={k} label={v} on={body === k} onPress={() => setBody(k)} />)}</Row>
+          <Row><Chip label="Будь-яка коробка" on={trans === "any"} onPress={() => { setTrans("any"); setTransType(""); }} />{optList([["automatic", "Автомат"], ["manual", "Механіка"]], opts?.trans, trans).map(([k, v]) => <Chip key={k} label={v} on={trans === k} onPress={() => { setTrans(k); setTransType(""); }} />)}</Row>
+          {trans === "automatic" && <Row><Chip label="Будь-який автомат" on={!transType} onPress={() => setTransType("")} />{optList(Object.entries(AUTO_TYPES), opts?.trans_types, transType).map(([k, v]) => <Chip key={k} label={v} on={transType === k} onPress={() => setTransType(k)} />)}</Row>}
+          <Row><Chip label="Будь-який привід" on={drive === "any"} onPress={() => setDrive("any")} />{optList(Object.entries(DRIVES), opts?.drives, drive).map(([k, v]) => <Chip key={k} label={v} on={drive === k} onPress={() => setDrive(k)} />)}</Row>
           </>}
           <Row><T v="label">Сортувати:</T>{(showPrices ? SORTS : SORTS_NO_PRICE).map(([k, v]) => <Chip key={k} label={v} on={sort === k} onPress={() => setSort(k)} />)}</Row>
           {data ? <T v="muted">{grouped

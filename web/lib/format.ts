@@ -54,6 +54,11 @@ export const yearsWord = (y: number) => (y === 1 ? "рік" : y < 5 ? "роки"
 export const COLORS = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
 
 export const FUEL: Record<string, string> = { petrol: "Бензин", diesel: "Дизель", hybrid: "Гібрид", electric: "Електро", hydrogen: "Водень" };
+/** Kinds of hybrid, as the API reads them from the modification (see catalog.hybrid_type). */
+export const HYBRID_TYPES: Record<string, string> = {
+  mhev: "М’який гібрид (MHEV)", parallel: "Повний паралельний (HEV з АКП, DSG/DCT)", series: "Повний послідовно-паралельний (HEV, e-CVT)",
+  phev: "Плагін-гібрид (PHEV, заряджається від розетки)", erev: "З подовжувачем запасу ходу (EREV)",
+};
 export const BODY: Record<string, string> = { sedan: "Седан", liftback: "Ліфтбек", crossover: "Кросовер", hatch: "Хетчбек", wagon: "Універсал", minivan: "Мінівен", van: "Фургон", pickup: "Пікап", coupe: "Купе", cabrio: "Кабріолет / родстер" };
 export const DRIVE: Record<string, string> = { FWD: "Передній", RWD: "Задній", AWD: "Повний" };
 export const ASSIST: Record<string, string> = {

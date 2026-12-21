@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { nf } from "@/lib/format";
 import { Pressable, View } from "react-native";
 import { api } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
@@ -25,7 +26,7 @@ export function NameSearch({ label = "Марка або модель", onPick }:
         <Pressable key={h.label} accessibilityRole="button" onPress={() => { onPick(h); setQ(""); setHits([]); }}
           style={{ paddingVertical: 8, paddingHorizontal: 10, borderRadius: 8, backgroundColor: t.surface, borderWidth: 1, borderColor: t.line }}>
           <T style={{ fontWeight: "700" }}>{h.label}</T>
-          <T v="small">{h.type === "brand" ? `марка · моделей: ${h.models}` : [h.alias ? `також ${h.alias}` : "", h.years ?? ""].filter(Boolean).join(" · ")}</T>
+          <T v="small">{h.type === "brand" ? `марка · моделей: ${nf(h.models)}` : [h.alias ? `також ${h.alias}` : "", h.years ?? ""].filter(Boolean).join(" · ")}</T>
         </Pressable>
       ))}
     </View>

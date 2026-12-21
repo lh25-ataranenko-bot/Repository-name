@@ -304,3 +304,28 @@ def test_catalogue_groups_generations_mixes_brands_and_sorts_newest(client):
     assert newest[0]["year_from"] >= newest[-1]["year_from"]
     camry = client.get("/api/cars", params={"brand": "Toyota", "model": "Camry", "group": "true", "limit": 50}).json()
     assert camry["count"] == len({c["generation"] for c in client.get("/api/cars", params={"brand": "Toyota", "model": "Camry", "limit": 200}).json()["items"]})
+
+
+def test_hybrid_kinds_and_options_offer_only_what_the_model_has(client):
+    from app.services.catalog import hybrid_type
+    h = lambda name, trans="", **kw: hybrid_type({"fuel": "hybrid", "name": name, "transmission": trans, **kw})  # noqa: E731
+    assert h("2.5 Hybrid e-CVT", "e-CVT") == "series"
+    assert h("330e PHEV АКП-8", "АКП-8", battery=12.0) == "phev"
+    assert h("1.5 EREV AWD", "Редуктор") == "erev"
+    assert h("1.0 T-GDi 48V MHEV DCT-7", "DCT-7") == "mhev"
+    assert h("1.6 T-GDi Hybrid АКП-6", "АКП-6") == "parallel"
+    assert hybrid_type({"fuel": "petrol", "name": "1.6"}) is None
+
+    everything = client.get("/api/catalog/options").json()
+    assert set(everything["trans_types"]) >= {"auto", "robot", "cvt"}  # no make chosen: every kind is offered
+    # a model: only the gearboxes and fuels it was made with
+    cars = client.get("/api/cars", params={"limit": 200}).json()["items"]
+    c = cars[0]
+    one = client.get("/api/catalog/options", params={"brand": c["brand"], "model": c["model"]}).json()
+    mine = client.get("/api/cars", params={"brand": c["brand"], "model": c["model"], "limit": 200}).json()["items"]
+    assert set(one["fuels"]) == {m["fuel"] for m in mine}
+    assert set(one["trans_types"]) == {m["trans_type"] for m in mine if m["trans_type"] != "manual"}
+    assert one["count"] == len(mine)
+    # the hybrid filter keeps only that kind
+    r = client.get("/api/cars", params={"fuel": "hybrid", "hybrid_type": "phev", "limit": 200}).json()
+    assert all(x["hybrid_type"] == "phev" for x in r["items"])

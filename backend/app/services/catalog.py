@@ -1,6 +1,6 @@
 """Loads modifications as plain dicts and builds the comparison table."""
-
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 
@@ -55,6 +55,33 @@ def brand_logos(name: str = "logos.json") -> dict[str, str]:
     return json.loads(f.read_text()) if f.exists() else {}
 
 
+# Kinds of hybrid. Read from the modification's name, gearbox and battery, since the catalogue has no field for it:
+# mild (48 V and similar: the engine always drives), full parallel (an electric motor inside a normal automatic,
+# DSG/DCT), full series-parallel (power-split or e-CVT: Toyota, Lexus, Ford, Honda e:HEV, Nissan e-Power),
+# plug-in (a battery charged from the socket) and range-extended (an engine only charges the battery).
+HYBRID = {"mhev": "М’який гібрид (MHEV)", "parallel": "Повний паралельний (HEV з АКП, DSG/DCT)",
+          "series": "Повний послідовно-паралельний (HEV, e-CVT)", "phev": "Плагін-гібрид (PHEV, заряджається від розетки)",
+          "erev": "З подовжувачем запасу ходу (EREV)"}
+_EREV = re.compile(r"\berev\b|\breev\b|range extender|\brex\b")
+_PHEV = re.compile(r"phev|plug-in|e-?hybrid\b|recharge|\bdm-?[ip]\b|\b\d{3}x?e\b|кВт·год")
+_MHEV = re.compile(r"mhev|mild|eassist|\b48 ?v\b|shvs|micro hybrid|boosterjet")
+_SPLIT = re.compile(r"e-?cvt|\bcvt\b|\bdht\b|e:hev|i-mmd|e-power|редуктор|multimode|мультирежим|voltec")
+
+
+def hybrid_type(c: dict[str, Any]) -> str | None:
+    if c.get("fuel") != "hybrid":
+        return None
+    n = f"{c.get('name') or ''} {c.get('transmission') or ''}".lower()
+    if _EREV.search(n):
+        return "erev"
+    if _PHEV.search(n) or (c.get("battery") or 0) >= 5:
+        return "phev"
+    # Japanese kei cars (660 cm³) sold as "Hybrid" carry a small starter-generator
+    if _MHEV.search(n) or (c.get("displacement") or 9999) <= 700:
+        return "mhev"
+    return "series" if _SPLIT.search(n) else "parallel"
+
+
 def load_cars(db: Session) -> list[Car]:
     stmt = (
         select(Modification)
@@ -86,6 +113,7 @@ def load_cars(db: Session) -> list[Car]:
     hide = not get_settings().show_prices
     for c in cars:
         c.setdefault("estimated", [])
+        c["hybrid_type"] = hybrid_type(c)
         if hide:
             c["price"] = None  # new-car list price; see Settings.show_prices
     return cars

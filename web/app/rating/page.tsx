@@ -6,10 +6,12 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { api } from "@/lib/api";
-import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, usd, years as yearsOf } from "@/lib/format";
+import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, usd, years as yearsOf, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
+import { FuelFields } from "@/components/FuelFields";
+import { optList, useOptions } from "@/lib/options";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 function Rating() {
@@ -23,8 +25,9 @@ function Rating() {
     max_price: Number(p.get("max_price") ?? 25000), brand: p.get("brand") ?? "", model: p.get("model") ?? "",
     year_from: p.get("year_from") ?? p.get("year") ?? "", year_to: p.get("year_to") ?? p.get("year") ?? "",
     trans: p.get("trans") ?? "any", trans_type: p.get("trans_type") ?? "", min_clearance: p.get("min_clearance") ?? "",
-    drive: p.get("drive") ?? "any", fuel: p.get("fuel") ?? "any", body: p.get("body") ?? "any",
+    drive: p.get("drive") ?? "any", fuel: p.get("fuel") ?? "any", hybrid_type: p.get("hybrid_type") ?? "", body: p.get("body") ?? "any",
   });
+  const opts = useOptions(f);
   const tags = p.get("tags")?.split("|") ?? [];
   const [data, setData] = useState<RatingResponse | null>(null);
 
@@ -41,7 +44,7 @@ function Rating() {
     const filters = {
       ...f, max_price: showPrices ? f.max_price : null, brand: f.brand || null, model: f.model || null, market,
       year_from: n(f.year_from), year_to: n(f.year_to), year: f.year_from && f.year_from === f.year_to ? Number(f.year_from) : null,
-      trans_type: f.trans_type || null, min_clearance: n(f.min_clearance),
+      trans_type: f.trans_type || null, hybrid_type: f.hybrid_type || null, min_clearance: n(f.min_clearance),
     };
     const t = setTimeout(() => api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } }).then(setData), 150);
     return () => clearTimeout(t);
@@ -68,10 +71,10 @@ function Rating() {
           <h3>Обов’язкові умови</h3>
           {showPrices && <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />}
           <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
-          <GearFields idPrefix="rt" value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
-          {sel("drive", "Привід", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
-          {sel("fuel", "Паливо", [["any", "Будь-яке"], ...Object.entries(FUEL)])}
-          {sel("body", "Кузов", [["any", "Будь-який"], ...Object.entries(BODY)])}
+          <GearFields idPrefix="rt" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
+          {sel("drive", "Привід", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
+          <FuelFields idPrefix="rt" opts={opts} value={{ fuel: f.fuel, hybrid_type: f.hybrid_type }} onChange={(v) => setF({ ...f, ...v })} />
+          {sel("body", "Кузов", [["any", "Будь-який"], ...optList(Object.entries(BODY), opts?.bodies, f.body)])}
           <div className="field"><label htmlFor="rt-clr">Кліренс від, мм</label>
             <input id="rt-clr" type="number" min={0} max={400} step={10} placeholder="Без обмеження" value={f.min_clearance}
               onChange={(e) => setF({ ...f, min_clearance: e.target.value })} /></div>
@@ -86,7 +89,7 @@ function Rating() {
           ))}</div>}
         </aside>
         <section className="stack" style={{ minWidth: 0 }}>
-          <p className="muted">{data ? `Підходить: ${data.matched} з ${data.matched + data.excluded_total}${data.matched > data.ranked.length ? `, показано найкращі ${data.ranked.length}` : ""}. Пріоритет: ${(PRESETS[preset] ?? "власні ваги").toLowerCase()}.` : "Рахуємо рейтинг…"}</p>
+          <p className="muted">{data ? `Підходить: ${data.matched} з ${data.matched + data.excluded_total}${data.matched > data.ranked.length ? `, показано найкращі ${nf(data.ranked.length)}` : ""}. Пріоритет: ${(PRESETS[preset] ?? "власні ваги").toLowerCase()}.` : "Рахуємо рейтинг…"}</p>
           <div className="rank">
             {data?.ranked.map((r, i) => {
               const c = r.car;
@@ -113,7 +116,7 @@ function Rating() {
             {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span></div>}
           </div>
           {data && data.excluded.length > 0 && (
-            <details><summary>Не пройшли обов’язкові умови ({data.excluded_total}{data.excluded_total > data.excluded.length ? `, показано ${data.excluded.length}` : ""})</summary>
+            <details><summary>Не пройшли обов’язкові умови ({nf(data.excluded_total)}{data.excluded_total > data.excluded.length ? `, показано ${nf(data.excluded.length)}` : ""})</summary>
               <div className="tbl-wrap" style={{ marginTop: 10 }}><table>
                 <thead><tr><th>Модифікація</th><th>Причина</th></tr></thead>
                 <tbody>{data.excluded.map((x) => <tr key={x.slug}><td>{x.name}</td><td className="small">{x.reasons.join("; ")}</td></tr>)}</tbody>

@@ -117,6 +117,9 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
         reasons.append("інший тип кузова")
     if f.get("fuel") not in (None, "", "any") and car["fuel"] != f["fuel"]:
         reasons.append("інший тип палива")
+    ht = f.get("hybrid_type")
+    if ht not in (None, "", "any") and car.get("hybrid_type") != ht:
+        reasons.append("інший тип гібриду" if car["fuel"] == "hybrid" else "не гібрид")
     if f.get("trans") == "manual" and car["trans_type"] != "manual":
         reasons.append("не механічна КПП")
     if f.get("trans") == "automatic" and car["trans_type"] == "manual":

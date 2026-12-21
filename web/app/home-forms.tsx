@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { ModelYearFields, type ModelYear } from "@/components/ModelYearFields";
 import { GearFields, type Gear } from "@/components/GearFields";
-import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, usd } from "@/lib/format";
+import { BODY, DRIVE, PRESETS, PRESET_FILTERS, nf, plural, usd } from "@/lib/format";
+import { FuelFields, type Fuel } from "@/components/FuelFields";
+import { optList, useOptions } from "@/lib/options";
 import { useStore } from "@/lib/store";
 
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
@@ -50,7 +52,8 @@ export function QuickPick() {
   const router = useRouter();
   const [budget, setBudget] = useState(25000);
   const [body, setBody] = useState("any");
-  const [fuel, setFuel] = useState("any");
+  const [fuelF, setFuelF] = useState<Fuel>({ fuel: "any", hybrid_type: "" });
+  const fuel = fuelF.fuel;
   const [drive, setDrive] = useState("any");
   const [gear, setGear] = useState<Gear>({ trans: "any", trans_type: "" });
   const [preset, setPreset] = useState("family");
@@ -64,6 +67,7 @@ export function QuickPick() {
     if (showPrices) p.set("max_price", String(budget));
     if (body !== "any") p.set("body", body);
     if (fuel !== "any") p.set("fuel", fuel);
+    if (fuelF.hybrid_type) p.set("hybrid_type", fuelF.hybrid_type);
     if (drive !== "any") p.set("drive", drive);
     if (clearance) p.set("min_clearance", clearance);
     Object.entries(my).forEach(([k, v]) => v && p.set(k, v));
@@ -74,7 +78,8 @@ export function QuickPick() {
     if (market !== "all") p.set("market", market);
     api<{ count: number }>(`/api/cars?${p}`).then((r) => setCount(r.count)).catch(() => setCount(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [budget, body, fuel, drive, gear, clearance, my, market, showPrices]);
+  }, [budget, body, fuelF, drive, gear, clearance, my, market, showPrices]);
+  const opts = useOptions({ ...my, body, fuel, hybrid_type: fuelF.hybrid_type, drive, ...gear });
   const choosePurpose = (k: string) => {
     const was = PRESET_FILTERS[preset], now = PRESET_FILTERS[k];
     setPreset(k);
@@ -94,14 +99,14 @@ export function QuickPick() {
       {showPrices && <BudgetField id="qBudget" label="Бюджет" value={budget} onChange={setBudget} />}
       <div className="fields">
         <ModelYearFields idPrefix="q" value={my} onChange={setMy} />
-        <div className="field"><label htmlFor="qBody">Кузов</label><select id="qBody" value={body} onChange={(e) => setBody(e.target.value)}><option value="any">Будь-який</option>{Object.entries(BODY).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-        <div className="field"><label htmlFor="qFuel">Паливо</label><select id="qFuel" value={fuel} onChange={(e) => setFuel(e.target.value)}><option value="any">Будь-яке</option>{Object.entries(FUEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-        <div className="field"><label htmlFor="qDrive">Привід</label><select id="qDrive" value={drive} onChange={(e) => setDrive(e.target.value)}><option value="any">Будь-який</option>{Object.entries(DRIVE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-        <GearFields idPrefix="q" value={gear} onChange={setGear} />
+        <div className="field"><label htmlFor="qBody">Кузов</label><select id="qBody" value={body} onChange={(e) => setBody(e.target.value)}><option value="any">Будь-який</option>{optList(Object.entries(BODY), opts?.bodies, body).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        <FuelFields idPrefix="q" opts={opts} value={fuelF} onChange={setFuelF} />
+        <div className="field"><label htmlFor="qDrive">Привід</label><select id="qDrive" value={drive} onChange={(e) => setDrive(e.target.value)}><option value="any">Будь-який</option>{optList(Object.entries(DRIVE), opts?.drives, drive).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        <GearFields idPrefix="q" opts={opts} value={gear} onChange={setGear} />
         <div className="field"><label htmlFor="qPurpose">Призначення</label><select id="qPurpose" value={preset} onChange={(e) => choosePurpose(e.target.value)}>{Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
       {clearance && <p className="small muted">Для бездоріжжя: повний привід і кліренс від {clearance} мм (авто без даних про кліренс не відкидаються). <button type="button" className="link-btn" onClick={() => setClearance("")}>Прибрати умову кліренсу</button></p>}
-      <p className="small muted">{count == null ? " " : count ? `Підходить модифікацій: ${count}` : `Жодна модифікація не проходить ці умови. ${showPrices ? "Збільште бюджет або послабте фільтри." : "Послабте фільтри."}`}</p>
+      <p className="small muted">{count == null ? " " : count ? `Підходить: ${nf(count)} ${plural(count, "модифікація", "модифікації", "модифікацій")}` : `Жодна модифікація не проходить ці умови. ${showPrices ? "Збільште бюджет або послабте фільтри." : "Послабте фільтри."}`}</p>
       <button className="btn-primary" type="submit">Показати рейтинг варіантів</button>
     </form>
   );

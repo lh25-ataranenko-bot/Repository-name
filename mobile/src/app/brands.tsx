@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { nf } from "@/lib/format";
 import { useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
@@ -41,12 +42,12 @@ export default function Brands() {
       renderItem={({ item }: { item: Item }) => "model" in item ? (
         <Pressable accessibilityRole="link" style={row} onPress={() => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } })}>
           <T style={{ fontWeight: "700" }}>{item.brand} {item.model}</T>
-          <T v="small">{item.modifications ? `модифікацій: ${item.modifications}` : "характеристики ще не додані"}{item.alias ? ` · також ${item.alias}` : ""}</T>
+          <T v="small">{item.modifications ? `модифікацій: ${nf(item.modifications)}` : "характеристики ще не додані"}{item.alias ? ` · також ${item.alias}` : ""}</T>
         </Pressable>
       ) : (
         <Pressable accessibilityRole="link" style={row} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: item.brand } })}>
           <T style={{ fontWeight: "700" }}>{item.brand}</T>
-          <T v="small">{item.country ?? "—"} · моделей: {item.models} · випускаються: {item.models_in_production} · з характеристиками: {item.models_with_specs}</T>
+          <T v="small">{item.country ?? "—"} · моделей: {nf(item.models)} · випускаються: {nf(item.models_in_production)} · з характеристиками: {nf(item.models_with_specs)}</T>
         </Pressable>
       )}
     />

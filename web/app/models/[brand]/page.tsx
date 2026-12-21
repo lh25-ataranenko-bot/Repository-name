@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { nf } from "@/lib/format";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
@@ -23,11 +24,11 @@ export default async function Brand({ params }: { params: Params }) {
       <div className="page-head" style={{ marginBottom: 0 }}>
         <p className="crumb"><Link href="/models">Марки й моделі</Link> › {b.brand}</p>
         <h1>{b.brand}</h1>
-        <p>{b.country ?? ""}{b.alias ? ` · також ${b.alias}` : ""} · моделей з 1990 року: {b.models} · з характеристиками в каталозі: {b.models_with_specs} · модифікацій: {b.modifications}</p>
+        <p>{b.country ?? ""}{b.alias ? ` · також ${b.alias}` : ""} · моделей з 1990 року: {nf(b.models)} · з характеристиками в каталозі: {nf(b.models_with_specs)} · модифікацій: {nf(b.modifications)}</p>
       </div>
       {[["Випускаються зараз", now], ["Зняті з виробництва", past]].map(([title, list]) => (list as ModelRow[]).length > 0 && (
         <section key={title as string} className="stack">
-          <h2>{title as string} · {(list as ModelRow[]).length}</h2>
+          <h2>{title as string} · {nf((list as ModelRow[]).length)}</h2>
           <div className="model-grid">{(list as ModelRow[]).map((r) => <ModelTile key={r.model} r={r} />)}</div>
         </section>
       ))}

@@ -147,6 +147,7 @@ def list_cars(
     year_from: int | None = Query(None, ge=MIN_YEAR, le=2100),
     year_to: int | None = Query(None, ge=MIN_YEAR, le=2100),
     trans_type: str | None = Query(None, max_length=20),
+    hybrid_type: str | None = Query(None, max_length=20),
     min_clearance: int | None = Query(None, ge=0, le=500),
     in_production: bool = False,
     market: Literal["all", "eu", "us"] = "all",
@@ -159,7 +160,8 @@ def list_cars(
     q_models = {(h["brand"], h.get("model")) for h in name_index(db).strong(q)} if q and q.strip() else set()
     f = {"q": q, "q_models": q_models, "brand": brand, "model": model, "year": year, "body": body, "fuel": fuel, "trans": trans,
          "drive": drive, "max_price": max_price, "in_production": in_production, "market": market,
-         "year_from": year_from, "year_to": year_to, "trans_type": trans_type, "min_clearance": min_clearance}
+         "year_from": year_from, "year_to": year_to, "trans_type": trans_type, "hybrid_type": hybrid_type,
+         "min_clearance": min_clearance}
     found = [c for c in cars if not passes(c, f)]
     if year:
         found = [with_year(c, year) for c in found]
@@ -209,6 +211,68 @@ def facets(db: Session = Depends(get_db)) -> dict[str, Any]:
         return {"brands": {b: sorted(m, key=str.casefold) for b, m in sorted(brands.items(), key=lambda kv: kv[0].casefold())},
                 "year_min": min(years) if years else None, "year_max": max(years) if years else None}
     return catalog_cache.get(("facets",), build)
+
+
+@router.get("/catalog/options")
+def options(
+    db: Session = Depends(get_db),
+    brand: str | None = Query(None, max_length=80),
+    model: str | None = Query(None, max_length=80),
+    year: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    year_from: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    year_to: int | None = Query(None, ge=MIN_YEAR, le=2100),
+    market: Literal["all", "eu", "us"] = "all",
+    in_production: bool = False,
+    body: str | None = None,
+    fuel: str | None = None,
+    hybrid_type: str | None = None,
+    trans: Literal["any", "automatic", "manual"] | None = None,
+    trans_type: str | None = None,
+    drive: str | None = None,
+) -> dict[str, Any]:
+    """Which fuels, gearboxes, kinds of automatic and hybrid, drives and bodies exist for the chosen make, model and years,
+    with the number of modifications for each, so the forms offer only what this model was really made with.
+    Each list takes the other choices into account but not its own (a chosen CVT does not hide the other kinds of
+    automatic). Without a make or model it covers the whole catalogue, so every kind is offered."""
+    def base() -> list[dict[str, Any]]:
+        f = {"brand": brand, "model": model, "year": year, "year_from": year_from, "year_to": year_to,
+             "market": market, "in_production": in_production}
+        return [c for c in scored(db) if not passes(c, f)]
+    cars = catalog_cache.get(("options", brand, model, year, year_from, year_to, market, in_production), base)
+    on = lambda v: v not in (None, "", "any")  # noqa: E731
+    def ok(c: dict[str, Any], skip: set[str]) -> bool:
+        if "body" not in skip and on(body) and c["body"] != body:
+            return False
+        if "fuel" not in skip and on(fuel) and c["fuel"] != fuel:
+            return False
+        if "fuel" not in skip and "hybrid" not in skip and on(hybrid_type) and c.get("hybrid_type") != hybrid_type:
+            return False
+        if "trans" not in skip and trans == "manual" and c["trans_type"] != "manual":
+            return False
+        if "trans" not in skip and trans == "automatic" and c["trans_type"] == "manual":
+            return False
+        if "trans" not in skip and "ttype" not in skip and on(trans_type) and trans_type != "automatic" and c["trans_type"] != trans_type:
+            return False
+        if "drive" not in skip and on(drive) and c["drive"] != drive:
+            return False
+        return True
+    def count(skip: set[str], key: Any) -> dict[str, int]:
+        out: dict[str, int] = {}
+        for c in cars:
+            if ok(c, skip):
+                k = key(c)
+                if k:
+                    out[k] = out.get(k, 0) + 1
+        return out
+    return {
+        "count": sum(1 for c in cars if ok(c, set())),
+        "fuels": count({"fuel"}, lambda c: c["fuel"]),
+        "hybrid_types": count({"hybrid"}, lambda c: c.get("hybrid_type")),
+        "trans": count({"trans"}, lambda c: "manual" if c["trans_type"] == "manual" else "automatic"),
+        "trans_types": count({"ttype"}, lambda c: None if c["trans_type"] == "manual" else c["trans_type"]),
+        "drives": count({"drive"}, lambda c: c["drive"]),
+        "bodies": count({"body"}, lambda c: c["body"]),
+    }
 
 
 def _model_row(brand: str, model: str, cars: list[dict[str, Any]]) -> dict[str, Any]:

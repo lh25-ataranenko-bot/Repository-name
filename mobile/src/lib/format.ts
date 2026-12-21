@@ -71,6 +71,10 @@ export const PRESETS: Record<string, string> = {
 export const PRESET_FILTERS: Record<string, { drive?: string; min_clearance?: number }> = { offroad: { drive: "AWD", min_clearance: 180 } };
 /** Kinds of automatic gearbox, as stored in trans_type. */
 export const AUTO_TYPES: Record<string, string> = { auto: "Класичний автомат", robot: "Робот (DSG/DCT)", cvt: "Варіатор (CVT)", reducer: "Редуктор (електро)" };
+/** Kinds of hybrid, as the API reads them from the modification. */
+export const HYBRID_TYPES: Record<string, string> = {
+  mhev: "М’який (MHEV)", parallel: "Повний паралельний (HEV)", series: "Послідовно-паралельний (HEV, e-CVT)", phev: "Плагін-гібрид (PHEV)", erev: "З подовжувачем ходу (EREV)",
+};
 export const DRIVES: Record<string, string> = { FWD: "Передній", RWD: "Задній", AWD: "Повний" };
 
 /** Ukrainian plural: plural(1, "модель", "моделі", "моделей") → "модель"; 3 → "моделі"; 5, 11, 12 → "моделей". */

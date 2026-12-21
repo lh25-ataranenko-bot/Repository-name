@@ -2,11 +2,13 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Bar, Button, Card, Chip, Field, Loading, Row, Screen, T, useToast } from "@/components/ui";
-import { AUTO_TYPES, catsFor, DRIVES, FUEL, PRESET_FILTERS, PRESETS, usd, years, convert, curSign, toUsd } from "@/lib/format";
+import { AUTO_TYPES, catsFor, DRIVES, FUEL, HYBRID_TYPES, PRESET_FILTERS, PRESETS, usd, years, convert, curSign, toUsd, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { CategoryKey, Facets, Meta, RatingResponse } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+import { optList, useOptions } from "@/lib/options";
+import { YearRange } from "@/components/YearRange";
 
 export default function Rating() {
   const p = useLocalSearchParams<Record<string, string>>();
@@ -25,14 +27,18 @@ export default function Rating() {
   const [trans, setTrans] = useState(p.trans ?? "any");
   const [transType, setTransType] = useState(p.trans_type ?? "");
   const [drive, setDrive] = useState(p.drive ?? PRESET_FILTERS[p.preset ?? ""]?.drive ?? "any");
+  const [fuel, setFuel] = useState(p.fuel ?? "any");
+  const [hybridType, setHybridType] = useState(p.hybrid_type ?? "");
   const [clearance, setClearance] = useState<number | null>(num(p.min_clearance) ?? PRESET_FILTERS[p.preset ?? ""]?.min_clearance ?? null);
   const facets = useApi<Facets>("/api/catalog/facets").data;
   const yearList = facets?.year_min && facets.year_max
     ? Array.from({ length: facets.year_max - facets.year_min + 1 }, (_, i) => facets.year_max! - i) : [];
   const filters = {
     market, max_price: showPrices ? budget : null, year_from: yFrom, year_to: yTo, year: yFrom && yFrom === yTo ? yFrom : null,
-    trans, trans_type: trans === "automatic" && transType ? transType : null, drive, min_clearance: clearance, fuel: p.fuel ?? "any", body: p.body ?? "any",
+    trans, trans_type: trans === "automatic" && transType ? transType : null, drive, min_clearance: clearance, fuel, hybrid_type: fuel === "hybrid" && hybridType ? hybridType : null, body: p.body ?? "any",
+    brand: p.brand || null, model: p.model || null,
   };
+  const opts = useOptions({ brand: p.brand, model: p.model, year_from: yFrom, year_to: yTo, body: p.body, fuel, hybrid_type: filters.hybrid_type, trans, trans_type: filters.trans_type, drive });
   const { data, error } = useApi<RatingResponse>("/api/rating", { method: "POST", json: weights ? { weights, filters } : { preset, filters } });
   const choosePreset = (k: string) => {
     const was = PRESET_FILTERS[preset], now = PRESET_FILTERS[k];
@@ -76,32 +82,36 @@ export default function Rating() {
       <Field label={`Точна сума, ${curSign(currency)}`} keyboardType="number-pad" value={budget ? String(Math.round(convert(budget, currency))) : ""} placeholder="Без обмеження"
         onChangeText={(v) => setBudget(Math.max(0, Math.round(toUsd(Number(v.replace(/\D/g, "")) || 0, currency))))} />
       </>}
-      <T v="label">Рік випуску від</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="Будь-який" on={!yFrom} onPress={() => setYFrom(null)} />
-        {yearList.map((y) => <Chip key={y} label={String(y)} on={yFrom === y} onPress={() => { setYFrom(y); if (yTo && yTo < y) setYTo(y); }} />)}
-      </ScrollView>
-      <T v="label">Рік випуску до</T>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6 }}>
-        <Chip label="Будь-який" on={!yTo} onPress={() => setYTo(null)} />
-        {yearList.map((y) => <Chip key={y} label={String(y)} on={yTo === y} onPress={() => { setYTo(y); if (yFrom && yFrom > y) setYFrom(y); }} />)}
-      </ScrollView>
+      <YearRange from={yFrom} to={yTo} years={yearList} onChange={(a, b) => { setYFrom(a); setYTo(b); }} />
+      <T v="label">Паливо</T>
+      <Row>
+        <Chip label="Будь-яке" on={fuel === "any"} onPress={() => { setFuel("any"); setHybridType(""); }} />
+        {optList(Object.entries(FUEL), opts?.fuels, fuel).map(([k, l]) => <Chip key={k} label={l} on={fuel === k} onPress={() => { setFuel(k); setHybridType(""); }} />)}
+      </Row>
+      {fuel === "hybrid" && <>
+        <T v="label">Тип гібриду</T>
+        <Row>
+          <Chip label="Будь-який" on={!hybridType} onPress={() => setHybridType("")} />
+          {optList(Object.entries(HYBRID_TYPES), opts?.hybrid_types, hybridType).map(([k, l]) => <Chip key={k} label={l} on={hybridType === k} onPress={() => setHybridType(k)} />)}
+        </Row>
+      </>}
       <T v="label">Коробка</T>
       <Row>
-        {([["any", "Будь-яка"], ["automatic", "Автоматична"], ["manual", "Механіка"]] as const).map(([k, l]) =>
+        <Chip label="Будь-яка" on={trans === "any"} onPress={() => { setTrans("any"); setTransType(""); }} />
+        {optList([["automatic", "Автоматична"], ["manual", "Механіка"]], opts?.trans, trans).map(([k, l]) =>
           <Chip key={k} label={l} on={trans === k} onPress={() => { setTrans(k); setTransType(""); }} />)}
       </Row>
       {trans === "automatic" && <>
         <T v="label">Тип автомата</T>
         <Row>
           <Chip label="Будь-який" on={!transType} onPress={() => setTransType("")} />
-          {Object.entries(AUTO_TYPES).map(([k, l]) => <Chip key={k} label={l} on={transType === k} onPress={() => setTransType(k)} />)}
+          {optList(Object.entries(AUTO_TYPES), opts?.trans_types, transType).map(([k, l]) => <Chip key={k} label={l} on={transType === k} onPress={() => setTransType(k)} />)}
         </Row>
       </>}
       <T v="label">Привід</T>
       <Row>
         <Chip label="Будь-який" on={drive === "any"} onPress={() => setDrive("any")} />
-        {Object.entries(DRIVES).map(([k, l]) => <Chip key={k} label={l} on={drive === k} onPress={() => setDrive(k)} />)}
+        {optList(Object.entries(DRIVES), opts?.drives, drive).map(([k, l]) => <Chip key={k} label={l} on={drive === k} onPress={() => setDrive(k)} />)}
       </Row>
       <T v="label">Кліренс</T>
       <Row>
@@ -109,7 +119,7 @@ export default function Rating() {
       </Row>
       {!data ? <Loading error={error} /> : (
         <>
-          <T v="muted">Підходить: {data.matched} з {data.matched + data.excluded_total}{data.matched > data.ranked.length ? `, показано найкращі ${data.ranked.length}` : ""}. {showPrices ? "Бюджет та інші умови" : "Умови"} працюють як фільтри.</T>
+          <T v="muted">Підходить: {nf(data.matched)} з {nf(data.matched + data.excluded_total)}{data.matched > data.ranked.length ? `, показано найкращі ${nf(data.ranked.length)}` : ""}. {showPrices ? "Бюджет та інші умови" : "Умови"} працюють як фільтри.</T>
           {data.ranked.map((r, i) => (
             <Card key={r.car.slug} style={i === 0 ? { borderColor: t.needle, borderWidth: 1 } : undefined}>
               <Row style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ModelGenerations } from "@/components/ModelGenerations";
 import { MissingCar } from "@/components/MissingCar";
 import { api, ApiError } from "@/lib/api";
-import { BODY, FUEL, span } from "@/lib/format";
+import { BODY, FUEL, span, nf } from "@/lib/format";
 import type { Car } from "@/lib/types";
 import { brandHref, modelHref, type ModelRow } from "../../page";
 import { Money } from "@/components/Money";
@@ -48,7 +48,7 @@ export default async function Model({ params }: { params: Params }) {
         <h1>{d.brand} {d.model}</h1>
         <p>{span(d.year_from, d.year_to, d.in_production)}{d.years_note ? ` (${d.years_note})` : ""}
           {d.alias ? ` · також відома як ${d.alias}` : ""}
-          {d.modifications ? <> · поколінь у каталозі: {d.generations} · модифікацій: {d.modifications} · {[...new Set(all.map((c) => FUEL[c.fuel]))].join(", ")}</>
+          {d.modifications ? <> · поколінь у каталозі: {nf(d.generations)} · модифікацій: {nf(d.modifications)} · {[...new Set(all.map((c) => FUEL[c.fuel]))].join(", ")}</>
             : d.bodies.length ? ` · ${d.bodies.map((x) => BODY[x] ?? x).join(", ")}` : ""}</p>
         {d.wikidata && <p className="small muted">Назву й роки звірено з <a href={`https://www.wikidata.org/wiki/${d.wikidata}`} rel="noopener" target="_blank">Wikidata ({d.wikidata})</a>.</p>}
       </div>

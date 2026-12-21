@@ -69,6 +69,7 @@ class Filters(BaseModel):
     trans: Literal["any", "automatic", "manual"] | None = None
     # the kind of automatic: auto (torque converter), robot (DSG/DCT), cvt, reducer (electric)
     trans_type: str | None = Field(None, max_length=20)
+    hybrid_type: str | None = Field(None, max_length=20)  # mhev, parallel, series, phev, erev
     year_from: Year | None = None
     year_to: Year | None = None
     min_clearance: int | None = Field(None, ge=0, le=500)  # mm; "Бездоріжжя" asks for 180+

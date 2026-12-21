@@ -4,7 +4,7 @@ const { chromium } = require("playwright");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const PAGES = {
-  "/": ["#smartQ", "#q-brand", "#q-model", "#q-yfrom", "#q-yto", "#qBody", "#qFuel", "#qDrive", "#q-trans", "#qPurpose"],
+  "/": ["#smartQ", "#q-brand", "#q-model", "#q-yfrom", "#q-yto", "#qBody", "#q-fuel", "#qDrive", "#q-trans", "#qPurpose"],
   "/catalog": ["#f-q", "#f-brand", "#f-model", "#f-yfrom", "#f-yto", "#f-body", "#f-fuel", "#f-trans", "#f-drive", "#f-sort", ".car"],
   "/models": [".model-tile"],
   "/models/Toyota/Camry": [".tl-bar", ".car"],

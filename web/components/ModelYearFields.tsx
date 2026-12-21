@@ -30,18 +30,37 @@ export function ModelYearFields({ value, onChange, idPrefix }: { value: ModelYea
         params={value.brand ? { brand: value.brand } : {}} filter={(s) => s.type === "model"}
         onClear={() => onChange({ ...value, model: "" })}
         onPick={(s) => onChange({ ...value, brand: s.brand, model: s.model ?? "" })} />
-      <div className="field"><label htmlFor={`${idPrefix}-yfrom`}>Рік випуску від</label>
-        <select id={`${idPrefix}-yfrom`} value={value.year_from}
-          onChange={(e) => { const v = e.target.value; onChange({ ...value, year_from: v, year_to: v && value.year_to && +value.year_to < +v ? v : value.year_to }); }}>
-          <option value="">Будь-який</option>
-          {years.map((y) => <option key={y} value={y}>{y}</option>)}
-        </select></div>
-      <div className="field"><label htmlFor={`${idPrefix}-yto`}>Рік випуску до</label>
-        <select id={`${idPrefix}-yto`} value={value.year_to}
-          onChange={(e) => { const v = e.target.value; onChange({ ...value, year_to: v, year_from: v && value.year_from && +value.year_from > +v ? v : value.year_from }); }}>
-          <option value="">Будь-який</option>
-          {years.map((y) => <option key={y} value={y}>{y}</option>)}
-        </select></div>
+      <datalist id={`${idPrefix}-years`}>{years.map((y) => <option key={y} value={y} />)}</datalist>
+      <YearInput id={`${idPrefix}-yfrom`} label="Рік випуску від" list={`${idPrefix}-years`} value={value.year_from} min={facets?.year_min} max={facets?.year_max}
+        onChange={(v) => onChange({ ...value, year_from: v, year_to: v && value.year_to && +value.year_to < +v ? v : value.year_to })} />
+      <YearInput id={`${idPrefix}-yto`} label="Рік випуску до" list={`${idPrefix}-years`} value={value.year_to} min={facets?.year_min} max={facets?.year_max}
+        onChange={(v) => onChange({ ...value, year_to: v, year_from: v && value.year_from && +value.year_from > +v ? v : value.year_from })} />
     </>
+  );
+}
+
+/**
+ * A year that can be typed by hand or picked from the list (the browser shows the list on focus or ▾).
+ * The form gets it once four digits are typed and the year is inside the catalogue's range; an empty field means "any".
+ */
+function YearInput({ id, label, list, value, min, max, onChange }: {
+  id: string; label: string; list: string; value: string; min?: number | null; max?: number | null; onChange: (v: string) => void;
+}) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  const bad = text !== "" && (!/^\d{4}$/.test(text) || (min != null && +text < min) || (max != null && +text > max));
+  const edit = (v: string) => {
+    v = v.replace(/\D/g, "").slice(0, 4);
+    setText(v);
+    if (v === "") onChange("");
+    else if (/^\d{4}$/.test(v) && (min == null || +v >= min) && (max == null || +v <= max)) onChange(v);
+  };
+  return (
+    <div className="field"><label htmlFor={id}>{label}</label>
+      <input id={id} list={list} inputMode="numeric" autoComplete="off" placeholder="Будь-який, напр. 2015" value={text}
+        aria-invalid={bad || undefined} aria-describedby={bad ? `${id}-err` : undefined}
+        onChange={(e) => edit(e.target.value)} onBlur={() => { if (bad) setText(value); }} />
+      {bad && <span id={`${id}-err`} className="small" style={{ color: "var(--bad)" }}>{min && max ? `Рік від ${min} до ${max}` : "Введіть рік чотирма цифрами"}</span>}
+    </div>
   );
 }

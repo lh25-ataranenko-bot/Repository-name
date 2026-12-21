@@ -8,7 +8,7 @@ import { PopularStats } from "@/components/PopularStats";
 import { ReviewModeration } from "@/components/ReviewModeration";
 import { VerifyGenerations } from "@/components/VerifyGenerations";
 import { VerifyQueue } from "@/components/VerifyQueue";
-import { ACTION, STATUS, logValue } from "@/lib/format";
+import { ACTION, STATUS, logValue, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 interface Quality {
@@ -103,7 +103,7 @@ export default function Admin() {
       {q && (
         <section className="stack">
           <div className="stats">
-            <div className="stat"><span className="label">Модифікацій</span><span className="big-num">{q.total}</span></div>
+            <div className="stat"><span className="label">Модифікацій</span><span className="big-num">{nf(q.total)}</span></div>
             <div className="stat"><span className="label">Перевірено</span><span className="big-num">{q.counts.verified}</span></div>
             <div className="stat"><span className="label">Частково</span><span className="big-num">{q.counts.partial}</span></div>
             <div className="stat"><span className="label">Не перевірено</span><span className="big-num">{q.counts.unverified}</span></div>
@@ -119,7 +119,7 @@ export default function Admin() {
                 <option value="updated">Спершу нещодавно оновлені</option>
                 <option value="name">За назвою</option>
               </select>
-              <span className="small muted">Показано: {rows.length} з {matched.length}</span>
+              <span className="small muted">Показано: {nf(rows.length)} з {nf(matched.length)}</span>
             </div>
             <Link className="btn btn-primary" href="/admin/cars/new">+ Додати модифікацію</Link>
           </div>
@@ -142,7 +142,7 @@ export default function Admin() {
             })}</tbody>
           </table></div>
           {matched.length > rows.length && (
-            <button className="btn-ghost" onClick={() => setShown(shown + PAGE)}>Показати ще {Math.min(PAGE, matched.length - rows.length)} (усього {matched.length})</button>
+            <button className="btn-ghost" onClick={() => setShown(shown + PAGE)}>Показати ще {Math.min(PAGE, matched.length - rows.length)} (усього {nf(matched.length)})</button>
           )}
         </section>
       )}

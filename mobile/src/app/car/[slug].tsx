@@ -156,7 +156,7 @@ export default function CarScreen() {
             <T v="small" style={{ fontWeight: "700" }}>{i.cost ? usd(i.cost) : "—"}</T>
           </Row>
         )) : <T v="muted">Немає даних</T>}
-        <T v="muted">Упевненість в оцінці надійності: {c.reliability_confidence ?? "—"}{c.owners_reliability ? `. Враховано оцінки власників: ${c.owners_reliability.average} з 5 (${c.owners_reliability.count})` : ""}</T>
+        <T v="muted">Упевненість в оцінці надійності: {c.reliability_confidence ?? "—"}{c.owners_reliability ? `. Враховано оцінки власників: ${c.owners_reliability.average} з 5 (${nf(c.owners_reliability.count)})` : ""}</T>
       </Card>
       {c.nhtsa && <OwnersComplaints n={c.nhtsa} />}
     </Screen>
@@ -174,7 +174,7 @@ function OwnersComplaints({ n }: { n: Nhtsa }) {
           <T v="small" style={{ fontWeight: "700" }}>{Math.round(s.share * 100)}%</T>
         </Row>
       ))}
-      {n.recalls_total > 0 && <T v="small">Відкличні кампанії: {n.recalls_total}{n.recalls.length ? ` (${n.recalls.slice(0, 3).map((r) => `${r.year} ${r.component.toLowerCase()}`).join("; ")})` : ""}</T>}
+      {n.recalls_total > 0 && <T v="small">Відкличні кампанії: {nf(n.recalls_total)}{n.recalls.length ? ` (${n.recalls.slice(0, 3).map((r) => `${r.year} ${r.component.toLowerCase()}`).join("; ")})` : ""}</T>}
       <T v="muted">Це кількість звернень до регулятора, а не частота поломок. Для версій, що не продавалися в США, даних може не бути.</T>
     </Card>
   );

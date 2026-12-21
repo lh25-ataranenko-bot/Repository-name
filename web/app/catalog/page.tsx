@@ -5,16 +5,18 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { CarCard } from "@/components/CarCard";
 import { api } from "@/lib/api";
-import { AUTO_TYPES, BODY, DRIVE, FUEL, curSign, nf, plural, toUsd } from "@/lib/format";
+import { AUTO_TYPES, BODY, DRIVE, FUEL, HYBRID_TYPES, curSign, nf, plural, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { MissingCar } from "@/components/MissingCar";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
+import { FuelFields } from "@/components/FuelFields";
+import { optList, useOptions } from "@/lib/options";
 import type { Car } from "@/lib/types";
 
 const PAGE = 48;
 const INIT = {
-  q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", trans: "any", trans_type: "", drive: "any",
+  q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", hybrid_type: "", trans: "any", trans_type: "", drive: "any",
   max_price: "", in_production: "", sort: "recommended", group: "1",
 };
 type F = typeof INIT;
@@ -106,12 +108,14 @@ function Catalog() {
   if (f.model) chips.push([f.model, { model: "" }]);
   if (f.year_from || f.year_to) chips.push([f.year_from && f.year_to ? (f.year_from === f.year_to ? `${f.year_from} р.` : `${f.year_from}–${f.year_to}`) : f.year_from ? `від ${f.year_from} р.` : `до ${f.year_to} р.`, { year_from: "", year_to: "" }]);
   if (f.body !== "any") chips.push([BODY[f.body] ?? f.body, { body: "any" }]);
-  if (f.fuel !== "any") chips.push([FUEL[f.fuel] ?? f.fuel, { fuel: "any" }]);
+  if (f.fuel !== "any") chips.push([FUEL[f.fuel] ?? f.fuel, { fuel: "any", hybrid_type: "" }]);
+  if (f.hybrid_type) chips.push([(HYBRID_TYPES[f.hybrid_type] ?? f.hybrid_type).replace(/ \(.*\)$/, ""), { hybrid_type: "" }]);
   if (f.trans !== "any") chips.push([f.trans === "manual" ? "Механіка" : "Автомат", { trans: "any", trans_type: "" }]);
   if (f.trans_type) chips.push([(AUTO_TYPES[f.trans_type] ?? f.trans_type).replace(/ \(.*\)$/, ""), { trans_type: "" }]);
   if (f.drive !== "any") chips.push([`${DRIVE[f.drive] ?? f.drive} привід`, { drive: "any" }]);
   if (showPrices && f.max_price) chips.push([`до ${curSign(currency)}${nf(Number(f.max_price))}`, { max_price: "" }]);
   if (f.in_production) chips.push(["Випускаються зараз", { in_production: "" }]);
+  const opts = useOptions(f);
   const reset = () => setF({ ...INIT, sort: f.sort, group: f.group });
 
   const grouped = f.group === "1";
@@ -137,10 +141,10 @@ function Catalog() {
           {(f.year_from || f.year_to) && <p className="small muted">{f.year_from && f.year_from === f.year_to
             ? `Показано модифікації, що випускалися у ${f.year_from} році${showPrices ? ", з оцінкою ціни саме для цього року" : ""}.`
             : `Показано модифікації, що випускалися ${f.year_from && f.year_to ? `у ${f.year_from}–${f.year_to} роках` : f.year_from ? `у ${f.year_from} році або пізніше` : `у ${f.year_to} році або раніше`} (хоча б частину цього часу).`}</p>}
-          {sel("f-body", "Кузов", "body", [["any", "Будь-який"], ...Object.entries(BODY)])}
-          {sel("f-fuel", "Паливо", "fuel", [["any", "Будь-яке"], ...Object.entries(FUEL)])}
-          <GearFields idPrefix="f" value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
-          {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...Object.entries(DRIVE)])}
+          {sel("f-body", "Кузов", "body", [["any", "Будь-який"], ...optList(Object.entries(BODY), opts?.bodies, f.body)])}
+          <FuelFields idPrefix="f" opts={opts} value={{ fuel: f.fuel, hybrid_type: f.hybrid_type }} onChange={(v) => setF({ ...f, ...v })} />
+          <GearFields idPrefix="f" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
+          {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
           {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
           <button className="btn-ghost" onClick={reset}>Скинути фільтри</button>
