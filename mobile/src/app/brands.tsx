@@ -1,17 +1,19 @@
 import { router } from "expo-router";
 import { nf } from "@/lib/format";
 import { useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Image, Pressable, View } from "react-native";
+import { API_BASE } from "@/lib/api";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
-import { useTheme } from "@/lib/theme";
+import { useIsDark, useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
-interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number }
+interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; logo?: string | null; logo_dark?: string | null }
 interface ModelRow { brand: string; model: string; alias?: string | null; modifications: number }
 
 /** All brands since 1990; typing searches models across every brand. */
 export default function Brands() {
   const t = useTheme();
+  const isDark = useIsDark();
   const [q, setQ] = useState("");
   const [specsOnly, setSpecsOnly] = useState(false);
   const brands = useApi<BrandRow[]>("/api/brands");
@@ -32,8 +34,8 @@ export default function Brands() {
       contentContainerStyle={{ padding: 16, gap: 4, backgroundColor: t.bg }}
       style={{ backgroundColor: t.bg }}
       ListHeaderComponent={<View style={{ gap: 8, marginBottom: 8 }}>
-        <T v="muted">Усі марки й моделі з 1990 року. Для частини моделей уже є характеристики, ціни й надійність.</T>
-        <Field label="Знайти модель" value={q} onChangeText={setQ} placeholder="Octavia, RAV4, Optima…" autoCorrect={false} />
+        <T v="muted">Оберіть марку, щоб побачити її моделі. Усі марки й моделі з 1990 року. Для частини моделей уже є характеристики, ціни й надійність.</T>
+        <Field label="Знайти марку чи модель" value={q} onChangeText={setQ} placeholder="тойота прадо, хайлюкс, Octavia…" autoCorrect={false} />
         {q.trim().length >= 2 && <Row><Chip label="Лише з характеристиками" on={specsOnly} onPress={() => setSpecsOnly(!specsOnly)} /></Row>}
       </View>}
       data={(found ?? brands.data) as Item[]}
@@ -45,7 +47,10 @@ export default function Brands() {
           <T v="small">{item.modifications ? `модифікацій: ${nf(item.modifications)}` : "характеристики ще не додані"}{item.alias ? ` · також ${item.alias}` : ""}</T>
         </Pressable>
       ) : (
-        <Pressable accessibilityRole="link" style={row} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: item.brand } })}>
+        <Pressable accessibilityRole="link" style={[row, { overflow: "hidden" }]} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: item.brand } })}>
+          {/* the emblem large and faint on the right, behind the text */}
+          {item.logo && <Image source={{ uri: API_BASE + ((isDark && item.logo_dark) || item.logo) }} resizeMode="contain" accessible={false}
+            style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 96, opacity: isDark ? 0.24 : 0.2 }} />}
           <T style={{ fontWeight: "700" }}>{item.brand}</T>
           <T v="small">{item.country ?? "—"} · моделей: {nf(item.models)} · випускаються: {nf(item.models_in_production)} · з характеристиками: {nf(item.models_with_specs)}</T>
         </Pressable>

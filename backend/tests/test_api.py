@@ -330,3 +330,12 @@ def test_hybrid_kinds_and_options_offer_only_what_the_model_has(client):
     # the hybrid filter keeps only that kind
     r = client.get("/api/cars", params={"fuel": "hybrid", "hybrid_type": "phev", "limit": 200}).json()
     assert all(x["hybrid_type"] == "phev" for x in r["items"])
+
+
+def test_suggest_understands_ukrainian_nicknames_and_series_numbers(client):
+    """«тойота 200» is the Land Cruiser, «хайлюкс» the Hilux, «туссан» the Tucson."""
+    want = {"тойота прадо": "Land Cruiser Prado", "тойота 200": "Land Cruiser", "тойота 300": "Land Cruiser",
+            "тойота хайлюкс": "Hilux", "хайлюкс": "Hilux", "хюндай туссан": "Tucson", "гелік": "G-Class"}
+    for q, model in want.items():
+        hits = client.get("/api/suggest", params={"q": q, "limit": 3}).json()
+        assert hits and hits[0].get("model") == model, (q, hits[:2])

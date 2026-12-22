@@ -22,7 +22,7 @@ export default async function Brand({ params }: { params: Params }) {
   return (
     <div className="stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
-        <p className="crumb"><Link href="/models">Марки й моделі</Link> › {b.brand}</p>
+        <p className="crumb"><Link href="/models">Марки</Link> › {b.brand}</p>
         <h1>{b.brand}</h1>
         <p>{b.country ?? ""}{b.alias ? ` · також ${b.alias}` : ""} · моделей з 1990 року: {nf(b.models)} · з характеристиками в каталозі: {nf(b.models_with_specs)} · модифікацій: {nf(b.modifications)}</p>
       </div>

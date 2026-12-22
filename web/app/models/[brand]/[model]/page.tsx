@@ -44,7 +44,7 @@ export default async function Model({ params }: { params: Params }) {
   return (
     <div className="stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
-        <p className="crumb"><Link href="/models">Марки й моделі</Link> › <Link href={brandHref(d.brand)}>{d.brand}</Link> › {d.model}</p>
+        <p className="crumb"><Link href="/models">Марки</Link> › <Link href={brandHref(d.brand)}>{d.brand}</Link> › {d.model}</p>
         <h1>{d.brand} {d.model}</h1>
         <p>{span(d.year_from, d.year_to, d.in_production)}{d.years_note ? ` (${d.years_note})` : ""}
           {d.alias ? ` · також відома як ${d.alias}` : ""}

@@ -9,7 +9,7 @@ import { Bell } from "./Bell";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 const LINKS = [
-  ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Моделі"], ["/compare", "Порівняння"], ["/rating", "Рейтинг"],
+  ["/", "Головна"], ["/catalog", "Каталог"], ["/models", "Марки"], ["/compare", "Порівняння"], ["/rating", "Рейтинг"],
 ];
 // Calculators are grouped in one menu so the header does not turn into a long row of links.
 const TOOLS = [
