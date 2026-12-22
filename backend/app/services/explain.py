@@ -618,7 +618,8 @@ def explain_brand(brand: str, ctx: dict) -> Hint | None:
     founded = next((e["value"][:4] for e in w.get("P571", []) if e.get("value")), None)
     founders = _labels(w.get("P112"), 2)
     if founded or founders:
-        parts.append(("Заснована" + (f" у {founded} році" if founded else "")) + (f"; засновник{'и' if len(founders) > 1 else ''} — {', '.join(founders)}" if founders else "") + ".")
+        who = f"засновник{'и' if len(founders) > 1 else ''} — {', '.join(founders)}" if founders else ""
+        parts.append((f"Заснована у {founded} році" + (f"; {who}" if who else "") if founded else _cap(who)) + ".")
     hq = _labels(w.get("P159"), 1)
     if hq:
         parts.append(f"Штаб-квартира — {hq[0]}.")
