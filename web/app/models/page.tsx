@@ -1,3 +1,5 @@
+import { Hint } from "@/components/Hint";
+import type { HintInfo } from "@/lib/types";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MissingCar } from "@/components/MissingCar";
@@ -11,24 +13,24 @@ export const dynamic = "force-dynamic";
 export interface ModelRow {
   brand: string; model: string; generations: number; modifications: number;
   year_from: number | null; year_to: number | null; in_production?: boolean; price_min: number | null; price_max: number | null;
-  bodies: string[]; fuels: string[];
+  bodies: string[]; fuels: string[]; hint?: HintInfo | null;
   alias?: string | null; years_note?: string | null; wikidata?: string | null; country?: string | null;
 }
-export interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; modifications: number; logo?: string | null; logo_dark?: string | null }
+export interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; modifications: number; logo?: string | null; logo_dark?: string | null; hint?: HintInfo | null }
 export const modelHref = (brand: string, model: string) => `/models/${encodeURIComponent(brand)}/${encodeURIComponent(model)}`;
 export const brandHref = (brand: string) => `/models/${encodeURIComponent(brand)}`;
 
 /** One model in a list: years, body and either prices from the catalogue or a note that specs are not added yet. */
 export function ModelTile({ r, withBrand = false }: { r: ModelRow; withBrand?: boolean }) {
   return (
-    <Link className="model-tile" href={modelHref(r.brand, r.model)}>
+    <div className="tile-wrap"><Link className="model-tile" href={modelHref(r.brand, r.model)}>
       <b>{withBrand ? `${r.brand} ${r.model}` : r.model}</b>
       {r.alias && <span className="small muted">також: {r.alias}</span>}
       <span className="small muted">{span(r.year_from, r.year_to, r.in_production)}{r.bodies.length ? ` · ${r.bodies.map((x) => BODY[x] ?? x).join(", ")}` : ""}</span>
       {r.modifications
         ? <span className="small"><span className="num">{r.price_min === r.price_max ? <Money v={r.price_min} /> : <><Money v={r.price_min} /> – <Money v={r.price_max} /></>}</span> · модифікацій: {nf(r.modifications)}</span>
         : <span className="small muted">Характеристики ще не додані</span>}
-    </Link>
+    </Link>{r.hint && <Hint className="hint-icon" info={r.hint}><span className="sr-only">Про модель {r.model}</span></Hint>}</div>
   );
 }
 
@@ -95,13 +97,13 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
       ) : (
         <div className="brand-grid">
           {brands.map((b) => (
-            <Link key={b.brand} className="model-tile brand-tile" href={brandHref(b.brand)}>
+            <div key={b.brand} className="tile-wrap"><Link className="model-tile brand-tile" href={brandHref(b.brand)}>
               <BrandMark logo={b.logo} logoDark={b.logo_dark} />
               <b>{b.brand}</b>
               <span className="small muted">{b.country ?? "—"}{b.alias ? ` · також ${b.alias}` : ""}</span>
               <span className="small">моделей: {nf(b.models)} · випускаються: {nf(b.models_in_production)}</span>
               <span className="small muted">з характеристиками: {nf(b.models_with_specs)}</span>
-            </Link>
+            </Link>{b.hint && <Hint className="hint-icon" info={b.hint}><span className="sr-only">Про марку {b.brand}</span></Hint>}</div>
           ))}
         </div>
       )}

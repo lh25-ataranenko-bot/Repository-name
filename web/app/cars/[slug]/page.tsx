@@ -58,7 +58,7 @@ export default async function CarPage({ params, searchParams }: {
     <div className="stack-lg">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(c) }} />
       <div className="page-head" style={{ marginBottom: 0 }}>
-        <p className="crumb"><Link href="/models">Марки</Link> › {c.brand} › <Link href={`/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}`}>{c.model}</Link> › {c.generation} › {c.name}</p>
+        <p className="crumb"><Link href="/models">Марки</Link> › <Hint info={c.explain?.brand}>{c.brand}</Hint> › <Link href={`/models/${encodeURIComponent(c.brand)}/${encodeURIComponent(c.model)}`}>{c.model}</Link>{c.explain?.model && <Hint className="hint-icon-inline" info={c.explain.model}><span className="sr-only">Про модель {c.model}</span></Hint>} › <Hint info={c.explain?.generation}>{c.generation}</Hint> › {c.name}</p>
         <h1>{nameOf(c)}</h1>
         <p>{years(c)} · {FUEL[c.fuel]} · {BODY[c.body]} · {DRIVE[c.drive]} привід</p>
       </div>

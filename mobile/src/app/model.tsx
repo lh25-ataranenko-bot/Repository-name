@@ -2,13 +2,15 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { CarRow } from "@/components/CarRow";
 import { Button, Card, Loading, Notice, Screen, T } from "@/components/ui";
 import { BODY, span } from "@/lib/format";
-import type { Car } from "@/lib/types";
+import type { Car, HintInfo } from "@/lib/types";
+import { Hint } from "@/components/Hint";
 import { useApi } from "@/lib/useApi";
 
 interface ModelPage {
   brand: string; model: string; alias?: string | null; year_from: number | null; year_to: number | null; in_production?: boolean;
   years_note?: string | null; bodies: string[]; modifications: number;
-  generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[] }[];
+  generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[]; hint?: HintInfo | null }[];
+  hint?: HintInfo | null; brand_hint?: HintInfo | null;
 }
 
 /** One model: years of the whole line and, if the catalogue has them, its generations with modifications. */
@@ -20,7 +22,8 @@ export default function Model() {
     <Screen>
       <Stack.Screen options={{ title: `${d.brand} ${d.model}` }} />
       <Card>
-        <T v="h2">{d.brand} {d.model}</T>
+        <Hint v="h2" info={d.hint} text={`${d.brand} ${d.model}`} />
+        {d.brand_hint ? <Hint v="muted" info={d.brand_hint} text={`Про марку ${d.brand}`} /> : null}
         <T>{span(d.year_from, d.year_to, d.in_production)}{d.years_note ? ` (${d.years_note})` : ""} · {d.bodies.map((b) => BODY[b] ?? b).join(", ")}</T>
         {d.alias ? <T v="muted">Також відома як {d.alias}</T> : null}
       </Card>
@@ -28,7 +31,7 @@ export default function Model() {
         <Notice tone="info">Характеристики цієї моделі ще не додані: у довіднику є роки випуску й тип кузова. Двигуни, витрата, надійність і ціни з’являться пізніше.</Notice>
       ) : d.generations_list.slice().reverse().map((g) => (
         <Card key={g.generation}>
-          <T v="h3">{d.brand} {d.model} {g.generation}</T>
+          <Hint v="h3" info={g.hint} text={`${d.brand} ${d.model} ${g.generation}`} />
           <T v="muted">{span(g.year_from, g.year_to, g.in_production)}</T>
           {g.modifications.map((c) => <CarRow key={c.slug} car={c} />)}
         </Card>

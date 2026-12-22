@@ -65,3 +65,20 @@ def test_drive_and_assists():
     assert "по одному на кожну вісь" in explain_drive(car(drive="AWD", fuel="electric", name="Long Range"))["facts"][0]
     e = explain_all(car(drive="RWD", assists=["AEB", "ACC", "XYZ"]))
     assert e["drive"]["title"] == "Задній привід" and list(e["assists"]) == ["AEB", "ACC"]
+
+
+def test_brand_model_and_generation_hints(client):
+    e = client.get("/api/cars/toyota-camry-xv70/explain").json()
+    assert e["brand"]["title"] == "Toyota" and e["brand"]["text"].startswith("Країна: Японія")
+    assert e["model"]["title"] == "Toyota Camry" and "седан" in e["model"]["text"]
+    assert e["generation"]["title"] == "Toyota Camry XV70"
+    assert any("Попереднє — XV50" in f for f in e["generation"]["facts"])
+    assert all(b["hint"] and b["hint"]["facts"] for b in client.get("/api/brands").json())
+    ms = client.get("/api/models", params={"brand": "Toyota"}).json()
+    assert ms and all(m["hint"]["title"].startswith("Toyota ") for m in ms)
+    page = client.get("/api/models/Toyota/Camry").json()
+    assert page["hint"]["title"] == "Toyota Camry" and page["brand_hint"]["title"] == "Toyota"
+    assert all(g["hint"]["title"].startswith("Toyota Camry ") for g in page["generations_list"])
+    rows = {r["label"]: r for g in client.post("/api/compare", json={"slugs": ["toyota-camry-xv70", "nissan-leaf-ze1-40"]}).json()["table"]
+            for r in g["rows"]}
+    assert rows["Марка"]["hints"][1]["title"] == "Nissan" if "Марка" in rows else True

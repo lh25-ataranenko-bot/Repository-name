@@ -4,13 +4,17 @@ import { Loading, T } from "@/components/ui";
 import { BODY, span, nf } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
+import { Hint } from "@/components/Hint";
+import type { HintInfo } from "@/lib/types";
 
-interface ModelRow { brand: string; model: string; alias?: string | null; year_from: number | null; year_to: number | null; in_production?: boolean; bodies: string[]; modifications: number }
+interface ModelRow { brand: string; model: string; alias?: string | null; year_from: number | null; year_to: number | null; in_production?: boolean; bodies: string[]; modifications: number; hint?: HintInfo | null }
 
 export default function Brand() {
   const t = useTheme();
   const { name } = useLocalSearchParams<{ name: string }>();
   const { data, error } = useApi<ModelRow[]>(`/api/models?brand=${encodeURIComponent(name)}`);
+  const { data: brands } = useApi<{ brand: string; hint?: HintInfo | null }[]>("/api/brands");
+  const about = brands?.find((b) => b.brand === name)?.hint;
   if (!data) return <Loading error={error} />;
   const sections = [
     { title: "Випускаються зараз", data: data.filter((m) => m.in_production) },
@@ -24,6 +28,7 @@ export default function Brand() {
         contentContainerStyle={{ padding: 16 }}
         sections={sections}
         keyExtractor={(m) => m.model}
+        ListHeaderComponent={about ? <Hint v="body" info={about} text={`Про марку ${name}`} style={{ color: t.accent }} /> : undefined}
         renderSectionHeader={({ section }) => <T v="h3" style={{ marginTop: 12, marginBottom: 4, backgroundColor: t.bg }}>{section.title} · {nf(section.data.length)}</T>}
         renderItem={({ item: m }) => (
           <Pressable accessibilityRole="link" style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, gap: 2 }}

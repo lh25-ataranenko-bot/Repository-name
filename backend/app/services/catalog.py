@@ -4,7 +4,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from .explain import explain_all
+from .explain import explain_all_ctx
 from .markets import market_of
 from collections.abc import Callable
 from typing import Any
@@ -252,10 +252,10 @@ def fmt_num(v: float, digits: int) -> str:
 PRICE_ROWS = {"Рік, для якого ціна", "Ціна, $", "Володіння 5 років, $"}
 
 
-HINT_ROWS = {"Покоління": "generation", "Кузов": "body", "Код двигуна": "engine", "Паливо": "engine", "КПП": "transmission", "Привід": "drive"}
+HINT_ROWS = {"Марка": "brand", "Модель": "model", "Покоління": "generation", "Кузов": "body", "Код двигуна": "engine", "Паливо": "engine", "КПП": "transmission", "Привід": "drive"}
 
 
-def comparison_table(cars: list[Car]) -> list[dict[str, Any]]:
+def comparison_table(cars: list[Car], hint_ctx: dict[str, Any] | None = None) -> list[dict[str, Any]]:
     """Rows with display values and the indexes of the best value.
     Best is only marked when all cars share the same unit and values differ."""
     groups = []
@@ -285,7 +285,7 @@ def comparison_table(cars: list[Car]) -> list[dict[str, Any]]:
                     best = [i for i, r in enumerate(raw) if r == target]
             row = {"label": label, "values": display, "best": best, "same": len({str(d) for d in display}) == 1}
             if label in HINT_ROWS:  # plain-language hint behind the value (see services/explain.py)
-                row["hints"] = [explain_all(c)[HINT_ROWS[label]] for c in cars]
+                row["hints"] = [explain_all_ctx(c, hint_ctx).get(HINT_ROWS[label]) for c in cars]
             out_rows.append(row)
         groups.append({"group": group, "rows": out_rows})
     return groups

@@ -399,8 +399,8 @@ def explain_generation(c: dict[str, Any]) -> Hint | None:
                 facts += _decode_gen_code(brand, part)
     del notes
     title = f"Покоління {g}"
-    text = ("Покоління — це версія моделі, що випускається кілька років без докорінних змін. Потім виходить нове "
-            "покоління з іншим кузовом і технікою, тож Camry 2012 і Camry 2020 — фактично різні автомобілі.")
+    text = ("Покоління — версія моделі, що випускається кілька років без докорінних змін; наступне покоління "
+            "отримує новий кузов і техніку.")
     return {"title": title, "text": text, "facts": list(dict.fromkeys(facts)), "label": g}
 
 
@@ -473,3 +473,279 @@ def explain_all(c: dict[str, Any]) -> dict[str, Any]:
     return {"transmission": explain_transmission(c), "engine": explain_engine(c), "generation": explain_generation(c),
             "body": explain_body(c), "drive": explain_drive(c),
             "assists": {a: ASSIST_HINTS[a] for a in c.get("assists") or [] if a in ASSIST_HINTS}}
+
+
+# ── brands, models and generations ───────────────────────────────────────────────────────────────────────
+# Facts counted from the catalogue itself, plus Wikidata (app/seed/wiki_facts.json, scripts/wiki_facts.py):
+# a brand's founding, founders, owner and headquarters; a model's predecessor, successor, designer and plants.
+
+import json as _json  # noqa: E402
+import statistics as _st  # noqa: E402
+from functools import lru_cache as _lru  # noqa: E402
+from pathlib import Path as _Path  # noqa: E402
+
+_SEED = _Path(__file__).resolve().parent.parent / "seed"
+_FUEL_NAME = {"petrol": "бензин", "diesel": "дизель", "hybrid": "гібрид", "electric": "електро", "hydrogen": "водень"}
+_BODY_NAME = {"sedan": "седан", "liftback": "ліфтбек", "crossover": "кросовер", "hatch": "хетчбек", "wagon": "універсал",
+              "minivan": "мінівен", "van": "фургон", "pickup": "пікап", "coupe": "купе", "cabrio": "кабріолет"}
+_TRANS_NAME = {"auto": "автомат", "robot": "робот", "cvt": "варіатор", "manual": "механіка", "reducer": "редуктор"}
+_DRIVE_NAME = {"FWD": "передній", "RWD": "задній", "AWD": "повний"}
+
+
+@_lru(maxsize=1)
+def _seed() -> tuple[dict, dict, dict]:
+    m = _json.loads((_SEED / "models.json").read_text())
+    brands = {b["name"]: b for b in m["brands"]}
+    models = {(x["brand"], x["name"]): x for x in m["models"]}
+    f = _SEED / "wiki_facts.json"
+    wiki = _json.loads(f.read_text()) if f.exists() else {"brands": {}, "models": {}}
+    return brands, models, wiki
+
+
+def _cap(t: str) -> str:
+    return t[:1].upper() + t[1:]
+
+
+def _years(a: int | None, b: int | None, now: bool) -> str:
+    if not a:
+        return ""
+    return f"з {a} року" if now else (f"{a}–{b}" if b and b != a else f"{a}")
+
+
+def _lbl(e: dict) -> str | None:
+    return e.get("uk") or e.get("en") or e.get("value")
+
+
+def _labels(entries: list[dict] | None, n: int = 3) -> list[str]:
+    return [x for x in dict.fromkeys(_lbl(e) for e in entries or []) if x][:n]
+
+
+def _rng(vals: list[float], fmt=lambda v: f"{v:.0f}") -> str | None:
+    v = [x for x in vals if x is not None]
+    if not v:
+        return None
+    lo, hi = min(v), max(v)
+    return fmt(lo) if lo == hi else f"{fmt(lo)}–{fmt(hi)}"
+
+
+def _l(v: float) -> str:
+    return f"{v / 1000:.1f}".replace(".", ",")
+
+
+def _uniq(xs, names: dict) -> list[str]:
+    c: dict[str, int] = {}
+    for x in xs:
+        if x in names:
+            c[names[x]] = c.get(names[x], 0) + 1
+    return [k for k, _ in sorted(c.items(), key=lambda kv: -kv[1])]
+
+
+def _segment(body: str | None, length: float | None) -> str | None:
+    """Rough class by body length (the European A–F segments; crossovers by size)."""
+    if not length:
+        return None
+    if body == "crossover":
+        return ("малий кросовер" if length < 4250 else "компактний кросовер" if length < 4650
+                else "середньорозмірний кросовер" if length < 4900 else "повнорозмірний позашляховик")
+    if body in ("sedan", "liftback", "hatch", "wagon"):
+        seg = ("A — міні" if length < 3700 else "B — малий клас" if length < 4150 else "C — гольф-клас" if length < 4550
+               else "D — середній клас" if length < 4850 else "E — бізнес-клас" if length < 5100 else "F — представницький")
+        return f"клас {seg}"
+    return None
+
+
+def build_context(cars: list[dict[str, Any]]) -> dict[str, Any]:
+    """Catalogue groups the brand, model and generation hints are counted from (cached by the caller)."""
+    by_brand: dict[str, list] = {}
+    by_model: dict[tuple, list] = {}
+    by_gen: dict[tuple, list] = {}
+    for c in cars:
+        by_brand.setdefault(c["brand"], []).append(c)
+        by_model.setdefault((c["brand"], c["model"]), []).append(c)
+        by_gen.setdefault((c["brand"], c["model"], c["generation"]), []).append(c)
+    gens: dict[tuple, list] = {}
+    for (b, m, g), cs in by_gen.items():
+        y0 = min((c["year_from"] for c in cs if c.get("year_from")), default=None)
+        now = any(c.get("in_production") or (c.get("year_from") and not c.get("year_to")) for c in cs)
+        y1 = None if now else max((c["year_to"] for c in cs if c.get("year_to")), default=None)
+        gens.setdefault((b, m), []).append({"name": g, "from": y0, "to": y1, "now": now, "cars": cs})
+    for v in gens.values():
+        v.sort(key=lambda x: (x["from"] or 0, x["name"]))
+    return {"brand": by_brand, "model": by_model, "gens": gens, "hints": {}}
+
+
+def _mech_facts(cs: list[dict]) -> list[str]:
+    facts = []
+    fuels = _uniq((c.get("fuel") for c in cs), _FUEL_NAME)
+    disp = _rng([c.get("displacement") for c in cs if c.get("fuel") != "electric"], _l)
+    hp = _rng([c.get("hp") for c in cs])
+    if fuels or hp:
+        t = "Двигуни: " + ", ".join(fuels) + (f"; {disp} л" if disp else "") + (f"; {hp} к.с." if hp else "")
+        facts.append(t if t.endswith(".") else t + ".")
+    tr, dr = _uniq((c.get("trans_type") for c in cs), _TRANS_NAME), _uniq((c.get("drive") for c in cs), _DRIVE_NAME)
+    if tr or dr:
+        facts.append("Коробки: " + ", ".join(tr) + (f" · привід: {', '.join(dr)}" if dr else "") + ".")
+    return facts
+
+
+def explain_brand(brand: str, ctx: dict) -> Hint | None:
+    key = ("b", brand)
+    if key in ctx["hints"]:
+        return ctx["hints"][key]
+    brands, models, wiki = _seed()
+    b, w = brands.get(brand, {}), wiki["brands"].get(brand, {})
+    parts = []
+    if b.get("country"):
+        parts.append(f"Країна: {b['country']}.")
+    if b.get("alias"):
+        parts.append(f"Також відома як {b['alias']}.")
+    founded = next((e["value"][:4] for e in w.get("P571", []) if e.get("value")), None)
+    founders = _labels(w.get("P112"), 2)
+    if founded or founders:
+        parts.append(("Заснована" + (f" у {founded} році" if founded else "")) + (f"; засновник{'и' if len(founders) > 1 else ''} — {', '.join(founders)}" if founders else "") + ".")
+    hq = _labels(w.get("P159"), 1)
+    if hq:
+        parts.append(f"Штаб-квартира — {hq[0]}.")
+    owner = _labels(w.get("P749"), 1) or _labels(w.get("P127"), 1)
+    if owner and owner[0] != brand:
+        parts.append(f"Належить: {owner[0]}.")
+    gone = next((e["value"][:4] for e in w.get("P576", []) if e.get("value")), None)
+    if gone:
+        parts.append(f"Компанія припинила існування в {gone} році (марка могла перейти іншому власнику).")
+    ms = [m for (bb, _), m in models.items() if bb == brand]
+    cs = ctx["brand"].get(brand, [])
+    facts = []
+    if ms:
+        now = sum(1 for m in ms if not m.get("year_to"))
+        facts.append(f"Моделей з 1990 року: {len(ms)}, з них випускаються зараз: {now}.")
+    if cs:
+        facts.append(f"У каталозі {len(cs)} модифікацій {len({c['model'] for c in cs})} моделей з характеристиками.")
+        bodies = _uniq((c.get("body") for c in cs), _BODY_NAME)[:4]
+        if bodies:
+            facts.append("Найчастіші кузови: " + ", ".join(bodies) + ".")
+        ev, hy = sum(c.get("fuel") == "electric" for c in cs), sum(c.get("fuel") == "hybrid" for c in cs)
+        if ev or hy:
+            facts.append("Є " + " і ".join(x for x in (f"електромобілі ({ev} модиф.)" if ev else "", f"гібриди ({hy} модиф.)" if hy else "") if x) + ".")
+        hp = _rng([c.get("hp") for c in cs])
+        if hp:
+            facts.append(f"Потужність у каталозі: {hp} к.с.")
+        rel = {}
+        for c in cs:
+            if c.get("reliability") is not None:
+                rel.setdefault(c["model"], []).append(c["reliability"])
+        rel = {m: _st.mean(v) for m, v in rel.items() if len(v) >= 2}
+        if len(rel) >= 3:
+            top = max(rel, key=rel.get)
+            facts.append(f"Найвищий індекс надійності серед моделей: {top} ({rel[top]:.0f}/100).")
+    if w.get("q"):
+        facts.append("Дані про компанію — Wikidata.")
+    h = {"title": brand, "text": " ".join(parts) or "Автомобільна марка.", "facts": facts, "label": brand} if parts or facts else None
+    ctx["hints"][key] = h
+    return h
+
+
+def explain_model(brand: str, model: str, ctx: dict) -> Hint | None:
+    key = ("m", brand, model)
+    if key in ctx["hints"]:
+        return ctx["hints"][key]
+    _, models, wiki = _seed()
+    m, w = models.get((brand, model), {}), wiki["models"].get(f"{brand}|{model}", {})
+    cs = ctx["model"].get((brand, model), [])
+    gens = ctx["gens"].get((brand, model), [])
+    lens = [c["length"] for c in cs if c.get("length")]
+    body = m.get("body") or (cs[0]["body"] if cs else None)
+    seg = _segment(body, _st.median(lens) if lens else None)
+    y0 = m.get("year_from") or min((g["from"] for g in gens if g["from"]), default=None)
+    now = (not m.get("year_to")) if m else any(g["now"] for g in gens)
+    y1 = m.get("year_to") or max((g["to"] or 0 for g in gens), default=None)
+    bn = _BODY_NAME.get(body or "")
+    text = _cap(", ".join(x for x in (seg, bn if not (seg and bn and (bn.split()[-1] in seg or "позашляховик" in seg)) else "") if x))
+    yrs = _years(y0, y1, now)
+    text = (text + ("; " if text else "") + (f"випускається {yrs}" if now else f"випускалася {yrs}") if yrs else text) + "."
+    if text == ".":
+        text = "Модель автомобіля."
+    if m.get("alias"):
+        text += f" В інших країнах — {m['alias']}."
+    if m.get("years_note"):
+        text += f" {m['years_note'].rstrip('.')}."
+    facts = []
+    if gens:
+        listing = "; ".join(f"{g['name']} ({_years(g['from'], g['to'], g['now']) or '—'})" for g in gens[-5:])
+        more = " (останні п’ять)" if len(gens) > 5 else ""
+        facts.append(f"Поколінь у каталозі: {len(gens)}" + (f"{more} — {listing}" if len(gens) > 1 else "") + ".")
+    facts += _mech_facts(cs)
+    rel = [c["reliability"] for c in cs if c.get("reliability") is not None]
+    ncap = max((c["ncap"] for c in cs if c.get("ncap")), default=None)
+    if rel or ncap:
+        facts.append(_cap(" · ".join(x for x in (f"надійність у середньому {_st.mean(rel):.0f}/100" if rel else "",
+                                                  f"Euro NCAP до {ncap}★" if ncap else "") if x)) + ".")
+    pre, nxt = _labels(w.get("P1365"), 2), _labels(w.get("P1366"), 2)
+    if pre or nxt:
+        facts.append(_cap(" · ".join(x for x in (f"попередник: {', '.join(pre)}" if pre else "", f"наступник: {', '.join(nxt)}" if nxt else "") if x)) + ".")
+    des = _labels(w.get("P287"), 2)
+    if des:
+        facts.append(f"Дизайн: {', '.join(des)}.")
+    plants = _labels(w.get("P1071"), 4)
+    if plants:
+        facts.append(f"Де збирали/збирають: {', '.join(plants)}.")
+    h = {"title": f"{brand} {model}", "text": text, "facts": facts, "label": model}
+    ctx["hints"][key] = h
+    return h
+
+
+def _gen_stats(brand: str, model: str, gen: str, ctx: dict) -> list[str]:
+    gens = ctx["gens"].get((brand, model), [])
+    i = next((k for k, g in enumerate(gens) if g["name"] == gen), None)
+    if i is None:
+        return []
+    g, facts = gens[i], []
+    yrs = _years(g["from"], g["to"], g["now"])
+    if yrs:
+        facts.append(f"Роки випуску: {yrs}" + (f" · {_ORD.get(i + 1, str(i + 1))} з {len(gens)} поколінь {model} у каталозі" if len(gens) > 1 else "") + ".")
+    nb = []
+    if i > 0:
+        p = gens[i - 1]
+        nb.append(f"попереднє — {p['name']} ({_years(p['from'], p['to'], p['now']) or '—'})")
+    if i + 1 < len(gens):
+        n = gens[i + 1]
+        nb.append(f"наступне — {n['name']} ({_years(n['from'], n['to'], n['now']) or '—'})")
+    if nb:
+        facts.append(_cap("; ".join(nb)) + ".")
+    cs = g["cars"]
+    facts.append(f"Модифікацій у каталозі: {len(cs)}.")
+    facts += _mech_facts(cs)
+    if i > 0:
+        a = [c["length"] for c in gens[i - 1]["cars"] if c.get("length")]
+        b = [c["length"] for c in cs if c.get("length")]
+        if a and b:
+            d = round(_st.median(b) - _st.median(a))
+            if abs(d) >= 20:
+                facts.append(f"Кузов {'довший' if d > 0 else 'коротший'} за попереднє покоління приблизно на {abs(d)} мм.")
+        ra = [c["reliability"] for c in gens[i - 1]["cars"] if c.get("reliability") is not None]
+        rb = [c["reliability"] for c in cs if c.get("reliability") is not None]
+        if ra and rb:
+            d = _st.mean(rb) - _st.mean(ra)
+            facts.append(f"Індекс надійності {_st.mean(rb):.0f}/100" + (f" — {'вищий' if d > 0 else 'нижчий'} за попереднє покоління ({_st.mean(ra):.0f})." if abs(d) >= 3 else ", як у попереднього покоління."))
+    ncap = max((c["ncap"] for c in cs if c.get("ncap")), default=None)
+    if ncap:
+        yr = next((c.get("ncap_year") for c in cs if c.get("ncap") == ncap), None)
+        facts.append(f"Euro NCAP: {ncap}★" + (f" ({yr})" if yr else "") + ".")
+    return facts
+
+
+def explain_all_ctx(c: dict[str, Any], ctx: dict | None) -> dict[str, Any]:
+    """explain_all plus the brand, model and generation facts counted from the catalogue."""
+    out = explain_all(c)
+    if ctx is None:
+        return out
+    out["brand"] = explain_brand(c["brand"], ctx)
+    out["model"] = explain_model(c["brand"], c["model"], ctx)
+    key = ("g", c["brand"], c["model"], c["generation"])
+    if key not in ctx["hints"]:
+        g = out["generation"]
+        if g:
+            g = {**g, "title": f"{c['brand']} {c['model']} {c['generation']}",
+                 "facts": _gen_stats(c["brand"], c["model"], c["generation"], ctx) + g["facts"]}
+        ctx["hints"][key] = g
+    out["generation"] = ctx["hints"][key]
+    return out

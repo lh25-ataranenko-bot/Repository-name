@@ -7,16 +7,16 @@ import type { HintInfo } from "@/lib/types";
 
 /** A term (gearbox, engine, body, generation code) the reader taps to get a short plain-language explanation,
  *  shown in a sheet at the bottom of the screen. Without `info` it is plain text. */
-export function Hint({ info, text, style }: { info?: HintInfo | null; text: string; style?: TextStyle }) {
+export function Hint({ info, text, style, v = "small" }: { info?: HintInfo | null; text: string; style?: TextStyle; v?: "h2" | "h3" | "small" | "body" | "eyebrow" | "muted" }) {
   const [open, setOpen] = useState(false);
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  if (!info) return <T v="small" style={style}>{text}</T>;
+  if (!info) return <T v={v} style={style}>{text}</T>;
   return (
     <>
-      <T v="small" onPress={() => setOpen(true)} accessibilityRole="button" accessibilityHint="Показує пояснення"
+      <T v={v} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityHint="Показує пояснення"
         style={[style, { textDecorationLine: "underline", textDecorationStyle: "dotted", textDecorationColor: t.muted }]}>
-        {text} <T v="small" style={{ color: t.accent, fontWeight: "700" }}>ⓘ</T>
+        {text} <T v={v} style={{ color: t.accent, fontWeight: "700" }}>ⓘ</T>
       </T>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,.35)", justifyContent: "flex-end" }} onPress={() => setOpen(false)} accessibilityLabel="Закрити">

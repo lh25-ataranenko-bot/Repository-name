@@ -16,7 +16,7 @@ from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
 from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, blend_owner_reliability, brand_logos, comparison_table, load_cars, unit, with_scores
 from ..models import Brand, CarModel
-from ..services.explain import explain_all
+from ..services.explain import build_context, explain_all_ctx, explain_brand, explain_model
 from ..services.names import NameIndex
 from ..services.query_parser import parse_query
 from ..services.scoring import CATEGORIES, PRESETS, categories, explain, passes, weighted
@@ -33,6 +33,11 @@ def scored(db: Session, env: Env | None = None) -> list[dict[str, Any]]:
     """The whole catalogue with scores, from the cache. Treat the returned dicts as read-only."""
     env = env or Env.default()
     return catalog_cache.get(("scored", *env_key(env)), lambda: with_scores(blend_owner_reliability(db, load_cars(db)), env))
+
+
+def hint_ctx(db: Session) -> dict[str, Any]:
+    """Catalogue groups for the brand, model and generation hints (services/explain.py); hints are memoised inside."""
+    return catalog_cache.get(("hints",), lambda: build_context(scored(db)))
 
 
 def index(db: Session, env: Env | None = None) -> dict[str, dict[str, Any]]:
@@ -340,6 +345,9 @@ def brands(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
             r["models_with_specs"] = len(with_specs.get(r["brand"], ()))
             r["logo"] = f"/api/art/logos/{logos[r['brand']]}" if r["brand"] in logos else None
             r["logo_dark"] = f"/api/art/logos/{dark[r['brand']]}" if r["brand"] in dark else None
+        ctx = hint_ctx(db)
+        for r in out.values():
+            r["hint"] = explain_brand(r["brand"], ctx)
         return sorted(out.values(), key=lambda r: r["brand"].casefold())
     return catalog_cache.get(("brands",), build)
 
@@ -359,7 +367,11 @@ def models(db: Session = Depends(get_db), brand: str | None = Query(None, max_le
         keys = sorted(set(by) | (set(d) if market == "all" else set()), key=lambda k: (k[0].casefold(), k[1].casefold()))
         return [_directory_row(d.get(k), by.get(k, []), *k) for k in keys]
     rows = catalog_cache.get(("models", market), build)
-    return [r for r in rows if (not brand or r["brand"] == brand) and (not with_specs or r["modifications"])]
+    out = [r for r in rows if (not brand or r["brand"] == brand) and (not with_specs or r["modifications"])]
+    if brand:  # one brand's models: each tile can explain its model
+        ctx = hint_ctx(db)
+        out = [{**r, "hint": explain_model(r["brand"], r["model"], ctx)} for r in out]
+    return out
 
 
 @router.get("/models/{brand}/{model}")
@@ -376,8 +388,9 @@ def model_page(brand: str, model: str, db: Session = Depends(get_db),
     gens: dict[str, list[dict[str, Any]]] = {}
     for c in cars:
         gens.setdefault(c["generation"], []).append(c)
+    ctx = hint_ctx(db)
     generations = sorted(
-        ({"generation": g, "year_from": min(c["year_from"] or 9999 for c in cs), "year_to": max(c["year_to"] or 0 for c in cs),
+        ({"generation": g, "hint": explain_all_ctx(cs[0], ctx)["generation"], "year_from": min(c["year_from"] or 9999 for c in cs), "year_to": max(c["year_to"] or 0 for c in cs),
           "in_production": any(c.get("in_production") for c in cs),
           "modifications": sorted(cs, key=lambda c: (c["price"] is None, c["price"] or 0))} for g, cs in gens.items()),
         key=lambda g: g["year_from"])
@@ -387,6 +400,8 @@ def model_page(brand: str, model: str, db: Session = Depends(get_db),
     cheap = [c for c in cars if c.get(own) is not None]
     return {
         **_directory_row(d, cars, brand, model),
+        "hint": explain_model(brand, model, ctx),
+        "brand_hint": explain_brand(brand, ctx),
         "generations_list": generations,
         "most_reliable": max(rel, key=lambda c: c["reliability"])["slug"] if rel else None,
         "cheapest_to_own": min(cheap, key=lambda c: c[own])["slug"] if cheap else None,
@@ -458,14 +473,14 @@ def get_car(slug: str, db: Session = Depends(get_db),
         car.update(for_year=year, price_for_year=price_for_year(car, year))
         if car["price_for_year"] is not None:
             car["tco_defaults"] = default_inputs({**car, "price": car["price_for_year"]})
-    car["explain"] = explain_all(car)
+    car["explain"] = explain_all_ctx(car, hint_ctx(db))
     return car
 
 
 @router.get("/cars/{slug}/explain")
 def car_explain(slug: str, db: Session = Depends(get_db)) -> dict[str, Any]:
     """Plain-language hints on the gearbox, engine, body and generation code (for cards and lists)."""
-    return explain_all(pick(db, [slug])[0])
+    return explain_all_ctx(pick(db, [slug])[0], hint_ctx(db))
 
 
 # Body types a buyer weighs against each other: a sedan and a liftback compete, a van and a sedan do not.
@@ -543,7 +558,7 @@ def compare(body: CompareIn, db: Session = Depends(get_db)) -> dict[str, Any]:
                 weak.append(label.lower())
         summary.append({"slug": c["slug"], "score": totals[i], "leads": leads, "weak": weak, "tco_5y": c["tco_5y"]})
     best = max(range(len(cars)), key=lambda i: totals[i] or 0)
-    return {"cars": cars, "table": comparison_table(cars), "summary": summary, "winner": cars[best]["slug"]}
+    return {"cars": cars, "table": comparison_table(cars, hint_ctx(db)), "summary": summary, "winner": cars[best]["slug"]}
 
 
 def purchase_age(car: dict[str, Any]) -> int | None:

@@ -27,8 +27,8 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
               <img className={c.brand_logo_dark ? "art-on-light" : undefined} src={c.brand_logo} alt="" loading="lazy" />
               {c.brand_logo_dark && <img className="art-on-dark" src={c.brand_logo_dark} alt="" loading="lazy" />}
             </span>}
-            <b className="car-id-brand">{c.brand}</b>
-            <span className="car-id-model" title={c.model}>{c.model}</span>
+            <Hint className="car-id-brand" slug={c.slug} kind="brand">{c.brand}</Hint>
+            <Hint className="car-id-model" slug={c.slug} kind="model">{c.model}</Hint>
           </span>
           <span className="car-id-sub">
             <Hint className="car-id-gen" slug={c.slug} kind="generation">{c.generation}</Hint>

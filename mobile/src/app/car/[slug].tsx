@@ -43,7 +43,11 @@ export default function CarScreen() {
   return (
     <Screen>
       <Stack.Screen options={{ title: `${c.model} ${c.name}` }} />
-      <T v="eyebrow">{c.brand} › {c.model} › {c.generation}</T>
+      <Row style={{ gap: 4 }}>
+        <Hint v="eyebrow" info={c.explain?.brand} text={c.brand} /><T v="eyebrow">›</T>
+        <Hint v="eyebrow" info={c.explain?.model} text={c.model} /><T v="eyebrow">›</T>
+        <Hint v="eyebrow" info={c.explain?.generation} text={c.generation} />
+      </Row>
       <T v="h1">{nameOf(c)}</T>
       <T v="muted">{years(c)} · {FUEL[c.fuel]} · {BODY[c.body]} · {DRIVE[c.drive]} привід</T>
       {c.photo ? (

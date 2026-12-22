@@ -114,7 +114,7 @@ export interface Env { petrol: number; diesel: number; kwh: number; rate: number
 export interface CompareRow { label: string; values: (string | null)[]; best: number[]; same: boolean; hints?: (HintInfo | null)[] }
 /** a plain-language explanation of a term (backend services/explain.py) */
 export interface HintInfo { title: string; text: string; facts: string[]; label: string | null }
-export interface Explain { transmission: HintInfo | null; engine: HintInfo | null; generation: HintInfo | null; body: HintInfo | null; drive: HintInfo | null; assists: Record<string, HintInfo> }
+export interface Explain { transmission: HintInfo | null; engine: HintInfo | null; generation: HintInfo | null; body: HintInfo | null; drive: HintInfo | null; assists: Record<string, HintInfo>; brand?: HintInfo | null; model?: HintInfo | null }
 export interface CompareResult {
   cars: Car[];
   table: { group: string; rows: CompareRow[] }[];

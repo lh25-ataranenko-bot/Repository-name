@@ -549,7 +549,10 @@ nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
 .hint-term{font:inherit;color:inherit;cursor:pointer;margin:0;min-height:0;text-align:inherit;letter-spacing:inherit;
   text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px;text-decoration-thickness:1px}
 .hint-term:not(.car-id-gen):not(.chip){background:none;border:0;padding:0;border-radius:0}
-.hint-term:not(.car-id-gen)::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;
+.hint-term.car-id-brand{font-family:var(--f-display);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.hint-term.car-id-model{font-size:13px;font-weight:600;padding-left:9px;text-align:left}
+.car-id .hint-term{text-decoration-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+.hint-term:not(.car-id-gen):not(.car-id-brand):not(.car-id-model)::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;
   border:1px solid var(--line);font:600 9.5px/1 var(--f-mono);color:var(--muted);vertical-align:1px;text-decoration:none}
 .hint-term:hover,.hint-term[aria-expanded="true"]{text-decoration-color:var(--accent)}
 .hint-term:hover::after,.hint-term[aria-expanded="true"]::after{color:var(--accent);border-color:var(--accent)}
@@ -570,3 +573,9 @@ td.n .hint-term{white-space:normal;text-align:right}
 @media (max-width:600px){.spec-grid td.n{white-space:normal}}
 .hint-term.chip{font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
 .hint-term.chip:hover,.hint-term.chip[aria-expanded="true"]{border-color:var(--accent)}
+.tile-wrap{position:relative;display:grid}
+.tile-wrap>.model-tile{height:100%;padding-right:42px}
+.hint-term.hint-icon{position:absolute;top:8px;right:8px;z-index:2;width:30px;height:30px;display:grid;place-items:center;text-decoration:none}
+.hint-term.hint-icon::after{margin:0;width:20px;height:20px;font-size:11px;background:var(--surface)}
+.hint-term.hint-icon-inline{text-decoration:none}
+.hint-term.hint-icon-inline::after{margin-left:4px}

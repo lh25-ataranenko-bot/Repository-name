@@ -5,12 +5,14 @@ import { ModelGenerations } from "@/components/ModelGenerations";
 import { MissingCar } from "@/components/MissingCar";
 import { api, ApiError } from "@/lib/api";
 import { BODY, FUEL, span, nf } from "@/lib/format";
-import type { Car } from "@/lib/types";
+import type { Car, HintInfo } from "@/lib/types";
+import { Hint } from "@/components/Hint";
 import { brandHref, modelHref, type ModelRow } from "../../page";
 import { Money } from "@/components/Money";
 
 interface ModelPage extends ModelRow {
-  generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[] }[];
+  generations_list: { generation: string; year_from: number; year_to: number; in_production?: boolean; modifications: Car[]; hint?: HintInfo | null }[];
+  brand_hint?: HintInfo | null;
   most_reliable: string | null;
   cheapest_to_own: string | null;
   other_models: string[];
@@ -44,8 +46,8 @@ export default async function Model({ params }: { params: Params }) {
   return (
     <div className="stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
-        <p className="crumb"><Link href="/models">Марки</Link> › <Link href={brandHref(d.brand)}>{d.brand}</Link> › {d.model}</p>
-        <h1>{d.brand} {d.model}</h1>
+        <p className="crumb"><Link href="/models">Марки</Link> › <Link href={brandHref(d.brand)}>{d.brand}</Link>{d.brand_hint && <Hint className="hint-icon-inline" info={d.brand_hint}><span className="sr-only">Про марку {d.brand}</span></Hint>} › {d.model}</p>
+        <h1><Hint info={d.hint}>{d.brand} {d.model}</Hint></h1>
         <p>{span(d.year_from, d.year_to, d.in_production)}{d.years_note ? ` (${d.years_note})` : ""}
           {d.alias ? ` · також відома як ${d.alias}` : ""}
           {d.modifications ? <> · поколінь у каталозі: {nf(d.generations)} · модифікацій: {nf(d.modifications)} · {[...new Set(all.map((c) => FUEL[c.fuel]))].join(", ")}</>

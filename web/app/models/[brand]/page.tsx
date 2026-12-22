@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { nf } from "@/lib/format";
 import Link from "next/link";
+import { Hint } from "@/components/Hint";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import { ModelTile, type BrandRow, type ModelRow } from "../page";
@@ -23,7 +24,7 @@ export default async function Brand({ params }: { params: Params }) {
     <div className="stack-lg">
       <div className="page-head" style={{ marginBottom: 0 }}>
         <p className="crumb"><Link href="/models">Марки</Link> › {b.brand}</p>
-        <h1>{b.brand}</h1>
+        <h1><Hint info={b.hint}>{b.brand}</Hint></h1>
         <p>{b.country ?? ""}{b.alias ? ` · також ${b.alias}` : ""} · моделей з 1990 року: {nf(b.models)} · з характеристиками в каталозі: {nf(b.models_with_specs)} · модифікацій: {nf(b.modifications)}</p>
       </div>
       {[["Випускаються зараз", now], ["Зняті з виробництва", past]].map(([title, list]) => (list as ModelRow[]).length > 0 && (
