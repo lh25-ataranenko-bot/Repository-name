@@ -33,6 +33,7 @@ export default async function Brand({ params }: { params: Params }) {
         </section>
       ))}
       <p className="small muted">Роки випуску — для всієї модельної лінійки й орієнтовні; назви звірено з Wikidata. Помітили помилку — напишіть нам.</p>
+      {b.logo_monogram && <p className="small muted">Значок з ініціалами — не логотип виробника: його емблеми у вільному доступі поки немає.</p>}
     </div>
   );
 }

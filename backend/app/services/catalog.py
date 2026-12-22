@@ -47,12 +47,17 @@ def to_dict(m: Modification) -> Car:
 _ART = Path(__file__).resolve().parent.parent / "static" / "art"
 
 
-@lru_cache(maxsize=2)
+@lru_cache(maxsize=4)
 def brand_logos(name: str = "logos.json") -> dict[str, str]:
     """Make → emblem file under /api/art/logos (scripts/art/build_logos.py); makes without one are absent.
     logos-dark.json lists the light versions of dark emblems, for the dark theme."""
     f = _ART / name
     return json.loads(f.read_text()) if f.exists() else {}
+
+
+def logo_sources() -> dict[str, dict[str, str]]:
+    """Emblems added by scripts/art/extra_logos.py: brand → {source, file, licence, url} or {source: "monogram"}."""
+    return brand_logos("logos-sources.json")  # type: ignore[return-value]
 
 
 # Kinds of hybrid. Read from the modification's name, gearbox and battery, since the catalogue has no field for it:

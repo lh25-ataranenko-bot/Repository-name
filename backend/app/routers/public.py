@@ -14,7 +14,7 @@ from ..services import assistant, auction, customs, delivery, fx, listing, vin
 from ..services.calc import Credit, Env, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
-from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, blend_owner_reliability, brand_logos, comparison_table, load_cars, unit, with_scores
+from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, blend_owner_reliability, brand_logos, comparison_table, logo_sources, load_cars, unit, with_scores
 from ..models import Brand, CarModel
 from ..services.names import NameIndex
 from ..services.query_parser import parse_query
@@ -339,6 +339,8 @@ def brands(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
             r["models_with_specs"] = len(with_specs.get(r["brand"], ()))
             r["logo"] = f"/api/art/logos/{logos[r['brand']]}" if r["brand"] in logos else None
             r["logo_dark"] = f"/api/art/logos/{dark[r['brand']]}" if r["brand"] in dark else None
+            # a monogram stands in where no public-domain emblem exists; say so rather than pass it off as the logo
+            r["logo_monogram"] = logo_sources().get(r["brand"], {}).get("source") == "monogram"
         return sorted(out.values(), key=lambda r: r["brand"].casefold())
     return catalog_cache.get(("brands",), build)
 
