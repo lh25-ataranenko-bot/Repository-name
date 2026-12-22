@@ -1,5 +1,6 @@
 "use client";
 
+import { CompareLabel } from "@/components/CompareLabel";
 import { BudgetField } from "@/components/BudgetField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -106,7 +107,7 @@ function Rating() {
                     <ul className="reasons">{r.reasons.map((x) => <li key={x.text} className={x.kind === "plus" ? "" : x.kind}>{x.text}</li>)}</ul>
                     <div className="row" style={{ marginTop: 10 }}>
                       <Link className="btn btn-sm" href={`/cars/${c.slug}`}>Детальніше</Link>
-                      <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}>{compare.includes(c.slug) ? "✓ У порівнянні" : "+ Порівняти"}</button>
+                      <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
                     </div>
                   </div>
                   <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span></div>

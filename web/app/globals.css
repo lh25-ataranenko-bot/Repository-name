@@ -59,7 +59,10 @@ h4{font-size:15px;font-weight:700}
 .row>*,.spread>*{min-width:0;max-width:100%}
 
 /* header */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);transition:transform .25s ease}
+/* phones: slides away while scrolling down (Header.tsx useHideOnScroll) */
+.top.hide{transform:translateY(calc(-100% - env(safe-area-inset-top,0px) - 2px))}
+@media (prefers-reduced-motion:reduce){.top{transition:none}}
 .top .wrap{display:flex;align-items:center;gap:22px;min-height:60px}
 .logo{font-family:var(--f-display);font-weight:800;font-size:21px;letter-spacing:.03em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;flex:none}
 .logo svg{width:28px;height:28px}
@@ -138,6 +141,18 @@ button.chip{cursor:pointer}
 .pill.plain{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
 .nd{color:var(--muted);font-style:italic;font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+/* «У порівнянні»: a white check in a circle on the pressed (accent) button */
+.cmp-on{display:inline-flex;align-items:center;gap:6px}
+.cmp-on svg{width:16px;height:16px;flex:none}
+.cmp-on svg circle{fill:currentColor;opacity:.22}
+.cmp-on svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* a small tinted car instead of a colour square (CarSwatch): the body picture cropped to the car */
+.car-swatch{position:relative;display:inline-block;flex:none;width:38px;height:19px;isolation:isolate;
+  background:var(--img) 50% 54% / 128% auto no-repeat}
+.car-swatch::after{content:"";position:absolute;inset:0;background:var(--c);mix-blend-mode:color;
+  -webkit-mask:var(--img) 50% 54% / 128% auto no-repeat;mask:var(--img) 50% 54% / 128% auto no-repeat}
+.car-swatch::before{content:"";position:absolute;inset:0;background:var(--c);opacity:.35;mix-blend-mode:multiply;
+  -webkit-mask:var(--img) 50% 54% / 128% auto no-repeat;mask:var(--img) 50% 54% / 128% auto no-repeat}
 
 /* hero */
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;align-items:start;padding-block:12px 8px}

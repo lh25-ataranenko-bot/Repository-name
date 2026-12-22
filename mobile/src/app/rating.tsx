@@ -142,7 +142,7 @@ export default function Rating() {
               ))}
               <Row>
                 <Button small title="Детальніше" onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: r.car.slug } })} />
-                <Button small kind={compare.includes(r.car.slug) ? "primary" : "default"} title={compare.includes(r.car.slug) ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(r.car.slug))} />
+                <Button small kind={compare.includes(r.car.slug) ? "primary" : "default"} title={compare.includes(r.car.slug) ? "У порівнянні" : "+ Порівняти"} check={compare.includes(r.car.slug)} onPress={() => toast(toggleCompare(r.car.slug))} />
               </Row>
             </Card>
           ))}

@@ -4,7 +4,7 @@ import {
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { API_BASE } from "@/lib/api";
 import { ART, ART_THEME, carArt, type ArtShape } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
@@ -51,7 +51,7 @@ export function Row({ style, ...p }: ViewProps) {
 }
 
 /* ---------- controls ---------- */
-export function Button({ title, kind = "default", small, style, ...p }: PressableProps & { title: string; kind?: "default" | "primary" | "ghost"; small?: boolean }) {
+export function Button({ title, kind = "default", small, check, style, ...p }: PressableProps & { title: string; kind?: "default" | "primary" | "ghost"; small?: boolean; check?: boolean }) {
   const t = useTheme();
   const bg = kind === "primary" ? t.accent : kind === "ghost" ? "transparent" : t.surface;
   const fg = kind === "primary" ? t.accentInk : kind === "ghost" ? t.muted : t.ink;
@@ -65,7 +65,10 @@ export function Button({ title, kind = "default", small, style, ...p }: Pressabl
         opacity: p.disabled ? 0.45 : pressed ? 0.75 : 1,
       }, style as object]}
     >
-      <Text style={{ color: fg, fontWeight: "600", fontSize: small ? 13 : 14 }}>{title}</Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+        {check && <CheckIcon color={fg} size={small ? 15 : 16} />}
+        <Text style={{ color: fg, fontWeight: "600", fontSize: small ? 13 : 14 }}>{title}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -199,3 +202,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 export const useToast = () => useContext(ToastCtx);
+
+/** A check in a soft circle, as on the site's «У порівнянні» button. */
+export function CheckIcon({ color, size = 16 }: { color: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20">
+      <Circle cx={10} cy={10} r={9} fill={color} opacity={0.22} />
+      <Path d="M5.8 10.4l2.8 2.8 5.6-6" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </Svg>
+  );
+}

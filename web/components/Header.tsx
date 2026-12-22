@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CURRENCIES, MARKETS, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -24,8 +25,9 @@ export function Header() {
   const { compare, user, market, setMarket, currency, setCurrency, fx } = useStore();
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const toolOn = TOOLS.some(([h]) => active(h));
+  const hidden = useHideOnScroll();
   return (
-    <header className={user ? "top signed" : "top"}>
+    <header className={`top${user ? " signed" : ""}${hidden ? " hide" : ""}`}>
       <div className="wrap">
         <Link className="logo" href="/" aria-label="AutoWise — головна">
           <svg viewBox="0 0 32 32" aria-hidden="true">
@@ -90,4 +92,36 @@ export function Header() {
       </div>
     </header>
   );
+}
+
+/**
+ * On phones the header (menu, market, currency, rate) slides away while the page is scrolled down and comes back
+ * after a small scroll up, as in apps, so it does not take a third of the screen. On wider screens it always stays.
+ */
+function useHideOnScroll(): boolean {
+  const [hidden, setHidden] = useState(false);
+  const last = useRef(0), travel = useRef(0);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 720px)");
+    const onScroll = () => {
+      const y = Math.max(0, window.scrollY), d = y - last.current;
+      last.current = y;
+      if (!phone.matches || y < 120) { travel.current = 0; setHidden(false); return; }
+      // count travel in one direction; a direction change starts again, so a jitter does not flip it
+      travel.current = Math.sign(d) === Math.sign(travel.current) ? travel.current + d : d;
+      if (travel.current > 24) setHidden(true);
+      else if (travel.current < -16) setHidden(false);
+    };
+    last.current = window.scrollY;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    phone.addEventListener("change", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); phone.removeEventListener("change", onScroll); };
+  }, []);
+  // a header link or the menu getting keyboard focus brings it back
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => { if ((e.target as Element | null)?.closest?.(".top")) setHidden(false); };
+    document.addEventListener("focusin", onFocus);
+    return () => document.removeEventListener("focusin", onFocus);
+  }, []);
+  return hidden;
 }

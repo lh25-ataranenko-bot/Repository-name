@@ -64,7 +64,7 @@ export default function CarScreen() {
       ) : <View style={{ alignItems: "center" }}><CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} width={300} /></View>}
       <Row>{c.market && <Pill text={`Ринок: ${MARKET_OF[c.market]}`} tone="plain" />}<T v="muted">{c.source ?? "—"} · {c.updated_at ?? "—"}</T></Row>
       <Row>
-        <Button kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />
+        <Button kind={inCmp ? "primary" : "default"} title={inCmp ? "У порівнянні" : "+ Порівняти"} check={inCmp} onPress={() => toast(toggleCompare(c.slug))} />
         <Button title={fav ? "★ В обраному" : "☆ В обране"} onPress={() => { toggleFav(c.slug); toast(fav ? "Прибрано з обраного" : "Додано в обране"); }} />
         <Button title="Розрахувати витрати" onPress={() => {
           // The TCO tab works on the comparison list: put this car first and keep the chosen year.

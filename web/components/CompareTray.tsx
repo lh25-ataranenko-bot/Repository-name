@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { COLORS, nameOf, shortOf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
+import { CarSwatch } from "./CarSwatch";
 
 export function CompareTray() {
   const { compare, toggleCompare } = useStore();
@@ -31,7 +32,7 @@ export function CompareTray() {
         <div className="chips">
           {compare.map((s, i) => (
             <span className="chip" key={s}>
-              <span className="dot" style={{ background: COLORS[i] }} />
+              <CarSwatch body={cars[s]?.body} color={COLORS[i]} />
               {cars[s] ? shortOf(cars[s]) : s}
               <button className="icon-btn btn-sm" onClick={() => toggleCompare(s)} aria-label={`Прибрати ${cars[s] ? nameOf(cars[s]) : s}`}>×</button>
             </span>

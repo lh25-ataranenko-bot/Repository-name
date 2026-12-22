@@ -1,5 +1,6 @@
 "use client";
 
+import { CompareLabel } from "./CompareLabel";
 import Link from "next/link";
 import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, plural, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -52,7 +53,7 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
         <Link className="btn" href={c.for_year ? `/cars/${c.slug}?year=${c.for_year}` : `/cars/${c.slug}`}>Детальніше</Link>
         {/* short labels: two buttons share a narrow card, a longer one would wrap onto two lines */}
         <button className={inCmp ? "btn-primary" : ""} aria-pressed={inCmp} title={inCmp ? "Прибрати з порівняння" : undefined}
-          onClick={() => toggleCompare(c.slug)}>{inCmp ? "✓ Додано" : "+ Порівняти"}</button>
+          onClick={() => toggleCompare(c.slug)}><CompareLabel on={inCmp} short /></button>
       </div>
     </article>
   );

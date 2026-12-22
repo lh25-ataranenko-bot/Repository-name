@@ -42,7 +42,7 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
               <T v="label">утримання на рік, 15 000 км{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
             </>}
           </View>
-          {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "✓ У порівнянні" : "+ Порівняти"} onPress={() => toast(toggleCompare(c.slug))} />}
+          {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "У порівнянні" : "+ Порівняти"} check={inCmp} onPress={() => toast(toggleCompare(c.slug))} />}
         </Row>
       </Card>
     </Pressable>

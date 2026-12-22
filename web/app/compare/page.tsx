@@ -1,5 +1,6 @@
 "use client";
 
+import { CarSwatch } from "@/components/CarSwatch";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -103,7 +104,7 @@ function Compare() {
           <table className="cmp">
             <thead><tr><th>Характеристика</th>{cars.map((c, i) => (
               <th key={c.slug}><div className="colhead">
-                <span className="row" style={{ gap: 6 }}><span className="dot" style={{ background: COLORS[i] }} /><span className="nm">{c.brand} {shortOf(c)}</span></span>
+                <span className="row" style={{ gap: 6 }}><CarSwatch body={c.body} color={COLORS[i]} /><span className="nm">{c.brand} {shortOf(c)}</span></span>
                 {showPrices && c.year_from && c.year_to && (
                   <select aria-label={`Рік випуску ${c.brand} ${shortOf(c)}`} value={c.for_year ?? ""} style={{ width: "auto", padding: "3px 6px", fontSize: 13 }}
                     onChange={(e) => setYear(c.slug, e.target.value ? Number(e.target.value) : null)}>
@@ -139,7 +140,7 @@ function Compare() {
       <section className="split" style={{ marginTop: 36 }}>
         <div className="panel stack">
           <h3>Оцінки за категоріями</h3>
-          <div className="legend">{cars.map((c, i) => <span key={c.slug}><span className="dot" style={{ background: COLORS[i] }} />{shortOf(c)}</span>)}</div>
+          <div className="legend">{cars.map((c, i) => <span key={c.slug}><CarSwatch body={c.body} color={COLORS[i]} />{shortOf(c)}</span>)}</div>
           <ScoreBars series={cars.map((c, i) => ({ color: COLORS[i], scores: c.scores }))} showPrices={showPrices} />
         </div>
         <div className="panel stack">
@@ -151,7 +152,7 @@ function Compare() {
           })()}
           {data.summary.map((s, i) => (
             <div className="stack" style={{ gap: 4 }} key={s.slug}>
-              <div className="row" style={{ gap: 8 }}><span className="dot" style={{ background: COLORS[i] }} /><b>{nameOf(cars[i])}</b><span className="pill plain">{s.score ?? "—"}/100</span></div>
+              <div className="row" style={{ gap: 8 }}><CarSwatch body={cars[i].body} color={COLORS[i]} /><b>{nameOf(cars[i])}</b><span className="pill plain">{s.score ?? "—"}/100</span></div>
               <ul className="reasons" style={{ margin: 0 }}>
                 {s.leads.length > 0 && <li>Найкраще серед обраних: {s.leads.join(", ")}</li>}
                 {s.weak.length > 0 && <li className="minus">Найслабше: {s.weak.join(", ")}</li>}
