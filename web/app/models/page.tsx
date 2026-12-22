@@ -14,7 +14,7 @@ export interface ModelRow {
   bodies: string[]; fuels: string[];
   alias?: string | null; years_note?: string | null; wikidata?: string | null; country?: string | null;
 }
-export interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; modifications: number; logo?: string | null; logo_dark?: string | null; logo_monogram?: boolean }
+export interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; modifications: number; logo?: string | null; logo_dark?: string | null }
 export const modelHref = (brand: string, model: string) => `/models/${encodeURIComponent(brand)}/${encodeURIComponent(model)}`;
 export const brandHref = (brand: string) => `/models/${encodeURIComponent(brand)}`;
 

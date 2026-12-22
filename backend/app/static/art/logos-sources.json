@@ -1,23 +1,23 @@
 {
  "Bogdan": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "DR": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Gordon Murray": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Iran Khodro": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Lightyear": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Lynk & Co": {
   "file": "Lynk & Co 2016 logo.svg",
@@ -26,16 +26,16 @@
   "url": "https://commons.wikimedia.org/wiki/File:Lynk_&_Co_2016_logo.svg"
  },
  "Marussia": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Mobilize": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Moskvich": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Neta": {
   "file": "Hozon Auto logo.png",
@@ -44,8 +44,8 @@
   "url": "https://commons.wikimedia.org/wiki/File:Hozon_Auto_logo.png"
  },
  "Ravon": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Santana": {
   "file": "Santana Motor logo.svg",
@@ -54,11 +54,11 @@
   "url": "https://commons.wikimedia.org/wiki/File:Santana_Motor_logo.svg"
  },
  "Tenet": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  },
  "Togg": {
-  "note": "Не логотип виробника: значок з ініціалами, доки немає вільної емблеми",
-  "source": "monogram"
+  "file": "scripts/art/sources/brand-emblems.jpg",
+  "source": "supplied by the project owner"
  }
 }

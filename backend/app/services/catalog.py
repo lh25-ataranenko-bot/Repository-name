@@ -55,11 +55,6 @@ def brand_logos(name: str = "logos.json") -> dict[str, str]:
     return json.loads(f.read_text()) if f.exists() else {}
 
 
-def logo_sources() -> dict[str, dict[str, str]]:
-    """Emblems added by scripts/art/extra_logos.py: brand → {source, file, licence, url} or {source: "monogram"}."""
-    return brand_logos("logos-sources.json")  # type: ignore[return-value]
-
-
 # Kinds of hybrid. Read from the modification's name, gearbox and battery, since the catalogue has no field for it:
 # mild (48 V and similar: the engine always drives), full parallel (an electric motor inside a normal automatic,
 # DSG/DCT), full series-parallel (power-split or e-CVT: Toyota, Lexus, Ford, Honda e:HEV, Nissan e-Power),
