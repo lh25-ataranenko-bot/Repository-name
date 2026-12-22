@@ -109,14 +109,18 @@ export default function CarScreen() {
         );
       })()}
       <Card><T v="h3">Оцінки</T><ScoreBars series={[c.scores]} /></Card>
-      {section("Двигун і трансмісія", [["Двигун", c.explain?.engine?.title ?? FUEL[c.fuel], c.explain?.engine], ["Код двигуна", c.engine_code ?? ND, c.explain?.engine], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND, c.explain?.transmission], ["Привід", DRIVE[c.drive] ?? ND]])}
+      {section("Двигун і трансмісія", [["Двигун", c.explain?.engine?.title ?? FUEL[c.fuel], c.explain?.engine], ["Код двигуна", c.engine_code ?? ND, c.explain?.engine], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND, c.explain?.transmission], ["Привід", DRIVE[c.drive] ?? ND, c.explain?.drive]])}
       {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
       {section("Кузов і габарити", [["Кузов", BODY[c.body] ?? ND, c.explain?.body], ["Покоління", c.generation, c.explain?.generation], ["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
       {section("Безпека й ринок", [["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year}${c.ncap_reference ? ", довідково" : ""})` : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? `${c.estimated?.includes("maint_per_year") ? "≈ " : ""}${usd(c.maint_per_year)}` : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]])}
       {c.assists.length > 0 && (
         <Card>
           <T v="h3">Асистенти водія</T>
-          <Row>{c.assists.map((a) => <Pill key={a} text={ASSIST[a] ?? a} tone="plain" />)}</Row>
+          <Row>{c.assists.map((a) => (
+            <View key={a} style={{ backgroundColor: t.surface2, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: t.line }}>
+              <Hint info={c.explain?.assists?.[a]} text={ASSIST[a] ?? a} />
+            </View>
+          ))}</Row>
         </Card>
       )}
       {family && family.generations_list.reduce((n, g) => n + g.modifications.length, 0) > 1 && (

@@ -7,7 +7,7 @@ import type { Explain, HintInfo } from "@/lib/types";
 /** A term (gearbox, engine, body, generation code) the reader can tap to get a short plain-language explanation.
  *  Either `info` is given, or `slug` + `kind` load it from the API when first opened. */
 export function Hint({ info, slug, kind, children, className }: {
-  info?: HintInfo | null; slug?: string; kind?: keyof Explain; children: React.ReactNode; className?: string;
+  info?: HintInfo | null; slug?: string; kind?: Exclude<keyof Explain, "assists">; children: React.ReactNode; className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<HintInfo | null | undefined>(info);
@@ -40,7 +40,9 @@ export function Hint({ info, slug, kind, children, className }: {
       setOpen(false);
       if (e.type === "keydown") btn.current?.focus();
     };
-    const away = () => setOpen(false);
+    // a scroll still running from the tap itself (smooth scrolling, momentum) must not close the hint it opened
+    const opened = Date.now();
+    const away = () => { if (Date.now() - opened > 400) setOpen(false); };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
     window.addEventListener("scroll", away, true);

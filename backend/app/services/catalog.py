@@ -252,7 +252,7 @@ def fmt_num(v: float, digits: int) -> str:
 PRICE_ROWS = {"Рік, для якого ціна", "Ціна, $", "Володіння 5 років, $"}
 
 
-HINT_ROWS = {"Покоління": "generation", "Кузов": "body", "Код двигуна": "engine", "Паливо": "engine", "КПП": "transmission"}
+HINT_ROWS = {"Покоління": "generation", "Кузов": "body", "Код двигуна": "engine", "Паливо": "engine", "КПП": "transmission", "Привід": "drive"}
 
 
 def comparison_table(cars: list[Car]) -> list[dict[str, Any]]:

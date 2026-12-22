@@ -4,7 +4,7 @@ from app.services.explain import explain_all, explain_engine, explain_generation
 
 def car(**kw):
     base = {"brand": "Toyota", "model": "Camry", "generation": "XV70", "name": "2.5 АКП-8", "body": "sedan", "fuel": "petrol",
-            "engine_code": "A25A-FKS", "transmission": "АКП-8", "trans_type": "auto"}
+            "engine_code": "A25A-FKS", "transmission": "АКП-8", "trans_type": "auto", "drive": "FWD", "assists": ["AEB"]}
     return {**base, **kw}
 
 
@@ -56,3 +56,12 @@ def test_hints_in_the_api(client):
     assert rows["КПП"]["hints"][1]["title"].startswith("Редуктор")
     assert rows["Кузов"]["hints"][0]["title"] == "Седан"
     assert "hints" not in rows["Потужність, к.с."]
+
+
+def test_drive_and_assists():
+    from app.services.explain import explain_drive
+    assert explain_drive(car(drive="FWD"))["title"] == "Передній привід"
+    assert explain_drive(car(drive="AWD", brand="Audi", name="2.0 TFSI quattro"))["facts"] == ["quattro — так Audi називає свій повний привід."]
+    assert "по одному на кожну вісь" in explain_drive(car(drive="AWD", fuel="electric", name="Long Range"))["facts"][0]
+    e = explain_all(car(drive="RWD", assists=["AEB", "ACC", "XYZ"]))
+    assert e["drive"]["title"] == "Задній привід" and list(e["assists"]) == ["AEB", "ACC"]

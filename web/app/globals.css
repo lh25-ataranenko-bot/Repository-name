@@ -548,7 +548,7 @@ nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
 /* plain-language hints: a term the reader taps to learn what it means (components/Hint.tsx) */
 .hint-term{font:inherit;color:inherit;cursor:pointer;margin:0;min-height:0;text-align:inherit;letter-spacing:inherit;
   text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px;text-decoration-thickness:1px}
-.hint-term:not(.car-id-gen){background:none;border:0;padding:0;border-radius:0}
+.hint-term:not(.car-id-gen):not(.chip){background:none;border:0;padding:0;border-radius:0}
 .hint-term:not(.car-id-gen)::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;
   border:1px solid var(--line);font:600 9.5px/1 var(--f-mono);color:var(--muted);vertical-align:1px;text-decoration:none}
 .hint-term:hover,.hint-term[aria-expanded="true"]{text-decoration-color:var(--accent)}
@@ -568,3 +568,5 @@ td.n .hint-term{white-space:normal;text-align:right}
 @keyframes hint-in{from{opacity:0;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.hint-pop{animation:none}}
 @media (max-width:600px){.spec-grid td.n{white-space:normal}}
+.hint-term.chip{font-size:13px;font-weight:500;text-decoration:none;cursor:pointer}
+.hint-term.chip:hover,.hint-term.chip[aria-expanded="true"]{border-color:var(--accent)}
