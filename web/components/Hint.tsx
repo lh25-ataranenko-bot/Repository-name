@@ -59,7 +59,7 @@ export function Hint({ info, slug, kind, children, className }: {
   return (
     <>
       <button ref={btn} type="button" className={`hint-term${className ? " " + className : ""}`} aria-expanded={open} aria-controls={open ? id : undefined}
-        title="Що це означає?" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }}>
+        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }}>
         {children}
       </button>
       {open && (

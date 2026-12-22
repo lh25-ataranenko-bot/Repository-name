@@ -15,21 +15,32 @@ export function Hint({ info, text, style, v = "small" }: { info?: HintInfo | nul
   return (
     <>
       <T v={v} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityHint="Показує пояснення"
-        style={[style, { textDecorationLine: "underline", textDecorationStyle: "dotted", textDecorationColor: t.muted }]}>
-        {text} <T v={v} style={{ color: t.accent, fontWeight: "700" }}>ⓘ</T>
+        suppressHighlighting={false} style={[style, { color: t.accent }]}>
+        {text}
       </T>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,.35)", justifyContent: "flex-end" }} onPress={() => setOpen(false)} accessibilityLabel="Закрити">
           <Pressable onPress={() => null} style={{ backgroundColor: t.surface, borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: "75%", paddingBottom: insets.bottom + 12 }}>
-            <ScrollView contentContainerStyle={{ padding: 18, gap: 8 }}>
-              <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 8 }}>
+            <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: t.line, marginTop: 8 }} />
+            <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 12, gap: 10 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: t.line }}>
+                <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: t.accent }} />
                 <T v="h3" style={{ flex: 1 }}>{info.title}</T>
                 <Pressable onPress={() => setOpen(false)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Закрити">
                   <T style={{ fontSize: 22, color: t.muted }}>×</T>
                 </Pressable>
               </View>
               <T>{info.text}</T>
-              {info.facts.map((f) => <T key={f} v="muted">• {f}</T>)}
+              {info.facts.length > 0 && (
+                <View style={{ gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: t.line, borderStyle: "dashed" }}>
+                  {info.facts.map((f) => (
+                    <View key={f} style={{ flexDirection: "row", gap: 9 }}>
+                      <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: t.accent, opacity: 0.65, marginTop: 8 }} />
+                      <T v="muted" style={{ flex: 1 }}>{f}</T>
+                    </View>
+                  ))}
+                </View>
+              )}
             </ScrollView>
           </Pressable>
         </Pressable>
