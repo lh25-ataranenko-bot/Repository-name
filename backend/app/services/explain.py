@@ -616,16 +616,18 @@ def explain_brand(brand: str, ctx: dict) -> Hint | None:
     if b.get("alias"):
         parts.append(f"Також відома як {b['alias']}.")
     founded = next((e["value"][:4] for e in w.get("P571", []) if e.get("value")), None)
-    founders = _labels(w.get("P112"), 2)
+    founders = _labels(w.get("P112"), 6)
     if founded or founders:
-        who = f"засновник{'и' if len(founders) > 1 else ''} — {', '.join(founders)}" if founders else ""
+        many = len(founders) > 1 or (founders and founders[0].split()[0] in ("викладачі", "брати", "іспанські"))
+        who = f"засновник{'и' if many else ''} — {', '.join(founders)}" if founders else ""
         parts.append((f"Заснована у {founded} році" + (f"; {who}" if who else "") if founded else _cap(who)) + ".")
     hq = _labels(w.get("P159"), 1)
     if hq:
         parts.append(f"Штаб-квартира — {hq[0]}.")
     owner = _labels(w.get("P749"), 1) or _labels(w.get("P127"), 1)
     if owner and owner[0] != brand:
-        parts.append(f"Належить: {owner[0]}.")
+        status = owner[0].startswith(("самостійна", "державна", "приватн", "сімейна", "компанія"))
+        parts.append(f"{_cap(owner[0])}." if status else f"Належить: {owner[0]}.")
     gone = next((e["value"][:4] for e in w.get("P576", []) if e.get("value")), None)
     if gone:
         parts.append(f"Марку закрито в {gone} році." if w.get("closed_make") else
