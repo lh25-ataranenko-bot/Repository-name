@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+# logos whose wordmark sits inside the badge (Nissan: arc, NISSAN, arc): keep them whole
+WHOLE = {"nissan"}
 ALIAS = {"baic": "baic-motor", "gac": "gac-group", "force": "force-motors", "hindustan": "hindustan-motors", "gta": "spania-gta"}
 
 
@@ -27,8 +29,11 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 
-def emblem(im: Image.Image) -> Image.Image:
+def emblem(im: Image.Image, whole: bool = False) -> Image.Image:
     a = np.asarray(im)[..., 3] > 20
+    if whole:
+        ys, xs = np.where(a)
+        return im.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
     rows = a.any(1)
     gap = max(2, int(len(rows) * 0.02))
     segs, start, last, empty = [], None, 0, 0
@@ -72,7 +77,7 @@ def main(dataset: str, models: str, out: str) -> None:
         f = src / f"{ALIAS.get(s, s)}.png"
         if not f.exists():
             continue
-        im = emblem(Image.open(f).convert("RGBA"))
+        im = emblem(Image.open(f).convert("RGBA"), s in WHOLE)
         im.thumbnail((480, 480), Image.LANCZOS)
         im.save(dst / f"{s}.webp", quality=88, method=6)
         found[b["name"]] = f"{s}.webp"
