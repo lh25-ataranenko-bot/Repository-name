@@ -2,101 +2,147 @@
 
     python3 scripts/wiki_facts.py
 
+Uses the plain Wikibase entity API (wbgetentities, 50 items a request), not the query service: one request
+at a time, a pause between requests, and when Wikimedia answers "too many requests" it waits as long as it
+is asked (or longer after each refusal) and gives up after a few refusals in a row.
+
 Models: the Wikidata item each catalogue model was checked against (models.json "wikidata"): predecessor,
-successor, designer, assembly plants, vehicle class. Brands: the company most of a brand's models name as
-manufacturer, else an automobile-maker item whose English label is the brand's name: founding year, founders,
-parent company, headquarters, dissolution. A handful of queries, paced, with a descriptive User-Agent.
+successor, designer, assembly plants. Brands: the item the models name as brand (P1716), else as
+manufacturer (P176), kept only when its label matches the brand's name: founding date, founders, parent
+company or owner, headquarters, dissolution date.
 """
 
 import collections
 import json
+import re
+import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 SEED = Path(__file__).resolve().parent.parent / "app" / "seed"
-UA = {"User-Agent": "AutoWise-catalogue-build/1.0 (car comparison catalogue; one-off fact import)",
-      "Accept": "application/sparql-results+json"}
+API = "https://commons.wikimedia.org/w/api.php"  # serves Wikidata items through the same Wikibase API
+UA = {"User-Agent": "AutoWise-catalogue-build/1.0 (car comparison catalogue; one-off fact import)"}
+PAUSE = 8
+MODEL_P = ["P1365", "P1366", "P287", "P1071", "P176", "P1716"]
+BRAND_P = ["P571", "P112", "P749", "P127", "P159", "P576"]
 
 
-def sparql(q: str) -> list[dict]:
-    url = "https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"})
-    for attempt in range(4):
+def call(params: dict) -> dict:
+    url = API + "?" + urllib.parse.urlencode({**params, "format": "json", "formatversion": 2, "maxlag": 5})
+    wait = 60
+    for _ in range(5):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
-                out = json.load(r)["results"]["bindings"]
-            time.sleep(3)
-            return out
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                data = json.load(r)
+            if data.get("error", {}).get("code") == "maxlag":
+                print("  server lagging, waiting 30 s", flush=True)
+                time.sleep(30)
+                continue
+            time.sleep(PAUSE)
+            return data
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 503) or attempt == 3:
+            if e.code not in (429, 503):
                 raise
-            wait = int(e.headers.get("retry-after") or 30) + 2
-            print(f"  Wikidata asked to wait {wait} s", flush=True)
+            wait = max(wait, int(e.headers.get("retry-after") or 0))
+            print(f"  refused ({e.code}), waiting {wait} s", flush=True)
             time.sleep(wait)
-    return []
+            wait *= 2
+    sys.exit("Wikimedia keeps refusing; try again later")
 
 
-def val(b: dict, k: str) -> str | None:
-    return b[k]["value"] if k in b else None
-
-
-def qid(uri: str | None) -> str | None:
-    return uri.rsplit("/", 1)[-1] if uri else None
-
-
-LABEL = """OPTIONAL { ?v rdfs:label ?vu FILTER(LANG(?vu) = "uk") } OPTIONAL { ?v rdfs:label ?ve FILTER(LANG(?ve) = "en") }"""
-
-
-def props(items: list[str], plist: list[str]) -> dict[str, dict[str, list]]:
-    out: dict[str, dict[str, list]] = collections.defaultdict(lambda: collections.defaultdict(list))
-    for i in range(0, len(items), 100):
-        print("  items", i, "/", len(items), flush=True)
-        chunk = " ".join("wd:" + q for q in items[i:i + 100])
-        ps = " ".join("wdt:" + p for p in plist)
-        rows = sparql(f"""SELECT ?item ?p ?v ?vu ?ve WHERE {{ VALUES ?item {{ {chunk} }} VALUES ?p {{ {ps} }}
-                          ?item ?p ?v . {LABEL} }}""")
-        for b in rows:
-            p = qid(val(b, "p"))
-            v = val(b, "v")
-            entry = {"q": qid(v) if v and v.startswith("http://www.wikidata.org/entity/") else None,
-                     "uk": val(b, "vu"), "en": val(b, "ve"), "value": None if (v or "").startswith("http") else v}
-            if entry not in out[qid(val(b, "item"))][p]:
-                out[qid(val(b, "item"))][p].append(entry)
+def entities(ids: list[str], props: str) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    ids = sorted(set(ids))
+    for i in range(0, len(ids), 50):
+        print(f"  {props}: {i}/{len(ids)}", flush=True)
+        d = call({"action": "wbgetentities", "ids": "|".join(ids[i:i + 50]), "props": props, "languages": "uk|en"})
+        out.update(d.get("entities", {}))
     return out
+
+
+def claims(e: dict, plist: list[str]) -> dict[str, list[dict]]:
+    """Best-rank values of the properties: {"q": id} for items, {"value": "1937-08-28..."} for dates."""
+    out: dict[str, list[dict]] = {}
+    for p in plist:
+        cs = [c for c in e.get("claims", {}).get(p, []) if c.get("rank") != "deprecated"]
+        if any(c.get("rank") == "preferred" for c in cs):
+            cs = [c for c in cs if c.get("rank") == "preferred"]
+        vals = []
+        for c in cs:
+            dv = c.get("mainsnak", {}).get("datavalue", {})
+            v = dv.get("value")
+            if dv.get("type") == "wikibase-entityid":
+                vals.append({"q": v["id"]})
+            elif dv.get("type") == "time":
+                vals.append({"value": v["time"].lstrip("+")})
+        if vals:
+            out[p] = vals
+    return out
+
+
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def matches(brand: str, labels: dict) -> bool:
+    b = norm(brand)
+    for lv in labels.values():
+        n = norm(lv["value"])
+        if b and (n == b or n.startswith(b + " ") or f" {b} " in f" {n} "):
+            return True
+    return False
 
 
 def main() -> None:
     seed = json.loads((SEED / "models.json").read_text())
     models = [m for m in seed["models"] if m.get("wikidata")]
-    mq = sorted({m["wikidata"] for m in models})
-    mp = props(mq, ["P1365", "P1366", "P287", "P1071", "P279", "P31", "P176"])
-    print("models with facts:", len(mp))
+    me = entities([m["wikidata"] for m in models], "claims")
+    mc = {q: claims(e, MODEL_P) for q, e in me.items()}
+    print("models with an item:", len(mc), flush=True)
 
-    # brand → manufacturer most of its models name
+    # brand: what its models name as brand, else as manufacturer; checked by label below
     votes: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
     for m in models:
-        for e in mp.get(m["wikidata"], {}).get("P176", []):
-            if e["q"]:
-                votes[m["brand"]][e["q"]] += 1
-    brand_q = {b: c.most_common(1)[0][0] for b, c in votes.items()}
-    missing = [b["name"] for b in seed["brands"] if b["name"] not in brand_q]
-    for i in range(0, len(missing), 40):
-        labels = " ".join(json.dumps(n) + "@en" for n in missing[i:i + 40])
-        rows = sparql(f"""SELECT ?l ?item WHERE {{ VALUES ?l {{ {labels} }} ?item rdfs:label ?l .
-                          ?item wdt:P31 ?t . VALUES ?t {{ wd:Q786820 wd:Q431289 wd:Q4830453 wd:Q891723 wd:Q6881511 }} }}""")
-        for b in rows:
-            brand_q.setdefault(val(b, "l"), qid(val(b, "item")))
-    bp = props(sorted(set(brand_q.values())), ["P571", "P112", "P749", "P127", "P159", "P576"])
-    print("brands with an item:", len(brand_q), "of", len(seed["brands"]))
+        c = mc.get(m["wikidata"], {})
+        for p, w in (("P1716", 3), ("P176", 1)):
+            for v in c.get(p, []):
+                votes[m["brand"]][v["q"]] += w
+    cand = {b: [q for q, _ in c.most_common(3)] for b, c in votes.items()}
+    lab = entities([q for qs in cand.values() for q in qs], "labels|claims")
+    brand_q, bc = {}, {}
+    for b, qs in cand.items():
+        q = next((q for q in qs if q in lab and matches(b, lab[q].get("labels", {}))), None)
+        if q:
+            brand_q[b] = q
+            bc[q] = claims(lab[q], BRAND_P)
+    print("brands with an item:", len(brand_q), "of", len(seed["brands"]), flush=True)
+
+    # labels of everything the facts point to
+    refs = {v["q"] for d in list(mc.values()) + list(bc.values()) for p, vs in d.items()
+            if p not in ("P176", "P1716") for v in vs if "q" in v}
+    names = entities(list(refs), "labels")
 
     def slim(d: dict) -> dict:
-        return {p: [{k: v for k, v in e.items() if v} for e in vs] for p, vs in d.items()}
-    out = {"source": "Wikidata (CC0), query.wikidata.org",
-           "brands": {b: {"q": q, **slim(bp.get(q, {}))} for b, q in sorted(brand_q.items())},
-           "models": {f"{m['brand']}|{m['name']}": {"q": m["wikidata"], **slim(mp.get(m["wikidata"], {}))} for m in models}}
+        out = {}
+        for p, vs in d.items():
+            if p in ("P176", "P1716"):
+                continue
+            out[p] = []
+            for v in vs:
+                ls = names.get(v.get("q", ""), {}).get("labels", {})
+                e = {"q": v.get("q"), "uk": ls.get("uk", {}).get("value"), "en": ls.get("en", {}).get("value"), "value": v.get("value")}
+                out[p].append({k: x for k, x in e.items() if x})
+        return out
+    out = {"source": "Wikidata (CC0), wbgetentities",
+           "brands": {b: {"q": q, **slim(bc[q])} for b, q in sorted(brand_q.items())},
+           "models": {f"{m['brand']}|{m['name']}": {"q": m["wikidata"], **slim(mc.get(m["wikidata"], {}))} for m in models}}
     (SEED / "wiki_facts.json").write_text(json.dumps(out, ensure_ascii=False, indent=0, sort_keys=True) + "\n")
+    print("written", SEED / "wiki_facts.json")
 
 
 if __name__ == "__main__":

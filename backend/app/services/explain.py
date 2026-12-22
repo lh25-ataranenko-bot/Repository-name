@@ -499,6 +499,22 @@ def _seed() -> tuple[dict, dict, dict]:
     models = {(x["brand"], x["name"]): x for x in m["models"]}
     f = _SEED / "wiki_facts.json"
     wiki = _json.loads(f.read_text()) if f.exists() else {"brands": {}, "models": {}}
+    hand = _json.loads((_SEED / "brand_facts.json").read_text())
+    for name, h in ((k, v) for k, v in hand.items() if not k.startswith("_")):  # hand-compiled facts fill what Wikidata lacks
+        w = wiki["brands"].setdefault(name, {})
+        if h.get("founded") and not w.get("P571"):
+            w["P571"] = [{"value": str(h["founded"])}]
+        if h.get("founders") and not w.get("P112"):
+            w["P112"] = [{"uk": x} for x in h["founders"]]
+        if h.get("hq") and not w.get("P159"):
+            w["P159"] = [{"uk": h["hq"]}]
+        if h.get("owner") and not (w.get("P749") or w.get("P127")):
+            w["P749"] = [{"uk": h["owner"]}]
+        if h.get("closed") and not w.get("P576"):
+            w["P576"] = [{"value": str(h["closed"])}]
+            w["closed_make"] = True
+        if h.get("note"):
+            w["note"] = h["note"]
     return brands, models, wiki
 
 
@@ -611,7 +627,10 @@ def explain_brand(brand: str, ctx: dict) -> Hint | None:
         parts.append(f"Належить: {owner[0]}.")
     gone = next((e["value"][:4] for e in w.get("P576", []) if e.get("value")), None)
     if gone:
-        parts.append(f"Компанія припинила існування в {gone} році (марка могла перейти іншому власнику).")
+        parts.append(f"Марку закрито в {gone} році." if w.get("closed_make") else
+                     f"Компанія припинила існування в {gone} році (марка могла перейти іншому власнику).")
+    if w.get("note"):
+        parts.append(w["note"])
     ms = [m for (bb, _), m in models.items() if bb == brand]
     cs = ctx["brand"].get(brand, [])
     facts = []
