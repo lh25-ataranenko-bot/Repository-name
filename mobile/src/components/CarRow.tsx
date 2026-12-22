@@ -21,7 +21,7 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
               <T style={{ fontSize: 11.5, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: t.ink }}>{c.brand}</T>
               <T style={{ fontSize: 12.5, fontWeight: "600", color: t.ink }}>· {c.model}</T>
-              <T style={{ fontSize: 10.5, color: t.accent, backgroundColor: t.accentSoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, overflow: "hidden" }}>{c.generation}</T>
+              <T style={{ fontSize: 10.5, letterSpacing: 0.6, color: t.muted, backgroundColor: t.surface2, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" }}>{c.generation}</T>
             </View>
             <T v="h3">{c.name}</T>
             <T v="muted">{years(c)} · {FUEL[c.fuel]} · {c.transmission ?? "—"}</T>

@@ -208,7 +208,7 @@ button.chip{cursor:pointer}
 .car-id-brand{font-family:var(--f-display);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
 .car-id-model{font-size:13px;font-weight:600;color:var(--ink);position:relative;padding-left:9px}
 .car-id-model::before{content:"";position:absolute;left:0;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--muted);opacity:.7}
-.car-id-gen{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;padding:1px 7px;border-radius:999px;color:var(--accent);background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);white-space:nowrap}
+.car-id-gen{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;padding:2px 6px;border-radius:4px;color:var(--muted);background:var(--surface-2);border:0;white-space:nowrap}
 .car h3{font-size:17px}
 .car .sub{font-size:13px;color:var(--muted)}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}
