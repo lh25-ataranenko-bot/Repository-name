@@ -544,3 +544,27 @@ nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
   .cards.compact .car .group-line,.cards.compact .car .car-actions{grid-column:1 / -1}
   .cards.compact .car .car-actions > *{min-height:36px;padding-block:6px}
 }
+
+/* plain-language hints: a term the reader taps to learn what it means (components/Hint.tsx) */
+.hint-term{font:inherit;color:inherit;cursor:pointer;margin:0;min-height:0;text-align:inherit;letter-spacing:inherit;
+  text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px;text-decoration-thickness:1px}
+.hint-term:not(.car-id-gen){background:none;border:0;padding:0;border-radius:0}
+.hint-term:not(.car-id-gen)::after{content:"?";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;
+  border:1px solid var(--line);font:600 9.5px/1 var(--f-mono);color:var(--muted);vertical-align:1px;text-decoration:none}
+.hint-term:hover,.hint-term[aria-expanded="true"]{text-decoration-color:var(--accent)}
+.hint-term:hover::after,.hint-term[aria-expanded="true"]::after{color:var(--accent);border-color:var(--accent)}
+.hint-term.car-id-gen{font-family:var(--f-mono);font-size:10.5px}
+.hint-term:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+td.n .hint-term{white-space:normal;text-align:right}
+.hint-pop{position:fixed;z-index:80;width:min(320px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 14px 36px rgb(0 0 0 / .2);padding:14px 36px 14px 16px;font:400 14px/1.45 var(--f-body);
+  text-align:left;white-space:normal;letter-spacing:normal;animation:hint-in .14s ease-out}
+.hint-pop p{margin:6px 0 0}
+.hint-pop ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.hint-pop li+li{margin-top:5px}
+.hint-title{display:block;font-size:15px;line-height:1.3}
+.hint-close{position:absolute;top:6px;right:6px;width:28px;height:28px;min-height:0;padding:0;border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer}
+.hint-close:hover{color:var(--ink)}
+@keyframes hint-in{from{opacity:0;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hint-pop{animation:none}}
+@media (max-width:600px){.spec-grid td.n{white-space:normal}}

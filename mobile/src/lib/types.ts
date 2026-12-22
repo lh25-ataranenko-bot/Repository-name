@@ -5,6 +5,7 @@ export type Scores = Record<CategoryKey, number | null>;
 export interface Issue { part: string; frequency: "часто" | "іноді" | "рідко"; cost: number }
 
 export interface Car {
+  explain?: Explain;
   /** with ?group=true: how many versions of this generation the row stands for, and a few of their names */
   group_count?: number;
   group_others?: string[];
@@ -108,7 +109,10 @@ export interface Meta {
 
 export interface Env { petrol: number; diesel: number; kwh: number; rate: number; km: number; years: number; other: number; h2?: number; kasko?: boolean }
 
-export interface CompareRow { label: string; values: (string | null)[]; best: number[]; same: boolean }
+export interface CompareRow { label: string; values: (string | null)[]; best: number[]; same: boolean; hints?: (HintInfo | null)[] }
+/** a plain-language explanation of a term (backend services/explain.py) */
+export interface HintInfo { title: string; text: string; facts: string[]; label: string | null }
+export interface Explain { transmission: HintInfo | null; engine: HintInfo | null; generation: HintInfo | null; body: HintInfo | null }
 export interface CompareResult {
   cars: Car[];
   table: { group: string; rows: CompareRow[] }[];

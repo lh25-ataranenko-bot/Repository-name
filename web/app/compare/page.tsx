@@ -2,6 +2,7 @@
 
 import { CarSwatch } from "@/components/CarSwatch";
 import Link from "next/link";
+import { Hint } from "@/components/Hint";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CarPicker } from "@/components/CarPicker";
@@ -127,7 +128,7 @@ function Compare() {
                   <tr className="grp" key={g.group}><th colSpan={cars.length + 1}>{g.group}</th></tr>,
                   ...rows.map((r) => (
                     <tr key={g.group + r.label}><th scope="row">{r.label}</th>
-                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v ?? <span className="nd">Немає даних</span>}</td>)}</tr>
+                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v == null ? <span className="nd">Немає даних</span> : r.hints?.[i] ? <Hint info={r.hints[i]}>{v}</Hint> : v}</td>)}</tr>
                   )),
                 ];
               })}

@@ -16,6 +16,7 @@ from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
 from ..services.catalog import ASSIST, BODY, DRIVE, FUEL, STATUS, TRANS, blend_owner_reliability, brand_logos, comparison_table, load_cars, unit, with_scores
 from ..models import Brand, CarModel
+from ..services.explain import explain_all
 from ..services.names import NameIndex
 from ..services.query_parser import parse_query
 from ..services.scoring import CATEGORIES, PRESETS, categories, explain, passes, weighted
@@ -457,7 +458,14 @@ def get_car(slug: str, db: Session = Depends(get_db),
         car.update(for_year=year, price_for_year=price_for_year(car, year))
         if car["price_for_year"] is not None:
             car["tco_defaults"] = default_inputs({**car, "price": car["price_for_year"]})
+    car["explain"] = explain_all(car)
     return car
+
+
+@router.get("/cars/{slug}/explain")
+def car_explain(slug: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Plain-language hints on the gearbox, engine, body and generation code (for cards and lists)."""
+    return explain_all(pick(db, [slug])[0])
 
 
 # Body types a buyer weighs against each other: a sedan and a liftback compete, a van and a sedan do not.

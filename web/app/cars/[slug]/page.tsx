@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Hint } from "@/components/Hint";
 import { notFound } from "next/navigation";
 import { ScoreBars } from "@/components/ScoreBars";
 import { Gallery } from "@/components/Gallery";
@@ -87,9 +88,9 @@ export default async function CarPage({ params, searchParams }: {
         return p && c.depreciation != null && y ? <Residual price={p} dep={c.depreciation} buyYear={thisYear()} carYear={y} /> : null;
       })()}
       <div className="panel spec-grid">
-        <Section title="Двигун і трансмісія" rows={[["Код двигуна", c.engine_code ?? ND], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND], ["Привід", DRIVE[c.drive]]]} />
+        <Section title="Двигун і трансмісія" rows={[["Двигун", c.explain?.engine ? <Hint info={c.explain.engine}>{c.explain.engine.title}</Hint> : FUEL[c.fuel]], ["Код двигуна", c.engine_code ? <Hint info={c.explain?.engine}>{c.engine_code}</Hint> : ND], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ? <Hint info={c.explain?.transmission}>{c.transmission}</Hint> : ND], ["Привід", DRIVE[c.drive]]]} />
         <Section title="Динаміка й економічність" rows={[["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : undefined)], ["Запас ходу (реальний)", v(c.range_km, "км")]]} />
-        <Section title="Габарити" rows={[["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? <>≈ {nf(c.weight)} кг <span className="small muted">оцінка {c.weight_basis}</span></> : v(c.weight, "кг")]]} />
+        <Section title="Кузов і габарити" rows={[["Кузов", <Hint info={c.explain?.body}>{BODY[c.body]}</Hint>], ["Покоління", <Hint info={c.explain?.generation}>{c.generation}</Hint>], ["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? <>≈ {nf(c.weight)} кг <span className="small muted">оцінка {c.weight_basis}</span></> : v(c.weight, "кг")]]} />
         <Section title="Безпека й ринок" rows={[["Euro NCAP", c.ncap != null ? <>{`${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year})`}{" "}
           {c.ncap_source?.startsWith("https://") ? <a className="small" href={c.ncap_source} target="_blank" rel="noopener noreferrer">euroncap.com</a>
             : c.ncap_reference ? <span className="small muted">довідково, не з офіційного джерела</span> : null}</> : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? (c.estimated?.includes("maint_per_year") ? <>≈ <Money v={c.maint_per_year} /> <span className="small muted">оцінка за класом</span></> : <Money v={c.maint_per_year} />) : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]]} />

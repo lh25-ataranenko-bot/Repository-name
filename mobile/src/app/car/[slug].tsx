@@ -6,9 +6,10 @@ import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, CarArt, T, u
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
-import type { Car, CarPhoto, Nhtsa } from "@/lib/types";
+import type { Car, CarPhoto, HintInfo, Nhtsa } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 import { Reviews } from "@/components/Reviews";
+import { Hint } from "@/components/Hint";
 
 export default function CarScreen() {
   const { slug, year: yearParam } = useLocalSearchParams<{ slug: string; year?: string }>();
@@ -25,13 +26,13 @@ export default function CarScreen() {
   if (!c) return <Screen><Loading error={error} /></Screen>;
   const ND = "Немає даних";
   const v = (x: number | null, u = "", d = 0) => (x != null ? `${nf(x, d)}${u ? " " + u : ""}` : ND);
-  const section = (title: string, rows: [string, string][]) => (
+  const section = (title: string, rows: ([string, string] | [string, string, HintInfo | null | undefined])[]) => (
     <Card>
       <T v="h3">{title}</T>
-      {rows.map(([k, val]) => (
+      {rows.map(([k, val, hint]) => (
         <Row key={k} style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
           <T v="muted" style={{ flex: 1 }}>{k}</T>
-          <T v="small" style={{ fontWeight: "600", color: val === "Немає даних" ? t.muted : t.ink, textAlign: "right", flexShrink: 1 }}>{val}</T>
+          <Hint info={val === ND ? null : hint} text={val} style={{ fontWeight: "600", color: val === "Немає даних" ? t.muted : t.ink, textAlign: "right", flexShrink: 1 }} />
         </Row>
       ))}
     </Card>
@@ -108,9 +109,9 @@ export default function CarScreen() {
         );
       })()}
       <Card><T v="h3">Оцінки</T><ScoreBars series={[c.scores]} /></Card>
-      {section("Двигун і трансмісія", [["Код двигуна", c.engine_code ?? ND], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND], ["Привід", DRIVE[c.drive] ?? ND]])}
+      {section("Двигун і трансмісія", [["Двигун", c.explain?.engine?.title ?? FUEL[c.fuel], c.explain?.engine], ["Код двигуна", c.engine_code ?? ND, c.explain?.engine], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND, c.explain?.transmission], ["Привід", DRIVE[c.drive] ?? ND]])}
       {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
-      {section("Габарити", [["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
+      {section("Кузов і габарити", [["Кузов", BODY[c.body] ?? ND, c.explain?.body], ["Покоління", c.generation, c.explain?.generation], ["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
       {section("Безпека й ринок", [["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year}${c.ncap_reference ? ", довідково" : ""})` : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? `${c.estimated?.includes("maint_per_year") ? "≈ " : ""}${usd(c.maint_per_year)}` : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]])}
       {c.assists.length > 0 && (
         <Card>

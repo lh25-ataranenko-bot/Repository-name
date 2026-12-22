@@ -1,0 +1,76 @@
+"use client";
+
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { api } from "@/lib/api";
+import type { Explain, HintInfo } from "@/lib/types";
+
+/** A term (gearbox, engine, body, generation code) the reader can tap to get a short plain-language explanation.
+ *  Either `info` is given, or `slug` + `kind` load it from the API when first opened. */
+export function Hint({ info, slug, kind, children, className }: {
+  info?: HintInfo | null; slug?: string; kind?: keyof Explain; children: React.ReactNode; className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<HintInfo | null | undefined>(info);
+  const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
+  const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  useEffect(() => setData(info), [info]);
+  useEffect(() => {
+    if (!open || data !== undefined || !slug || !kind) return;
+    api<Explain>(`/api/cars/${encodeURIComponent(slug)}/explain`).then((e) => setData(e[kind] ?? null)).catch(() => setData(null));
+  }, [open, data, slug, kind]);
+
+  // fixed position next to the term, so a scrolling table or a card's overflow does not clip it
+  useLayoutEffect(() => {
+    if (!open || !btn.current) return;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const r = btn.current.getBoundingClientRect(), w = Math.min(320, vw - 24);
+    const h = pop.current?.offsetHeight ?? 200;
+    // below the term if it fits, else above, else as low as it fits on screen
+    const top = r.bottom + 8 + h <= vh - 12 ? r.bottom + 8 : r.top - 8 - h >= 12 ? r.top - 8 - h : Math.max(12, vh - h - 12);
+    setPos({ left: Math.max(12, Math.min(r.left, vw - w - 12)), top, up: top < r.top });
+  }, [open, data]);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: Event) => {
+      if (e.type === "keydown" && (e as KeyboardEvent).key !== "Escape") return;
+      if (e.type === "mousedown" && (pop.current?.contains(e.target as Node) || btn.current?.contains(e.target as Node))) return;
+      setOpen(false);
+      if (e.type === "keydown") btn.current?.focus();
+    };
+    const away = () => setOpen(false);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    window.addEventListener("scroll", away, true);
+    window.addEventListener("resize", away);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+      window.removeEventListener("scroll", away, true);
+      window.removeEventListener("resize", away);
+    };
+  }, [open]);
+
+  if (info === null && !slug) return <>{children}</>;
+  return (
+    <>
+      <button ref={btn} type="button" className={`hint-term${className ? " " + className : ""}`} aria-expanded={open} aria-controls={open ? id : undefined}
+        title="Що це означає?" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setOpen((o) => !o); }}>
+        {children}
+      </button>
+      {open && (
+        <div ref={pop} id={id} role="dialog" aria-label={data?.title ?? "Пояснення"} className="hint-pop"
+          style={pos ? { left: pos.left, top: pos.top } : { visibility: "hidden", left: 0, top: 0 }}>
+          {data === undefined ? <p className="small muted">Завантаження…</p> : data === null ? <p className="small muted">Пояснення поки немає.</p> : <>
+            <b className="hint-title">{data.title}</b>
+            <p>{data.text}</p>
+            {data.facts.length > 0 && <ul>{data.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
+          </>}
+          <button type="button" className="hint-close" aria-label="Закрити" onClick={() => { setOpen(false); btn.current?.focus(); }}>×</button>
+        </div>
+      )}
+    </>
+  );
+}

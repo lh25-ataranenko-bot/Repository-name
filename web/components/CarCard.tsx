@@ -6,6 +6,7 @@ import { BODY, DRIVE, FUEL, MARKET_OF, amountUnit, isEV, usd, nf, plural, years 
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 import { CarArt } from "./CarArt";
+import { Hint } from "./Hint";
 
 /** a missing figure: a quiet dash, so it does not shout louder than the real numbers next to it */
 export const ND = <span className="nd" title="Немає даних"><span aria-hidden="true">—</span><span className="sr-only">Немає даних</span></span>;
@@ -30,7 +31,7 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
             <span className="car-id-model" title={c.model}>{c.model}</span>
           </span>
           <span className="car-id-sub">
-            <span className="car-id-gen" title={`Покоління: ${c.generation}`}>{c.generation}</span>
+            <Hint className="car-id-gen" slug={c.slug} kind="generation">{c.generation}</Hint>
             {c.market && <span className={`mkt mkt-${c.market}`}>{MARKET_OF[c.market]}</span>}
           </span>
         </div>
