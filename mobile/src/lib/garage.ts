@@ -89,7 +89,7 @@ export function useGarage(userId: number | undefined) {
           if (isOffline(e)) break;
           // The server refused it (car deleted, invalid value): it will never succeed, so drop it and say so.
           if (e instanceof ApiError && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429) {
-            dropped.push(`${p.payload.date}, ${p.payload.cost_uah} грн: ${(e as Error).message}`);
+            dropped.push(`${p.payload.date}, ${p.payload.cost_uah} грн: ${(e as Error).message}`);
           } else {
             break;
           }

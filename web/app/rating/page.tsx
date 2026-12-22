@@ -100,7 +100,7 @@ function Rating() {
                   <div style={{ minWidth: 0 }}>
                     <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>
                     <h3>{c.brand} {c.model} {c.name}</h3>
-                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
+                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
                     <div className="mini">{CATS.map(([k, l]) => (
                       <div key={k} title={`${l}: ${c.scores[k] ?? "немає даних"}`}><span>{l}</span><div className="bar"><i style={{ width: `${c.scores[k] ?? 0}%`, opacity: w && w[k] === 0 ? 0.35 : 1 }} /></div></div>
                     ))}</div>

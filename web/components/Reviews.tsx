@@ -72,7 +72,7 @@ export function Reviews({ slug, years }: { slug: string; years: number[] }) {
       {data?.items.map((r) => (
         <article key={r.id} className="panel panel-tight stack" style={{ gap: 6 }}>
           <div className="spread"><span><b className="stars">{stars(r.rating)}</b> <b>{r.author}</b></span>
-            <span className="small muted">{[r.car_year && `авто ${r.car_year} р.`, r.owned_years != null && `володіє ${nf(r.owned_years, r.owned_years % 1 ? 1 : 0)} р.`, r.mileage_km != null && `пробіг ${nf(r.mileage_km)} км`, r.reliability && `надійність ${r.reliability}/5`].filter(Boolean).join(" · ")}</span></div>
+            <span className="small muted">{[r.car_year && `авто ${r.car_year} р.`, r.owned_years != null && `володіє ${nf(r.owned_years, r.owned_years % 1 ? 1 : 0)} р.`, r.mileage_km != null && `пробіг ${nf(r.mileage_km)} км`, r.reliability && `надійність ${r.reliability}/5`].filter(Boolean).join(" · ")}</span></div>
           {r.pros && <p><span className="pill good">Плюси</span> {r.pros}</p>}
           {r.cons && <p><span className="pill bad">Мінуси</span> {r.cons}</p>}
         </article>

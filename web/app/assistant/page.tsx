@@ -8,7 +8,7 @@ import type { Car } from "@/lib/types";
 interface Turn { role: "user" | "assistant"; text: string; cars?: Car[]; source?: "ai" | "rules"; notice?: string | null }
 
 const EXAMPLES = [
-  "Сімейний кросовер до 25 000 $ з автоматом. Що надійніше?",
+  "Сімейний кросовер до 25 000 $ з автоматом. Що надійніше?",
   "Порівняй Toyota Camry і Skoda Superb за витратами на 5 років",
   "Який електромобіль найдешевший в утриманні?",
   "Що часто ламається в BMW 320d F30?",

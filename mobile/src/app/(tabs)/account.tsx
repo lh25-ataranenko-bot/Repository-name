@@ -197,16 +197,16 @@ function Garage() {
               {!garage.offline && <Button small kind="ghost" title="Видалити" onPress={async () => { await api(`/api/me/garage/${g.id}`, { method: "DELETE" }); garage.reload(); }} />}
             </Row>
             <Row style={{ justifyContent: "space-between" }}>
-              <View><T v="label">Витрачено</T><T v="h3">{nf(g.total_uah)} грн</T></View>
-              <View><T v="label">Пройдено</T><T v="h3">{nf(g.driven_km)} км</T></View>
-              <View><T v="label">1 км</T><T v="h3">{g.per_km_uah != null ? `${nf(g.per_km_uah, 2)} грн` : "—"}</T></View>
+              <View><T v="label">Витрачено</T><T v="h3">{nf(g.total_uah)} грн</T></View>
+              <View><T v="label">Пройдено</T><T v="h3">{nf(g.driven_km)} км</T></View>
+              <View><T v="label">1 км</T><T v="h3">{g.per_km_uah != null ? `${nf(g.per_km_uah, 2)} грн` : "—"}</T></View>
             </Row>
             {g.service && (
               <Notice tone={g.service.status === "ok" ? "info" : "warn"}>
                 {g.service.status === "overdue" ? "ТО прострочено: " : g.service.status === "soon" ? "Скоро ТО: " : "Наступне ТО: "}
-                {g.service.status === "overdue" ? `мало бути на ${nf(g.service.due_km)} км або до ${new Date(g.service.due_date).toLocaleDateString("uk-UA")}`
-                  : `через ${nf(g.service.km_left)} км або до ${new Date(g.service.due_date).toLocaleDateString("uk-UA")}`}
-                {` (інтервал ${nf(g.service.interval_km)} км / ${g.service.interval_months} міс.)`}
+                {g.service.status === "overdue" ? `мало бути на ${nf(g.service.due_km)} км або до ${new Date(g.service.due_date).toLocaleDateString("uk-UA")}`
+                  : `через ${nf(g.service.km_left)} км або до ${new Date(g.service.due_date).toLocaleDateString("uk-UA")}`}
+                {` (інтервал ${nf(g.service.interval_km)} км / ${g.service.interval_months} міс.)`}
               </Notice>
             )}
             <Row>{Object.entries(TYPES).map(([k, l]) => <Chip key={k} label={l} on={e.type === k} onPress={() => set({ type: k })} />)}</Row>
@@ -214,12 +214,12 @@ function Garage() {
               <Field style={inRow} label="Сума, грн" keyboardType="decimal-pad" value={e.cost} onChangeText={(cost) => set({ cost })} />
               <Field style={inRow} label="Пробіг, км" keyboardType="numeric" placeholder={String(g.current_km)} value={e.km} onChangeText={(v) => set({ km: v })} />
             </Row>
-            <Field label="Примітка" placeholder="45 л, А-95" value={e.note} onChangeText={(note) => set({ note })} />
+            <Field label="Примітка" placeholder="45 л, А-95" value={e.note} onChangeText={(note) => set({ note })} />
             <Button title="Додати запис" onPress={() => addEntry(g)} />
             {[...g.entries].reverse().slice(0, 10).map((x) => (
               <Row key={x.id} style={{ justifyContent: "space-between" }}>
                 <T v="small">{x.date} · {TYPES[x.type]}{x.note ? ` · ${x.note}` : ""}{x.id < 0 ? " · не надіслано" : ""}</T>
-                <T v="small" style={{ fontWeight: "700", color: x.id < 0 ? t.muted : t.ink }}>{nf(x.cost_uah)} грн</T>
+                <T v="small" style={{ fontWeight: "700", color: x.id < 0 ? t.muted : t.ink }}>{nf(x.cost_uah)} грн</T>
               </Row>
             ))}
           </Card>

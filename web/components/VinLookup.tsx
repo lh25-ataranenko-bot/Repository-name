@@ -60,7 +60,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
               : <b>{res.brands.join(" / ") || "Виробник невідомий"}</b>}
             {res.country ? ` · зібрано: ${res.country}` : ""}
             {res.online?.trim ? ` · ${res.online.trim}` : ""}
-            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}
+            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}
             {d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}{d?.body ? ` · ${BODY[d.body] ?? d.body}` : ""}{d?.drive ? ` · ${DRIVE[d.drive]} привід` : ""}
             <span className="muted"> · {SOURCE[res.source] ?? "розшифровано з VIN"}</span>
           </p>
@@ -109,7 +109,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
 }
 
 const engineText = (e: { cc?: number; hp?: number; fuel?: string }) =>
-  [e.cc ? `${(e.cc / 1000).toFixed(1)} л` : "", e.hp ? `${e.hp} к.с.` : "", e.fuel ? FUEL[e.fuel] ?? e.fuel : ""].filter(Boolean).join(", ");
+  [e.cc ? `${(e.cc / 1000).toFixed(1)} л` : "", e.hp ? `${e.hp} к.с.` : "", e.fuel ? FUEL[e.fuel] ?? e.fuel : ""].filter(Boolean).join(", ");
 
 /** Position by position: what the VIN itself says (maker, year, the descriptor tables). */
 function VinDetails({ res }: { res: VinResult }) {

@@ -74,7 +74,7 @@ export default function Check() {
               <Row style={{ justifyContent: "space-between" }}><T v="h2">{data.verdict.title}</T><Pill tone={data.verdict.level} text={`${data.verdict.diff_pct > 0 ? "+" : ""}${nf(data.verdict.diff_pct, 1)} %`} /></Row>
               <T v="small">{data.verdict.text}</T>
               <T v="small">Оцінка ринку: <T v="small" style={{ fontWeight: "800" }}>{usd(data.market.value)}</T> ({usd(data.market.low)}–{usd(data.market.high)})</T>
-              <T v="muted">Очікуваний пробіг: {nf(data.market.expected_km)} км. Поправка за пробіг: {nf(data.market.mileage_adj * 100, 1)} %.</T>
+              <T v="muted">Очікуваний пробіг: {nf(data.market.expected_km)} км. Поправка за пробіг: {nf(data.market.mileage_adj * 100, 1)} %.</T>
             </Card>
           ) : <Notice>{showPrices ? "Немає даних для оцінки ціни цієї модифікації." : "Оцінку ринкової ціни поки не показуємо: надійних даних про ціни вживаних авто в Україні в нас немає. Нижче — чекліст огляду й типові несправності."}</Notice>}
           <Card>

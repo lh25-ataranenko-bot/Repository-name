@@ -23,13 +23,13 @@ export const convert = (n: number, to: Currency = fx.currency) =>
 export const toUsd = (n: number, from: Currency = fx.currency) =>
   from === "UAH" ? n / fx.usd_uah : from === "EUR" ? (n * fx.eur_uah) / fx.usd_uah : n;
 export const curSign = (to: Currency = fx.currency) => (to === "EUR" ? "€" : to === "UAH" ? "₴" : "$");
-/** A price given in US dollars, shown in the chosen currency: $12 300, €10 600 or 512 000 ₴. */
+/** A price given in US dollars, shown in the chosen currency: $12 300, €10 600 or 512 000 ₴. */
 export const usd = (n: number | null | undefined, to: Currency = fx.currency) => {
   if (n == null || !Number.isFinite(n)) return "—";
   const v = convert(n, to);
   const sign = v < 0 ? "−" : "";
   const round = to === "UAH" ? Math.round(Math.abs(v) / 100) * 100 : Math.round(Math.abs(v));
-  return to === "UAH" ? `${sign}${nf(round)} ₴` : `${sign}${to === "EUR" ? "€" : "$"}${nf(round)}`;
+  return to === "UAH" ? `${sign}${nf(round)} ₴` : `${sign}${to === "EUR" ? "€" : "$"}${nf(round)}`;
 };
 
 export const nameOf = (c: Pick<Car, "brand" | "model" | "name">) => `${c.brand} ${c.model} ${c.name}`;
@@ -44,7 +44,7 @@ export const years = (c: Pick<Car, "year_from" | "year_to" | "in_production">) =
 export const isEV = (c: Pick<Car, "fuel">) => c.fuel === "electric";
 // what consumption and the tank are measured in: kWh for EVs, kilograms for hydrogen, litres otherwise
 export const amountUnit = (c: Pick<Car, "fuel">) => (isEV(c) ? "кВт·год" : c.fuel === "hydrogen" ? "кг" : "л");
-export const consUnit = (c: Pick<Car, "fuel">) => `${amountUnit(c)}/100 км`;
+export const consUnit = (c: Pick<Car, "fuel">) => `${amountUnit(c)}/100 км`;
 export const yearsWord = (y: number) => (y === 1 ? "рік" : y < 5 ? "роки" : "років");
 
 export const COLORS_KEYS = ["c1", "c2", "c3", "c4", "c5"] as const;

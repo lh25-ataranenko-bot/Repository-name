@@ -14,7 +14,7 @@ interface Delivery { lines: (Money & { label: string; how: string })[]; total: M
 interface Options { us_regions: { key: string; label: string }[]; ports: { key: string; label: string }[]; eu_countries: { key: string; label: string; km: number }[] }
 
 const KEY: Record<Currency, keyof Money> = { USD: "usd", EUR: "eur", UAH: "uah" };
-const fmt = (m: Money, c: Currency) => (c === "UAH" ? `${nf(m.uah)} ₴` : `${c === "EUR" ? "€" : "$"}${nf(m[KEY[c]])}`);
+const fmt = (m: Money, c: Currency) => (c === "UAH" ? `${nf(m.uah)} ₴` : `${c === "EUR" ? "€" : "$"}${nf(m[KEY[c]])}`);
 const others = (m: Money, c: Currency) => (["USD", "EUR", "UAH"] as Currency[]).filter((x) => x !== c).map((x) => fmt(m, x)).join(" · ");
 
 export default function Customs() {

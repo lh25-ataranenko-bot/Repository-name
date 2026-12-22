@@ -14,7 +14,7 @@ import { useTheme } from "@/lib/theme";
 import type { Car, Facets } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
-const SORTS: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["price", "Ціна"], ["cost", "Економічність"], ["tco", "Володіння 5 р."], ["acc", "Розгін"]];
+const SORTS: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["price", "Ціна"], ["cost", "Економічність"], ["tco", "Володіння 5 р."], ["acc", "Розгін"]];
 // without catalogue prices: no price sort, and "tco" orders by yearly running costs
 const SORTS_NO_PRICE: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["cost", "Економічність"], ["tco", "Утримання на рік"], ["acc", "Розгін"]];
 
@@ -63,7 +63,7 @@ export default function Catalog() {
   if (q) chips.push([`«${q}»`, () => setQ("")]);
   if (brand) chips.push([brand, () => { setBrand(""); setModel(""); }]);
   if (model) chips.push([model, () => setModel("")]);
-  if (yFrom || yTo) chips.push([yFrom && yTo ? (yFrom === yTo ? `${yFrom} р.` : `${yFrom}–${yTo}`) : yFrom ? `від ${yFrom} р.` : `до ${yTo} р.`, () => { setYFrom(null); setYTo(null); }]);
+  if (yFrom || yTo) chips.push([yFrom && yTo ? (yFrom === yTo ? `${yFrom} р.` : `${yFrom}–${yTo}`) : yFrom ? `від ${yFrom} р.` : `до ${yTo} р.`, () => { setYFrom(null); setYTo(null); }]);
   if (fuel !== "any") chips.push([FUEL[fuel], () => { setFuel("any"); setHybridType(""); }]);
   if (fuel === "hybrid" && hybridType) chips.push([HYBRID_TYPES[hybridType].replace(/ \(.*\)$/, ""), () => setHybridType("")]);
   if (body !== "any") chips.push([BODY[body], () => setBody("any")]);

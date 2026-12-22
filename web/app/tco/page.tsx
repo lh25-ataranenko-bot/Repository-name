@@ -16,7 +16,7 @@ const SEG: [keyof TcoNumbers, string, string][] = [
   ["C", "Відсотки за кредитом", "var(--bad)"],
 ];
 const FIELDS: [keyof TcoInputs, string, number][] = [
-  ["price", "Ціна купівлі, {c}", 100], ["cons", "Витрата на 100 км", 0.1], ["maint", "ТО, {c}/рік", 10],
+  ["price", "Ціна купівлі, {c}", 100], ["cons", "Витрата на 100 км", 0.1], ["maint", "ТО, {c}/рік", 10],
   ["repair", "Ремонти, {c}/рік", 10], ["ins", "Страхування, {c}/рік", 10], ["dep_pct", "Знецінення, %/рік", 0.5],
 ];
 const DEFAULT_ENV: Env = { petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
@@ -78,7 +78,7 @@ function Tco() {
           {envField("km", "Пробіг за рік, км", 1000)}{envField("petrol", "Бензин А-95, грн/л", 0.1)}{envField("diesel", "Дизель, грн/л", 0.1)}
           {envField("kwh", "Електроенергія, грн/кВт·год", 0.01)}{envField("h2", "Водень, грн/кг", 10)}{envField("rate", "Курс, грн за $", 0.1)}{envField("other", "Інші витрати, $/рік", 10)}
         </div>
-        <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Ціни на пальне типові для жовтня 2026 р., замініть на свої. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
+        <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Ціни на пальне типові для жовтня 2026 р., замініть на свої. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
         <div className="row" role="group" aria-label="Страхування"><span className="label">Страхування:</span>
           <button className="chip" aria-pressed={!env.kasko && !loanOn} disabled={loanOn} onClick={() => setEnv({ ...env, kasko: false })}>Лише ОСЦПВ</button>
           <button className="chip" aria-pressed={!!env.kasko || loanOn} onClick={() => setEnv({ ...env, kasko: true })}>ОСЦПВ + КАСКО</button></div>
@@ -102,7 +102,7 @@ function Tco() {
             <div className="spread"><h2>Результат</h2><div className="row"><PrintButton />{picker}</div></div>
             {error && <p className="err">{error}</p>}
             {data?.comparison && (
-              <div className="notice info">За {yw} і {nf(env.km)} км на рік найдешевше обійдеться <b>{byName(data.comparison.cheapest)}</b>. Це на <b>{usd(data.comparison.difference)}</b> менше, ніж {byName(data.comparison.most_expensive)}.</div>
+              <div className="notice info">За {yw} і {nf(env.km)} км на рік найдешевше обійдеться <b>{byName(data.comparison.cheapest)}</b>. Це на <b>{usd(data.comparison.difference)}</b> менше, ніж {byName(data.comparison.most_expensive)}.</div>
             )}
             {data && data.results.length === 1 && <div className="notice info">Додайте ще одне авто, щоб побачити фінансову різницю за однакових умов.</div>}
             {data?.results.some((r) => r.estimated?.length) ? <p className="small muted">≈ Для {data.results.filter((r) => r.estimated?.length).map((r) => r.name).join(", ")} ТО й ремонти оцінені за класом авто (ціна й тип пального), бо в каталозі немає даних. Замініть їх своїми витратами в припущеннях.</p> : null}
@@ -155,7 +155,7 @@ function Tco() {
                   <tr><th scope="row">S — ціна перепродажу</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? "−" + usd(r.result.S) : "—"}</td>)}</tr>
                   <tr><th scope="row"><b>TCO, разом</b></th>{data.results.map((r) => <td className="n" key={r.slug}><b>{r.result ? usd(r.result.total) : "—"}</b></td>)}</tr>
                   <tr><th scope="row">На місяць</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? usd(r.result.per_month) : "—"}</td>)}</tr>
-                  <tr><th scope="row">На 1 км</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? <>${nf(r.result.per_km, 2)} <span className="muted small">({nf(r.result.per_km * env.rate, 1)} грн)</span></> : "—"}</td>)}</tr>
+                  <tr><th scope="row">На 1 км</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? <>${nf(r.result.per_km, 2)} <span className="muted small">({nf(r.result.per_km * env.rate, 1)} грн)</span></> : "—"}</td>)}</tr>
                 </tbody>
               </table></div>
             )}
@@ -176,7 +176,7 @@ function Tco() {
                         <option value="">Як у каталозі ({r.year_ref})</option>
                         {r.years.map((y) => <option key={y} value={y}>{y}</option>)}
                       </select>
-                      {r.age != null && <span className="small muted">вік при купівлі: {r.age} р.</span>}
+                      {r.age != null && <span className="small muted">вік при купівлі: {r.age} р.</span>}
                     </td>
                   ))}</tr>
                   {FIELDS.map(([k, label, step]) => {

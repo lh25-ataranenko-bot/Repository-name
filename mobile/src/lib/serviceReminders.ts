@@ -28,7 +28,7 @@ export async function scheduleServiceReminders(cars: GarageCar[]): Promise<void>
         identifier: id,
         content: {
           title: `Скоро ТО: ${g.name}`,
-          body: `Наступне ТО до ${due.toLocaleDateString("uk-UA")} або на ${g.service.due_km.toLocaleString("uk-UA")} км — що настане раніше.`,
+          body: `Наступне ТО до ${due.toLocaleDateString("uk-UA")} або на ${g.service.due_km.toLocaleString("uk-UA")} км — що настане раніше.`,
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: "service" },
       });

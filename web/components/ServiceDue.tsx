@@ -31,11 +31,11 @@ export function ServiceDue({ g, onSaved }: { g: GarageCar; onSaved: () => void }
       <div className="spread">
         <span><span className={`pill ${TONE[s.status][0]}`}>{TONE[s.status][1]}</span>{" "}
           {s.status === "overdue"
-            ? <>наступне ТО мало бути на {nf(s.due_km)} км або до {due}</>
-            : <>через <b>{nf(s.km_left)} км</b> або до <b>{due}</b> ({s.days_left} дн.)</>}</span>
-        <button className="btn-sm btn-ghost" onClick={() => setEdit(!edit)}>Інтервал: {nf(s.interval_km)} км / {s.interval_months} міс.</button>
+            ? <>наступне ТО мало бути на {nf(s.due_km)} км або до {due}</>
+            : <>через <b>{nf(s.km_left)} км</b> або до <b>{due}</b> ({s.days_left} дн.)</>}</span>
+        <button className="btn-sm btn-ghost" onClick={() => setEdit(!edit)}>Інтервал: {nf(s.interval_km)} км / {s.interval_months} міс.</button>
       </div>
-      <span className="small muted">{s.last_km != null ? `Останнє ТО: ${nf(s.last_km)} км, ${new Date(s.last_date!).toLocaleDateString("uk-UA")}` : "ТО ще не записано: рахуємо від пробігу, з яким авто додано в гараж"}</span>
+      <span className="small muted">{s.last_km != null ? `Останнє ТО: ${nf(s.last_km)} км, ${new Date(s.last_date!).toLocaleDateString("uk-UA")}` : "ТО ще не записано: рахуємо від пробігу, з яким авто додано в гараж"}</span>
       {edit && (
         <form className="row" onSubmit={save} style={{ marginTop: 6 }}>
           <label htmlFor={`si-km-${g.id}`}>Кожні</label><input id={`si-km-${g.id}`} type="number" min={1000} max={100000} step={500} value={km} onChange={(e) => setKm(e.target.value)} style={{ width: 110 }} /><span className="small">км або</span>

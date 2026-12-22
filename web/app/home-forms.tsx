@@ -105,7 +105,7 @@ export function QuickPick() {
         <GearFields idPrefix="q" opts={opts} value={gear} onChange={setGear} />
         <div className="field"><label htmlFor="qPurpose">Призначення</label><select id="qPurpose" value={preset} onChange={(e) => choosePurpose(e.target.value)}>{Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
       </div>
-      {clearance && <p className="small muted">Для бездоріжжя: повний привід і кліренс від {clearance} мм (авто без даних про кліренс не відкидаються). <button type="button" className="link-btn" onClick={() => setClearance("")}>Прибрати умову кліренсу</button></p>}
+      {clearance && <p className="small muted">Для бездоріжжя: повний привід і кліренс від {clearance} мм (авто без даних про кліренс не відкидаються). <button type="button" className="link-btn" onClick={() => setClearance("")}>Прибрати умову кліренсу</button></p>}
       <p className="small muted">{count == null ? " " : count ? `Підходить: ${nf(count)} ${plural(count, "модифікація", "модифікації", "модифікацій")}` : `Жодна модифікація не проходить ці умови. ${showPrices ? "Збільште бюджет або послабте фільтри." : "Послабте фільтри."}`}</p>
       <button className="btn-primary" type="submit">Показати рейтинг варіантів</button>
     </form>

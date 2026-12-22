@@ -89,7 +89,7 @@ function Check() {
               {range}
               <div className="spread small"><span>Оцінка ринку: <b>{usd(data.market.value)}</b> (діапазон {usd(data.market.low)}–{usd(data.market.high)})</span>
                 <span><span className="dot" style={{ background: "var(--needle)" }} /> ціна в оголошенні {usd(form.price)}</span></div>
-              <p className="small muted">Очікуваний пробіг для {form.year} р.: {nf(data.market.expected_km)} км. Поправка за пробіг: {data.market.mileage_adj > 0 ? "+" : ""}{nf(data.market.mileage_adj * 100, 1)} %. Базова ціна: {usd(data.car.price)} за {data.car.year_ref} р.</p>
+              <p className="small muted">Очікуваний пробіг для {form.year} р.: {nf(data.market.expected_km)} км. Поправка за пробіг: {data.market.mileage_adj > 0 ? "+" : ""}{nf(data.market.mileage_adj * 100, 1)} %. Базова ціна: {usd(data.car.price)} за {data.car.year_ref} р.</p>
             </div>
           ) : <div className="notice">{showPrices ? "Немає даних для оцінки ціни цієї модифікації." : "Оцінку ринкової ціни поки не показуємо: надійних даних про ціни вживаних авто в Україні в нас немає. Нижче — перевірка VIN, чекліст огляду й типові несправності."}</div>)}
           {data && (

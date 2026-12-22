@@ -106,7 +106,7 @@ function Catalog() {
   if (f.q) chips.push([`«${f.q}»`, { q: "" }]);
   if (f.brand) chips.push([f.brand, { brand: "", model: "" }]);
   if (f.model) chips.push([f.model, { model: "" }]);
-  if (f.year_from || f.year_to) chips.push([f.year_from && f.year_to ? (f.year_from === f.year_to ? `${f.year_from} р.` : `${f.year_from}–${f.year_to}`) : f.year_from ? `від ${f.year_from} р.` : `до ${f.year_to} р.`, { year_from: "", year_to: "" }]);
+  if (f.year_from || f.year_to) chips.push([f.year_from && f.year_to ? (f.year_from === f.year_to ? `${f.year_from} р.` : `${f.year_from}–${f.year_to}`) : f.year_from ? `від ${f.year_from} р.` : `до ${f.year_to} р.`, { year_from: "", year_to: "" }]);
   if (f.body !== "any") chips.push([BODY[f.body] ?? f.body, { body: "any" }]);
   if (f.fuel !== "any") chips.push([FUEL[f.fuel] ?? f.fuel, { fuel: "any", hybrid_type: "" }]);
   if (f.hybrid_type) chips.push([(HYBRID_TYPES[f.hybrid_type] ?? f.hybrid_type).replace(/ \(.*\)$/, ""), { hybrid_type: "" }]);
@@ -174,7 +174,7 @@ function Catalog() {
               <label htmlFor="f-sort">Сортувати</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
                 {([["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші спершу"], ...(showPrices ? [["price", "Ціна: спершу дешевші"]] : []),
-                  ["cost", "Економічність (вартість 100 км)"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["tco", showPrices ? "Вартість володіння" : "Утримання на рік"]] as [string, string][])
+                  ["cost", "Економічність (вартість 100 км)"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["tco", showPrices ? "Вартість володіння" : "Утримання на рік"]] as [string, string][])
                   .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
             </div>

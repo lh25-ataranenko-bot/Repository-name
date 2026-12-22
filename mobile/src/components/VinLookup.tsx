@@ -46,8 +46,8 @@ export function VinLookup({ onPick, autoPick = false, exclude = [], actionLabel 
       {res?.valid && (
         <View style={{ gap: 6 }}>
           <T v="small" style={{ fontWeight: "700" }}>
-            {d ? `${d.brand}${d.model ? " " + d.model : ""}${d.year ? `, ${d.year} р.` : ""}${d.generation ? ` · ${d.generation}` : ""}` : res.brands.join(" / ") || "Виробник невідомий"}
-            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}{d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}
+            {d ? `${d.brand}${d.model ? " " + d.model : ""}${d.year ? `, ${d.year} р.` : ""}${d.generation ? ` · ${d.generation}` : ""}` : res.brands.join(" / ") || "Виробник невідомий"}
+            {d?.displacement ? ` · ${(d.displacement / 1000).toFixed(1)} л` : ""}{d?.hp ? ` · ${d.hp} к.с.` : ""}{d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}
             {d?.body ? ` · ${BODY[d.body] ?? d.body}` : ""}{d?.drive ? ` · ${DRIVE[d.drive]} привід` : ""}
           </T>
           <T v="muted">{res.country ? `Зібрано: ${res.country}. ` : ""}{res.source === "nhtsa" ? "Дані NHTSA (США)." : res.source === "vin_tables" ? "Розшифровано з VIN за таблицями виробника." : "Розшифровано з VIN."}</T>

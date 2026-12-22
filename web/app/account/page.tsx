@@ -162,26 +162,26 @@ function Garage() {
       {!list.length && <div className="empty"><b>Гараж порожній</b><span>Додайте своє авто, щоб вести облік заправок, ТО і ремонтів та бачити реальну вартість кілометра.</span></div>}
       {list.map((g) => (
         <div className="panel stack" key={g.id}>
-          <div className="spread"><div><h3>{g.name}</h3><p className="small muted">{g.modification?.name ?? "—"} · старт {nf(g.start_km)} км</p></div>
+          <div className="spread"><div><h3>{g.name}</h3><p className="small muted">{g.modification?.name ?? "—"} · старт {nf(g.start_km)} км</p></div>
             <button className="btn-sm btn-ghost" onClick={() => remove(g.id)}>Видалити авто</button></div>
           <div className="stats">
-            <div className="stat"><span className="label">Витрачено</span><span className="big-num">{nf(g.total_uah)} грн</span></div>
-            <div className="stat"><span className="label">Пройдено</span><span className="big-num">{nf(g.driven_km)} км</span></div>
-            <div className="stat"><span className="label">Вартість 1 км</span><span className="big-num">{g.per_km_uah != null ? `${nf(g.per_km_uah, 2)} грн` : "—"}</span></div>
-            <div className="stat"><span className="label">Пальне / ТО / ремонт</span><span className="num small">{nf(g.by_type.fuel ?? 0)} / {nf(g.by_type.service ?? 0)} / {nf(g.by_type.repair ?? 0)} грн</span></div>
+            <div className="stat"><span className="label">Витрачено</span><span className="big-num">{nf(g.total_uah)} грн</span></div>
+            <div className="stat"><span className="label">Пройдено</span><span className="big-num">{nf(g.driven_km)} км</span></div>
+            <div className="stat"><span className="label">Вартість 1 км</span><span className="big-num">{g.per_km_uah != null ? `${nf(g.per_km_uah, 2)} грн` : "—"}</span></div>
+            <div className="stat"><span className="label">Пальне / ТО / ремонт</span><span className="num small">{nf(g.by_type.fuel ?? 0)} / {nf(g.by_type.service ?? 0)} / {nf(g.by_type.repair ?? 0)} грн</span></div>
           </div>
           <ServiceDue g={g} onSaved={load} />
           <form className="fields" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); addEntry(g.id, e.currentTarget); e.currentTarget.reset(); }}>
             <div className="field"><label htmlFor={`ge-type-${g.id}`}>Запис</label><select id={`ge-type-${g.id}`} name="type">{Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
             <div className="field"><label htmlFor={`ge-cost-${g.id}`}>Сума, грн</label><input id={`ge-cost-${g.id}`} name="cost" type="number" min={0} step={10} required /></div>
             <div className="field"><label htmlFor={`ge-km-${g.id}`}>Пробіг, км</label><input id={`ge-km-${g.id}`} name="km" type="number" min={0} defaultValue={nf(g.current_km)} /></div>
-            <div className="field"><label htmlFor={`ge-note-${g.id}`}>Примітка</label><input id={`ge-note-${g.id}`} name="note" placeholder="45 л, А-95" /></div>
+            <div className="field"><label htmlFor={`ge-note-${g.id}`}>Примітка</label><input id={`ge-note-${g.id}`} name="note" placeholder="45 л, А-95" /></div>
             <button type="submit">Додати запис</button>
           </form>
           {g.entries.length ? (
             <div className="tbl-wrap"><table>
               <thead><tr><th>Дата</th><th>Тип</th><th className="n">Пробіг</th><th className="n">Сума</th><th>Примітка</th></tr></thead>
-              <tbody>{[...g.entries].reverse().map((e) => <tr key={e.id}><td className="num small">{e.date}</td><td>{TYPES[e.type]}</td><td className="n">{nf(e.km)}</td><td className="n">{nf(e.cost_uah)} грн</td><td className="small">{e.note}</td></tr>)}</tbody>
+              <tbody>{[...g.entries].reverse().map((e) => <tr key={e.id}><td className="num small">{e.date}</td><td>{TYPES[e.type]}</td><td className="n">{nf(e.km)}</td><td className="n">{nf(e.cost_uah)} грн</td><td className="small">{e.note}</td></tr>)}</tbody>
             </table></div>
           ) : <p className="small muted">Записів ще немає. Додайте першу заправку або ТО.</p>}
         </div>

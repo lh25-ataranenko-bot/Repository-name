@@ -87,8 +87,8 @@ export default function Tco() {
           <YearChooser cars={data.results.map((r) => ({ slug: r.slug, name: r.name, year_from: r.years[0] ?? null, year_to: r.years[r.years.length - 1] ?? null, year_ref: r.year_ref }))} />
           {data.results.map((r, i) => (
             <Card key={r.slug}>
-              <T v="h3" style={{ color: seriesColor(t, i) }}>{r.name}{r.year ? ` · ${r.year} р.` : ""}</T>
-              {r.age != null && <T v="muted">Вік при купівлі: {r.age} р.</T>}
+              <T v="h3" style={{ color: seriesColor(t, i) }}>{r.name}{r.year ? ` · ${r.year} р.` : ""}</T>
+              {r.age != null && <T v="muted">Вік при купівлі: {r.age} р.</T>}
               {r.result ? (
                 <>
                   <View style={{ flexDirection: "row", height: 18, borderRadius: 4, overflow: "hidden", backgroundColor: t.surface2 }}>
@@ -97,7 +97,7 @@ export default function Tco() {
                   <Row style={{ justifyContent: "space-between" }}>
                     <View><T v="label">Разом</T><T v="num">{usd(r.result.total)}</T></View>
                     <View><T v="label">На місяць</T><T v="h3">{usd(r.result.per_month)}</T></View>
-                    <View><T v="label">На 1 км</T><T v="h3">{nf(r.result.per_km * env.rate, 1)} грн</T></View>
+                    <View><T v="label">На 1 км</T><T v="h3">{nf(r.result.per_km * env.rate, 1)} грн</T></View>
                   </Row>
                   {r.result.credit && <T v="small">Кредит: {usd(r.result.credit.monthly_payment)} на місяць, відсотки за час володіння {usd(r.result.C)}</T>}
                   <T v="muted">Купівля {usd(r.result.P)} · пальне {usd(r.result.F)} · ТО {usd(r.result.M)} · ремонти {usd(r.result.R)} · страхування {usd(r.result.I)} · перепродаж −{usd(r.result.S)}{r.consumption_real ? "" : " · витрата паспортна"}{r.estimated?.length ? " · ТО й ремонти ≈ оцінка за класом авто" : ""}</T>

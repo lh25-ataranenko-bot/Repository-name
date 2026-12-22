@@ -115,7 +115,7 @@ export default function Rating() {
       </Row>
       <T v="label">Кліренс</T>
       <Row>
-        {[null, 150, 180, 200].map((c) => <Chip key={String(c)} label={c ? `від ${c} мм` : "Будь-який"} on={clearance === c} onPress={() => setClearance(c)} />)}
+        {[null, 150, 180, 200].map((c) => <Chip key={String(c)} label={c ? `від ${c} мм` : "Будь-який"} on={clearance === c} onPress={() => setClearance(c)} />)}
       </Row>
       {!data ? <Loading error={error} /> : (
         <>
@@ -126,7 +126,7 @@ export default function Rating() {
                 <T v="num" style={{ color: i === 0 ? t.needle : t.muted, width: 28 }}>{i + 1}</T>
                 <View style={{ flex: 1, gap: 2 }}>
                   <T v="h3">{r.car.brand} {r.car.model} {r.car.name}</T>
-                  <T v="muted">{years(r.car)} · {FUEL[r.car.fuel]}{!showPrices ? "" : r.car.for_year ? ` · ${usd(r.car.price_for_year ?? null)} за авто ${r.car.for_year} р.` : ` · ${usd(r.car.price)}`}</T>
+                  <T v="muted">{years(r.car)} · {FUEL[r.car.fuel]}{!showPrices ? "" : r.car.for_year ? ` · ${usd(r.car.price_for_year ?? null)} за авто ${r.car.for_year} р.` : ` · ${usd(r.car.price)}`}</T>
                 </View>
                 <View style={{ alignItems: "center" }}><T v="num">{r.score ?? "—"}</T><T v="label">з 100</T></View>
               </Row>

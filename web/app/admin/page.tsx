@@ -85,7 +85,7 @@ export default function Admin() {
       load();
     }
   };
-  // The whole catalogue is filtered and sorted, but only `shown` rows are drawn: 6 000+ rows at once made the page
+  // The whole catalogue is filtered and sorted, but only `shown` rows are drawn: 6 000+ rows at once made the page
   // hundreds of thousands of pixels long and hid the import, users and change log sections below the table.
   const words = find.toLowerCase().split(/\s+/).filter(Boolean); // every word must match: "golf mk4", "камрі 2.5"
   const matched = (q?.items ?? [])

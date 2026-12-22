@@ -45,7 +45,7 @@ export function Scenarios({ cars, env, years, overrides, credit }: {
         <div className="tbl-wrap"><table>
           <thead><tr><th>Сценарій</th><th className="n">Разом</th><th className="n">На місяць</th><th style={{ minWidth: 140 }} /><th className="n">Різниця на місяць</th></tr></thead>
           <tbody>{rows.map((r, i) => (
-            <tr key={r.label}><td>{i === 0 ? <b>{r.label}</b> : r.label}<div className="small muted">{r.years} р. · {nf(r.km_per_year)} км на рік</div></td>
+            <tr key={r.label}><td>{i === 0 ? <b>{r.label}</b> : r.label}<div className="small muted">{r.years} р. · {nf(r.km_per_year)} км на рік</div></td>
               <td className="n">{usd(r.total)}</td><td className="n">{usd(r.per_month)}</td>
               <td><div className="bar"><i style={{ width: `${(r.per_month / max) * 100}%`, background: r.diff_per_month > 0 ? "var(--bad)" : r.diff_per_month < 0 ? "var(--good)" : "var(--accent)" }} /></div></td>
               <td className="n" style={{ color: r.diff_per_month > 0.5 ? "var(--bad)" : r.diff_per_month < -0.5 ? "var(--good)" : undefined }}>

@@ -10,7 +10,7 @@ export function MarketCurrency({ showRates = false }: { showRates?: boolean }) {
     <View style={{ gap: 6 }}>
       <Row><T v="label">Ринок:</T>{MARKETS.map(([k, l]) => <Chip key={k} label={l} on={market === k} onPress={() => setMarket(k)} />)}</Row>
       <Row><T v="label">Валюта:</T>{CURRENCIES.map(([k, l]) => <Chip key={k} label={l} on={currency === k} onPress={() => setCurrency(k)} />)}</Row>
-      {showRates && <T v="muted">Курс: 1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴</T>}
+      {showRates && <T v="muted">Курс: 1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴</T>}
     </View>
   );
 }

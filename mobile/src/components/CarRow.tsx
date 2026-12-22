@@ -18,7 +18,11 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
       <Card>
         <Row style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
-            <T v="eyebrow">{c.brand} › {c.model} › {c.generation}</T>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
+              <T style={{ fontSize: 11.5, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: t.ink }}>{c.brand}</T>
+              <T style={{ fontSize: 12.5, fontWeight: "600", color: t.ink }}>· {c.model}</T>
+              <T style={{ fontSize: 10.5, color: t.accent, backgroundColor: t.accentSoft, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 1, overflow: "hidden" }}>{c.generation}</T>
+            </View>
             <T v="h3">{c.name}</T>
             <T v="muted">{years(c)} · {FUEL[c.fuel]} · {c.transmission ?? "—"}</T>
           </View>
@@ -27,8 +31,8 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
             : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} width={96} />}
         </Row>
         <Row style={{ justifyContent: "space-between" }}>
-          <Stat label="Потужність" value={c.hp != null ? `${nf(c.hp)} к.с.` : ND} />
-          <Stat label="0–100" value={c.acc != null ? `${nf(c.acc, 1)} с` : ND} />
+          <Stat label="Потужність" value={c.hp != null ? `${nf(c.hp)} к.с.` : ND} />
+          <Stat label="0–100" value={c.acc != null ? `${nf(c.acc, 1)} с` : ND} />
           <Stat label={c.cons_real != null || cons == null ? "Витрата" : "Витрата (паспорт)"} value={cons != null ? `${nf(cons, 1)} ${amountUnit(c)}` : ND} />
           <Stat label="Надійність" value={c.reliability != null ? `${c.reliability}/100` : ND} />
         </Row>
@@ -36,10 +40,10 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
           <View>
             {showPrices ? <>
               <T v="num" style={{ fontSize: 19 }}>{(c.for_year ? c.price_for_year : c.price) != null ? usd(c.for_year ? c.price_for_year! : c.price!) : ND}</T>
-              <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
+              <T v="label">{c.for_year ? `оцінка для ${c.for_year} р.` : `ціна, ${c.year_ref ?? "—"} р.`}{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
             </> : <>
               <T v="num" style={{ fontSize: 19 }}>{c.running_per_year != null ? usd(c.running_per_year) : ND}</T>
-              <T v="label">утримання на рік, 15 000 км{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
+              <T v="label">утримання на рік, 15 000 км{c.market ? ` · ${MARKET_OF[c.market]}` : ""}</T>
             </>}
           </View>
           {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "У порівнянні" : "+ Порівняти"} check={inCmp} onPress={() => toast(toggleCompare(c.slug))} />}

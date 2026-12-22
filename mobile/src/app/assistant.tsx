@@ -9,7 +9,7 @@ import type { Car } from "@/lib/types";
 interface Turn { role: "user" | "assistant"; text: string; cars?: Car[]; notice?: string | null }
 
 const EXAMPLES = [
-  "Сімейний кросовер до 25 000 $ з автоматом",
+  "Сімейний кросовер до 25 000 $ з автоматом",
   "Який електромобіль найдешевший в утриманні?",
   "Що часто ламається в BMW 320d F30?",
 ];

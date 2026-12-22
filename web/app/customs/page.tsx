@@ -24,21 +24,21 @@ type Origin = "eu" | "us";
 
 const RATE_FIELDS: [string, string, number][] = [
   ["duty_pct", "Ввізне мито, %", 10], ["vat_pct", "ПДВ, %", 20],
-  ["petrol_eur_per_l", "Акциз бензин до 3 л, € за 1 л об’єму", 50], ["petrol_big_eur_per_l", "Акциз бензин понад 3 л, €", 100],
-  ["diesel_eur_per_l", "Акциз дизель до 3,5 л, € за 1 л", 75], ["diesel_big_eur_per_l", "Акциз дизель понад 3,5 л, €", 150],
-  ["hybrid_eur", "Акциз гібрид, € за авто", 100], ["electric_eur_per_kwh", "Акциз електро, € за 1 кВт·год", 1],
+  ["petrol_eur_per_l", "Акциз бензин до 3 л, € за 1 л об’єму", 50], ["petrol_big_eur_per_l", "Акциз бензин понад 3 л, €", 100],
+  ["diesel_eur_per_l", "Акциз дизель до 3,5 л, € за 1 л", 75], ["diesel_big_eur_per_l", "Акциз дизель понад 3,5 л, €", 150],
+  ["hybrid_eur", "Акциз гібрид, € за авто", 100], ["electric_eur_per_kwh", "Акциз електро, € за 1 кВт·год", 1],
   ["subsistence_minimum_uah", "Прожитковий мінімум для збору до ПФ, грн", 3028],
 ];
 const DELIVERY_FIELDS: [string, string, number][] = [
-  ["carrier_base", "Автовоз: завантаження, $", 150], ["carrier_per_km", "Автовоз: $ за 1 км", 0.55],
-  ["fuel_l_per_100km", "Перегін: витрата, л/100 км", 8], ["fuel_usd_per_l", "Перегін: пальне, $ за 1 л", 1.85],
+  ["carrier_base", "Автовоз: завантаження, $", 150], ["carrier_per_km", "Автовоз: $ за 1 км", 0.55],
+  ["fuel_l_per_100km", "Перегін: витрата, л/100 км", 8], ["fuel_usd_per_l", "Перегін: пальне, $ за 1 л", 1.85],
   ["transit_plates", "Транзитні номери й страховка, $", 180], ["driver_trip", "Дорога до авто, $", 150],
 ];
 const CURRENT_YEAR = thisYear();
 const KEY: Record<Currency, keyof Money> = { USD: "usd", EUR: "eur", UAH: "uah" };
 const SIGN: Record<Currency, string> = { USD: "$", EUR: "€", UAH: "₴" };
 /** A sum in the chosen currency first, the other two after it. */
-const fmt = (m: Money, c: Currency) => c === "UAH" ? `${nf(m.uah)} ₴` : `${SIGN[c]}${nf(m[KEY[c]])}`;
+const fmt = (m: Money, c: Currency) => c === "UAH" ? `${nf(m.uah)} ₴` : `${SIGN[c]}${nf(m[KEY[c]])}`;
 const others = (m: Money, c: Currency) => (["USD", "EUR", "UAH"] as Currency[]).filter((x) => x !== c).map((x) => fmt(m, x)).join(" · ");
 
 function Customs() {
@@ -148,7 +148,7 @@ function Customs() {
               </div>
             ) : (
               <div className="fields">
-                {sel("dl-country", "Країна купівлі", route.country, (v) => { setRoute({ ...route, country: v }); setManual(null); }, (opts?.eu_countries ?? []).map((c) => [c.key, `${c.label} · ≈${nf(c.km)} км до кордону`]))}
+                {sel("dl-country", "Країна купівлі", route.country, (v) => { setRoute({ ...route, country: v }); setManual(null); }, (opts?.eu_countries ?? []).map((c) => [c.key, `${c.label} · ≈${nf(c.km)} км до кордону`]))}
                 {sel("dl-mode", "Як везти", route.mode, (v) => { setRoute({ ...route, mode: v }); setManual(null); }, [["carrier", "Автовозом"], ["drive", "Своїм ходом (перегін)"]])}
               </div>
             )}
@@ -209,7 +209,7 @@ function Customs() {
               <div className="tbl-wrap"><table>
                 <thead><tr><th>Платіж</th><th>Як рахується</th><th className="n">$</th><th className="n">€</th><th className="n">₴</th></tr></thead>
                 <tbody>
-                  <tr><td>Митна вартість (ціна + доставка)</td><td className="small muted">за курсом {form.currency === "UAH" ? "—" : `${form.currency === "EUR" ? form.eur_uah : form.usd_uah} грн`}</td><td className="n">{nf(data.customs_value.usd)}</td><td className="n">{nf(data.customs_value.eur)}</td><td className="n">{nf(data.customs_value.uah)}</td></tr>
+                  <tr><td>Митна вартість (ціна + доставка)</td><td className="small muted">за курсом {form.currency === "UAH" ? "—" : `${form.currency === "EUR" ? form.eur_uah : form.usd_uah} грн`}</td><td className="n">{nf(data.customs_value.usd)}</td><td className="n">{nf(data.customs_value.eur)}</td><td className="n">{nf(data.customs_value.uah)}</td></tr>
                   {data.lines.map((l) => (
                     <tr key={l.key}><td>{l.label}</td><td className="small muted">{l.how}</td><td className="n">{nf(l.usd)}</td><td className="n">{nf(l.eur)}</td><td className="n">{nf(l.uah)}</td></tr>
                   ))}

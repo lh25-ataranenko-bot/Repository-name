@@ -4,7 +4,7 @@ import { BUDGET_STEPS, budgetIndex } from "@/lib/budget";
 import { convert, curSign, toUsd, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
-/** Price limit: a slider from $1 000 to $1 000 000 (then "no limit") and a field for an exact amount. 0 = no limit. */
+/** Price limit: a slider from $1 000 to $1 000 000 (then "no limit") and a field for an exact amount. 0 = no limit. */
 export function BudgetField({ id, label, value, onChange }: { id: string; label: string; value: number; onChange: (v: number) => void }) {
   const { currency } = useStore(); // the exact amount is typed in the chosen currency; the value stays in dollars
   return (

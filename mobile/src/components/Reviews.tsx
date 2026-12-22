@@ -55,7 +55,7 @@ export function Reviews({ slug }: { slug: string }) {
       {data?.count === 0 && <T v="muted">Відгуків ще немає.</T>}
       {data?.items.slice(0, 5).map((r) => (
         <View key={r.id} style={{ gap: 2, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 8 }}>
-          <T v="small"><T v="small" style={{ color: t.needle }}>{stars(r.rating)}</T> {r.author}{r.car_year ? ` · авто ${r.car_year} р.` : ""}{r.reliability ? ` · надійність ${r.reliability}/5` : ""}</T>
+          <T v="small"><T v="small" style={{ color: t.needle }}>{stars(r.rating)}</T> {r.author}{r.car_year ? ` · авто ${r.car_year} р.` : ""}{r.reliability ? ` · надійність ${r.reliability}/5` : ""}</T>
           {r.pros !== "" && <T v="small">+ {r.pros}</T>}
           {r.cons !== "" && <T v="small" style={{ color: t.bad }}>− {r.cons}</T>}
         </View>

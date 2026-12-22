@@ -48,7 +48,7 @@ await page.fill("#f-model", "камрі");
 await page.waitForSelector("[role=option]:has-text('Camry')");
 await page.keyboard.press("Enter");
 await page.waitForTimeout(1000);
-const titles = await page.locator(".car .crumb").allTextContents();
+const titles = await page.locator(".car .car-id").allTextContents();
 if (!titles.length || titles.some((t) => !t.includes("Camry"))) failures.push(`/catalog: фільтр моделі не спрацював (${titles.length} карток)`);
 await browser.close();
 

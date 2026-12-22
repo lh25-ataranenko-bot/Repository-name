@@ -82,12 +82,12 @@ export default function CarScreen() {
             {c.years!.map((y) => <Chip key={y} label={String(y)} on={(year ?? c.year_ref) === y} onPress={() => setYear(y)} />)}
           </ScrollView>
           <T v="small">Орієнтовна ціна авто {year ?? c.year_ref} року: <T v="small" style={{ fontWeight: "800" }}>{usd(c.price_by_year?.[String(year ?? c.year_ref)] ?? null)}</T></T>
-          <T v="muted">Розраховано від ціни {c.year_ref} р. зі знеціненням за рік.</T>
+          <T v="muted">Розраховано від ціни {c.year_ref} р. зі знеціненням за рік.</T>
         </Card>
       )}
       <Row style={{ justifyContent: "space-between" }}>
-        {showPrices && <View><T v="label">Ціна ({year ?? c.year_ref} р.)</T><T v="num">{usd(year ? c.price_by_year?.[String(year)] ?? null : c.price)}</T></View>}
-        <View><T v="label">100 км</T><T v="num">{c.cost_per_100km != null ? `$${nf(c.cost_per_100km, 2)}` : "—"}</T></View>
+        {showPrices && <View><T v="label">Ціна ({year ?? c.year_ref} р.)</T><T v="num">{usd(year ? c.price_by_year?.[String(year)] ?? null : c.price)}</T></View>}
+        <View><T v="label">100 км</T><T v="num">{c.cost_per_100km != null ? `$${nf(c.cost_per_100km, 2)}` : "—"}</T></View>
         {showPrices
           ? <View><T v="label">5 років</T><T v="num">{usd(c.tco_5y)}</T></View>
           : <View><T v="label">Утримання на рік</T><T v="num">{usd(c.running_per_year ?? null)}</T></View>}
@@ -102,15 +102,15 @@ export default function CarScreen() {
             <T v="h3">Прогноз вартості</T>
             <T v="muted">Якщо купити авто {y} року зараз за {usd(p)}:</T>
             <Row style={{ justifyContent: "space-between" }}>
-              {[3, 5, 10].map((n) => <View key={n}><T v="label">через {n} р.</T><T v="h3">{usd(at(n))}</T></View>)}
+              {[3, 5, 10].map((n) => <View key={n}><T v="label">через {n} р.</T><T v="h3">{usd(at(n))}</T></View>)}
             </Row>
           </Card>
         );
       })()}
       <Card><T v="h3">Оцінки</T><ScoreBars series={[c.scores]} /></Card>
       {section("Двигун і трансмісія", [["Код двигуна", c.engine_code ?? ND], ["Об’єм", c.displacement != null ? `${nf(c.displacement)} см³` : isEV(c) ? "— (електро)" : ND], ["Потужність", v(c.hp, "к.с.")], ["Крутний момент", v(c.torque, "Н·м")], ["КПП", c.transmission ?? ND], ["Привід", DRIVE[c.drive] ?? ND]])}
-      {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
-      {section("Габарити", [["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
+      {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
+      {section("Габарити", [["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
       {section("Безпека й ринок", [["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year}${c.ncap_reference ? ", довідково" : ""})` : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? `${c.estimated?.includes("maint_per_year") ? "≈ " : ""}${usd(c.maint_per_year)}` : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]])}
       {c.assists.length > 0 && (
         <Card>
@@ -141,8 +141,8 @@ export default function CarScreen() {
               style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
               <T style={{ fontWeight: "700" }}>{s.brand} {s.model} {s.name}</T>
               {showPrices
-                ? <T v="small">{usd(s.price)} · володіння 5 р.: {usd(s.tco_5y)}{s.diff.tco_5y != null ? ` (${s.diff.tco_5y < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.tco_5y))})` : ""} · надійність {s.reliability ?? "—"}</T>
-                : <T v="small">утримання {usd(s.running_per_year ?? null)}/рік{s.diff.running_per_year != null && Math.abs(s.diff.running_per_year) >= 0.5 ? ` (${s.diff.running_per_year < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.running_per_year))})` : ""} · надійність {s.reliability ?? "—"} · {s.hp != null ? `${nf(s.hp)} к.с.` : "—"}</T>}
+                ? <T v="small">{usd(s.price)} · володіння 5 р.: {usd(s.tco_5y)}{s.diff.tco_5y != null ? ` (${s.diff.tco_5y < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.tco_5y))})` : ""} · надійність {s.reliability ?? "—"}</T>
+                : <T v="small">утримання {usd(s.running_per_year ?? null)}/рік{s.diff.running_per_year != null && Math.abs(s.diff.running_per_year) >= 0.5 ? ` (${s.diff.running_per_year < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.running_per_year))})` : ""} · надійність {s.reliability ?? "—"} · {s.hp != null ? `${nf(s.hp)} к.с.` : "—"}</T>}
             </Pressable>
           ))}
         </Card>

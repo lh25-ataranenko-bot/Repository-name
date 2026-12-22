@@ -87,7 +87,7 @@ export function Header() {
             </div>
           </div>
           <span className="small muted fx-note" title={fx.source === "nbu" ? "Офіційний курс НБУ, оновлюється автоматично" : "Курс НБУ поки недоступний: показано типовий"}>
-            1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴{fx.source === "nbu" && fx.date ? ` · НБУ на ${fx.date.slice(8, 10)}.${fx.date.slice(5, 7)}` : ""}</span>
+            1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴{fx.source === "nbu" && fx.date ? ` · НБУ на ${fx.date.slice(8, 10)}.${fx.date.slice(5, 7)}` : ""}</span>
         </div>
       </div>
     </header>
