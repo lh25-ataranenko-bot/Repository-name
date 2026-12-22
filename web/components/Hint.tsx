@@ -11,7 +11,7 @@ export function Hint({ info, slug, kind, children, className }: {
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<HintInfo | null | undefined>(info);
-  const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const id = useId();
 
@@ -24,12 +24,14 @@ export function Hint({ info, slug, kind, children, className }: {
   // fixed position next to the term, so a scrolling table or a card's overflow does not clip it
   useLayoutEffect(() => {
     if (!open || !btn.current) return;
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    const r = btn.current.getBoundingClientRect(), w = Math.min(320, vw - 24);
-    const h = pop.current?.offsetHeight ?? 200;
+    // the visible area: on phones the browser bars make innerHeight taller than what is shown
+    const vw = document.documentElement.clientWidth, vh = Math.round(window.visualViewport?.height ?? window.innerHeight);
+    const r = btn.current.getBoundingClientRect(), w = vw <= 480 ? vw - 24 : Math.min(330, vw - 24), maxHeight = vh - 24;
+    if (pop.current) { pop.current.style.width = `${w}px`; pop.current.style.maxHeight = `${maxHeight}px`; }
+    const h = Math.min(pop.current?.offsetHeight ?? 200, maxHeight);
     // below the term if it fits, else above, else as low as it fits on screen
     const top = r.bottom + 8 + h <= vh - 12 ? r.bottom + 8 : r.top - 8 - h >= 12 ? r.top - 8 - h : Math.max(12, vh - h - 12);
-    setPos({ left: Math.max(12, Math.min(r.left, vw - w - 12)), top, up: top < r.top });
+    setPos({ left: Math.max(12, Math.min(r.left, vw - w - 12)), top, width: w, maxHeight });
   }, [open, data]);
 
   useEffect(() => {
@@ -64,7 +66,7 @@ export function Hint({ info, slug, kind, children, className }: {
       </button>
       {open && (
         <div ref={pop} id={id} role="dialog" aria-label={data?.title ?? "Пояснення"} className="hint-pop"
-          style={pos ? { left: pos.left, top: pos.top } : { visibility: "hidden", left: 0, top: 0 }}>
+          style={pos ? { left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight } : { visibility: "hidden", left: 0, top: 0 }}>
           {data === undefined ? <p className="small muted">Завантаження…</p> : data === null ? <p className="small muted">Пояснення поки немає.</p> : <>
             <b className="hint-title">{data.title}</b>
             <p>{data.text}</p>
