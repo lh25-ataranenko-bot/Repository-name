@@ -117,7 +117,8 @@ export function Loading({ error }: { error?: string | null }) {
   return error ? <T style={{ color: t.bad }}>{error}</T> : <ActivityIndicator color={t.accent} style={{ marginVertical: 24 }} />;
 }
 
-export const ND = "Немає даних";
+/** a missing figure: a quiet dash, as on the site */
+export const ND = "—";
 
 /* ---------- charts ---------- */
 export function Bar({ value, color, height = 8 }: { value: number | null; color?: string; height?: number }) {

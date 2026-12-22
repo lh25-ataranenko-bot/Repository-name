@@ -297,6 +297,7 @@ def test_catalogue_groups_generations_mixes_brands_and_sorts_newest(client):
     assert sum(c["group_count"] for c in grouped["items"]) <= flat["count"]
     multi = next(c for c in grouped["items"] if c["group_count"] > 1)
     assert multi["group_others"] and multi["name"] not in multi["group_others"][:1]
+    assert [m["name"] for m in multi["group_more"]] == multi["group_others"] and all(m["slug"] for m in multi["group_more"])
     top = [c["brand"] for c in grouped["items"][:24]]
     assert len(set(top)) >= 8  # the first screen is not one brand
     newest = client.get("/api/cars", params={"sort": "newest", "limit": 30}).json()["items"]

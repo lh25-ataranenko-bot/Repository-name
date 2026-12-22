@@ -119,6 +119,8 @@ label,.label{font-size:13px;color:var(--muted);font-weight:500}
 .panel-tight{padding:14px 16px}
 .side-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start}
 .side-layout > aside{position:sticky;top:76px}
+/* a long filter panel scrolls on its own and stays in view while the cards scroll */
+@media (min-width:921px){.side-layout > aside.filters{max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
 @media (max-width:920px){.side-layout{grid-template-columns:minmax(0,1fr)}.side-layout > aside{position:static}}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 /* form on the left, a slightly wider result on the right (customs, listing check) */
@@ -139,7 +141,8 @@ button.chip{cursor:pointer}
 .bad-text{color:var(--bad);font-weight:600}
 .pill.info{background:var(--accent-soft);color:var(--accent)}
 .pill.plain{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
-.nd{color:var(--muted);font-style:italic;font-size:13px}
+.nd{color:var(--muted);font-weight:400;font-style:normal;opacity:.75}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 /* «У порівнянні»: a white check in a circle on the pressed (accent) button */
 .cmp-on{display:inline-flex;align-items:center;gap:6px}
@@ -200,15 +203,19 @@ button.chip{cursor:pointer}
 .crumb{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);letter-spacing:.02em;overflow-wrap:anywhere}
 /* the car card's heading line: emblem · MAKE · model · generation chip, then the market */
 .car-id{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.car-id-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.car-id-sub{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;max-width:100%}
+.car-id-sub .mkt{flex:none}
+/* one line each, whatever the name: long ones end in «…» (full text on hover), so cards in a row stay aligned */
+.car-id{width:100%}
+.car-id-brand{flex:none}
 .car-id-sub .mkt{margin-left:0}
-.car-id-row{display:inline-flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.car-id-row{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%;flex-wrap:nowrap}
 .car-id-logo{width:22px;height:22px;flex:none;display:inline-grid;place-items:center;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
 .car-id-logo img{width:18px;height:18px;object-fit:contain}
 .car-id-brand{font-family:var(--f-display);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-.car-id-model{font-size:13px;font-weight:600;color:var(--ink);position:relative;padding-left:9px}
+.car-id-model{font-size:13px;font-weight:600;color:var(--ink);position:relative;padding-left:9px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .car-id-model::before{content:"";position:absolute;left:0;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:var(--muted);opacity:.7}
-.car-id-gen{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;padding:2px 6px;border-radius:4px;color:var(--muted);background:var(--surface-2);border:0;white-space:nowrap}
+.car-id-gen{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.04em;padding:2px 6px;border-radius:4px;color:var(--muted);background:var(--surface-2);border:0;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .car h3{font-size:17px}
 .car .sub{font-size:13px;color:var(--muted)}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:0}
@@ -468,14 +475,20 @@ nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
 .link-btn{border:0;background:none;padding:0;min-height:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 
 /* Catalogue */
-.group-line{margin:0;color:var(--muted);line-height:1.4}
+.group-line{margin:0;color:var(--muted);line-height:1.4;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.ver-chip{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:12px;font-weight:500;line-height:18px;text-decoration:none;min-height:0;cursor:pointer}
+.ver-chip:hover{border-color:var(--accent);color:var(--accent)}
+.ver-all{background:var(--surface-2);font-weight:600}
+.info-btn{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;font:600 12px/1 var(--f-mono);display:inline-grid;place-items:center;color:var(--muted)}
+.info-btn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.page-lead-short,.grp-short{display:none}
 .active-filters{gap:6px;align-items:center}
 .active-filters .chip{cursor:pointer}
 .cat-bar{flex-wrap:wrap;gap:8px 16px}
 .cat-bar .row{gap:8px 12px;align-items:center}
 .filters-toggle,.filters-done{display:none}
 @media (max-width:920px){
-  .filters-toggle{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px}
+  .filters-toggle{display:inline-flex;align-items:center;gap:8px}
   .filters-toggle .badge{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;line-height:18px}
   .filters:not(.open){display:none}
   .filters-done{display:block}
@@ -483,9 +496,25 @@ nav.tabs .menu-list a span{font-size:12px;color:var(--muted);font-weight:400}
 /* phones: a compact row per car (picture left, name and key figures right) instead of a full-width card */
 @media (max-width:600px){
   .cards.compact{grid-template-columns:minmax(0,1fr);gap:10px}
+  /* phones: a one-line lead, and filters + sorting on one row, so the first card shows sooner */
+  .page-head{margin-bottom:12px}
+  .page-head .page-lead,.cat-tools .sort-label,.grp-long{display:none}
+  .page-head .page-lead-short,.grp-short{display:block}
+  .cat-bar{gap:6px}
+  .cat-tools{width:100%;flex-wrap:nowrap}
+  .cat-tools select{flex:1;min-width:0;width:auto!important}
+  .cat-tools .check{white-space:nowrap}
   .cards.compact .car{grid-template-columns:120px minmax(0,1fr);grid-template-rows:none;column-gap:12px;row-gap:6px;padding:12px}
   .cards.compact .car > *{grid-column:2}
-  .cards.compact .car > .car-art,.cards.compact .car > .car-photo{grid-column:1;grid-row:1 / span 3;align-self:start}
+  .cards.compact .car > .car-art,.cards.compact .car > .car-photo{grid-column:1;grid-row:1 / span 2;align-self:center}
+  .cards.compact .car > .kv,.cards.compact .car > .car-foot{grid-column:1 / -1}
+  .cards.compact .car > .kv{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px;padding-top:4px}
+  .cards.compact .car > .kv dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cards.compact .car .dt-note{display:none}
+  /* one card per row here, so nothing to align with: long names wrap instead of being cut */
+  .cards.compact .car-id-row,.cards.compact .car-id-sub{flex-wrap:wrap}
+  .cards.compact .car-id-model,.cards.compact .car-id-gen{white-space:normal;overflow:visible}
+  .cat-tools .filters-toggle{padding-inline:12px}
   .cards.compact .car > div:empty{display:none}
   .cards.compact .car h3{font-size:15px}
   .cards.compact .car .sub{font-size:12px}

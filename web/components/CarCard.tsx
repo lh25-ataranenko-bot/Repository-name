@@ -7,7 +7,8 @@ import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 import { CarArt } from "./CarArt";
 
-export const ND = <span className="nd">Немає даних</span>;
+/** a missing figure: a quiet dash, so it does not shout louder than the real numbers next to it */
+export const ND = <span className="nd" title="Немає даних"><span aria-hidden="true">—</span><span className="sr-only">Немає даних</span></span>;
 
 /** `onAll`: in the grouped catalogue, shows every version of this generation. */
 export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
@@ -26,10 +27,10 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
               {c.brand_logo_dark && <img className="art-on-dark" src={c.brand_logo_dark} alt="" loading="lazy" />}
             </span>}
             <b className="car-id-brand">{c.brand}</b>
-            <span className="car-id-model">{c.model}</span>
+            <span className="car-id-model" title={c.model}>{c.model}</span>
           </span>
           <span className="car-id-sub">
-            <span className="car-id-gen" title="Покоління">{c.generation}</span>
+            <span className="car-id-gen" title={`Покоління: ${c.generation}`}>{c.generation}</span>
             {c.market && <span className={`mkt mkt-${c.market}`}>{MARKET_OF[c.market]}</span>}
           </span>
         </div>
@@ -45,7 +46,7 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
       <dl className="kv">
         <div><dt>Потужність</dt><dd>{c.hp != null ? `${nf(c.hp)} к.с.` : ND}</dd></div>
         <div><dt>0–100 км/год</dt><dd>{c.acc != null ? `${nf(c.acc, 1)} с` : ND}</dd></div>
-        <div><dt>{real || cons == null ? "Витрата (реальна)" : "Витрата (паспорт)"}</dt><dd>{cons != null ? `${nf(cons, 1)} ${amountUnit(c)}` : ND}</dd></div>
+        <div><dt>Витрата<span className="dt-note">{real || cons == null ? " (реальна)" : " (паспорт)"}</span></dt><dd>{cons != null ? `${nf(cons, 1)} ${amountUnit(c)}` : ND}</dd></div>
         <div><dt>Надійність</dt><dd>{c.reliability != null ? `${c.reliability}/100` : ND}</dd></div>
       </dl>
       <div />
@@ -58,9 +59,13 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
         <div className="car-foot"><span className="price">{c.price != null ? usd(c.price) : ND}</span><span className="small muted">ціна, {c.year_ref ?? "—"} р.</span></div>
       )}
       {onAll && c.group_count && c.group_count > 1 && (() => {
-        const n = c.group_count - 1, others = c.group_others ?? [];
-        return <p className="group-line small">Ще {n} {plural(n, "версія", "версії", "версій")}: {others.join(", ")}{n > others.length ? "…" : ""}{" "}
-          <button type="button" className="link-btn" onClick={onAll}>Усі {c.group_count}</button></p>;
+        const n = c.group_count - 1, more = (c.group_more ?? []).slice(0, 3), rest = n - more.length;
+        // a few other versions as links, then «+N» that opens the whole generation
+        return <div className="group-line">
+          <span className="small muted">Ще {n} {plural(n, "версія", "версії", "версій")}:</span>
+          {more.map((m) => <Link key={m.slug} className="ver-chip" href={`/cars/${m.slug}`} title={m.name}>{m.name}</Link>)}
+          <button type="button" className="ver-chip ver-all" onClick={onAll} title={`Усі ${c.group_count} версії цього покоління`}>{rest > 0 ? `+${rest}` : "Усі"}</button>
+        </div>;
       })()}
       <div className="car-actions">
         <Link className="btn" href={c.for_year ? `/cars/${c.slug}?year=${c.for_year}` : `/cars/${c.slug}`}>Детальніше</Link>

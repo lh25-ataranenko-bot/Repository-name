@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { router } from "expo-router";
 import { api } from "@/lib/api";
 import { FlatList, ScrollView, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
@@ -105,9 +106,12 @@ export default function Catalog() {
       renderItem={({ item }) => grouped && (item.group_count ?? 1) > 1 ? (
         <View style={{ gap: 4 }}>
           <CarRow car={item} />
-          <Row style={{ alignItems: "center" }}>
-            <T v="muted" style={{ flexShrink: 1, fontSize: 12.5 }}>Ще {item.group_count! - 1} {plural(item.group_count! - 1, "версія", "версії", "версій")}: {(item.group_others ?? []).join(", ")}{item.group_count! - 1 > (item.group_others ?? []).length ? "…" : ""}</T>
-            <Chip label={`Усі ${item.group_count}`} onPress={() => { setBrand(item.brand); setModel(item.model); setQ(item.generation); setGrouped(false); }} />
+          <Row style={{ alignItems: "center", gap: 6 }}>
+            <T v="muted" style={{ fontSize: 12.5 }}>Ще {item.group_count! - 1} {plural(item.group_count! - 1, "версія", "версії", "версій")}:</T>
+            {/* a few other versions open directly; «+N» shows the whole generation */}
+            {(item.group_more ?? []).slice(0, 3).map((m) => <Chip key={m.slug} label={m.name} onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: m.slug } })} />)}
+            <Chip label={(() => { const rest = item.group_count! - 1 - Math.min(3, (item.group_more ?? []).length); return rest > 0 ? `+${rest}` : "Усі"; })()}
+              onPress={() => { setBrand(item.brand); setModel(item.model); setQ(item.generation); setGrouped(false); }} />
           </Row>
         </View>
       ) : <CarRow car={item} />}

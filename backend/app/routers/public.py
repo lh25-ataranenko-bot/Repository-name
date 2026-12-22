@@ -108,12 +108,14 @@ def group_by_generation(cars: list[dict[str, Any]]) -> list[dict[str, Any]]:
         k = (c["brand"], c["model"], c["generation"])
         g = at.get(k)
         if g is None:
-            at[k] = g = {**c, "group_count": 1, "group_others": []}
+            at[k] = g = {**c, "group_count": 1, "group_others": [], "group_more": []}
             out.append(g)
         else:
             g["group_count"] += 1
             if len(g["group_others"]) < 4:
                 g["group_others"].append(c["name"])
+                # the same versions with their links, so a card can open one of them directly
+                g["group_more"].append({"slug": c["slug"], "name": c["name"]})
     return out
 
 

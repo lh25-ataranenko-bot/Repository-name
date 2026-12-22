@@ -68,7 +68,7 @@ export default function Compare() {
                   <T v="muted" style={{ width: 130, paddingRight: 6 }}>{r.label}</T>
                   {r.values.map((v, i) => (
                     <View key={i} style={{ width: COL, paddingRight: 8, paddingVertical: 2, backgroundColor: r.best.includes(i) ? t.needleSoft : undefined, borderRadius: 4 }}>
-                      <T v="small" style={{ fontWeight: r.best.includes(i) ? "700" : "400", color: v == null ? t.muted : t.ink, fontStyle: v == null ? "italic" : "normal" }}>{v ?? "Немає даних"}</T>
+                      <T v="small" style={{ fontWeight: r.best.includes(i) ? "700" : "400", color: v == null ? t.muted : t.ink }} accessibilityLabel={v == null ? "Немає даних" : undefined}>{v ?? "—"}</T>
                     </View>
                   ))}
                 </Row>

@@ -47,6 +47,7 @@ function Catalog() {
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false); // the filter panel on phones
+  const [hint, setHint] = useState(false); // what «Рекомендовані» means
   const { market, setMarket, currency, showPrices } = useStore();
   const sentinel = useRef<HTMLDivElement>(null);
 
@@ -128,11 +129,9 @@ function Catalog() {
       <div className="page-head">
         <p className="eyebrow">Каталог · {data ? nf(data.total) : "…"} модифікацій{market !== "all" && ` · ринок: ${market === "eu" ? "Європа" : "Америка"}`}</p>
         <h1>Каталог автомобілів</h1>
-        <p>Марка → модель → покоління → модифікація. Різні двигуни й коробки однієї моделі показані окремо, бо можуть суттєво відрізнятися за витратами й надійністю.</p>
+        <p className="page-lead">Марка → модель → покоління → модифікація. Різні двигуни й коробки однієї моделі показані окремо, бо можуть суттєво відрізнятися за витратами й надійністю.</p>
+        <p className="page-lead-short">Кожен двигун і коробка — окремою карткою.</p>
       </div>
-      <button type="button" className="filters-toggle" aria-expanded={open} aria-controls="cat-filters" onClick={() => setOpen(!open)}>
-        {open ? "Сховати фільтри" : "Фільтри"}{chips.length > 0 && <span className="badge">{chips.length}</span>}
-      </button>
       <div className="side-layout">
         <aside id="cat-filters" className={`panel stack filters${open ? " open" : ""}`}>
           <div className="field"><label htmlFor="f-q">Пошук</label><input id="f-q" placeholder="Модель, покоління, код двигуна" value={f.q} onChange={set("q")} /></div>
@@ -168,18 +167,22 @@ function Catalog() {
             </div>
           )}
           <div className="spread cat-bar">
-            <p className="muted">{found}</p>
-            <div className="row">
-              <label className="check small"><input type="checkbox" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /> Групувати за поколінням</label>
-              <label htmlFor="f-sort">Сортувати</label>
+            <p className="muted cat-found">{found}</p>
+            <div className="row cat-tools">
+              <button type="button" className="filters-toggle" aria-expanded={open} aria-controls="cat-filters" onClick={() => setOpen(!open)}>
+                {open ? "Сховати фільтри" : "Фільтри"}{chips.length > 0 && <span className="badge">{chips.length}</span>}
+              </button>
+              <label className="check small"><input type="checkbox" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /> <span className="grp-long">Групувати за поколінням</span><span className="grp-short">Групувати</span></label>
+              <label htmlFor="f-sort" className="sort-label">Сортувати</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
                 {([["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші спершу"], ...(showPrices ? [["price", "Ціна: спершу дешевші"]] : []),
                   ["cost", "Економічність (вартість 100 км)"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["tco", showPrices ? "Вартість володіння" : "Утримання на рік"]] as [string, string][])
                   .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select>
+              {f.sort === "recommended" && <button type="button" className="info-btn" aria-expanded={hint} aria-controls="sort-hint" aria-label="Що означає «Рекомендовані»" onClick={() => setHint(!hint)}>i</button>}
             </div>
           </div>
-          {f.sort === "recommended" && <p className="small muted" style={{ marginTop: -8 }}>Рекомендовані: за надійністю, але з різних марок і моделей, щоб перший екран не займала одна марка.</p>}
+          {f.sort === "recommended" && hint && <p id="sort-hint" className="small muted" style={{ marginTop: -8 }}>Рекомендовані: за надійністю, але з різних марок і моделей, щоб перший екран не займала одна марка.</p>}
           {error && <p className="err">{error}</p>}
           <div className="cards compact">
             {data?.items.map((c) => <CarCard key={c.slug} car={c}

@@ -8,6 +8,7 @@ export interface Car {
   /** with ?group=true: how many versions of this generation the card stands for, and a few of their names */
   group_count?: number;
   group_others?: string[];
+  group_more?: { slug: string; name: string }[];
   slug: string;
   brand: string;
   model: string;
