@@ -366,6 +366,12 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .combo-caret{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:14px;line-height:1;padding:6px 8px;min-height:0;color:var(--muted);cursor:pointer}
 .combo-clear{position:absolute;right:30px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;line-height:1;padding:4px 8px;min-height:0;color:var(--muted);cursor:pointer}
 .picker input[role=combobox]{padding-right:56px}
+/* year fields: a compact grid of years under the field, a few rows high, instead of the browser's screen-tall list */
+.year-picker{min-width:0}
+.year-grid{position:absolute;z-index:15;left:0;right:0;top:calc(100% + 4px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);max-height:216px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.year-grid button{min-height:0;padding:7px 0;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:13.5px;font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer}
+.year-grid button:hover,.year-grid button.on{background:var(--surface-2)}
+.year-grid button.sel{background:var(--accent);color:var(--accent-ink)}
 .chat-turn{display:grid;gap:8px}
 .chat-bubble{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;gap:6px;max-width:100%;overflow-wrap:anywhere}
 .chat-turn.user .chat-bubble{background:var(--accent-soft);border-color:var(--accent);justify-self:end;max-width:min(640px,100%)}
