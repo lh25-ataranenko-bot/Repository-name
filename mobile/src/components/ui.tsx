@@ -4,9 +4,9 @@ import {
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Defs, G, Image as SvgImage, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, Ellipse, G, Image as SvgImage, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from "react-native-svg";
 import { API_BASE } from "@/lib/api";
-import { ART, ART_THEME, carArt, type ArtShape } from "@/lib/carArt";
+import { ART, ART_THEME, carArt, type ArtShape, type CarPicture } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useIsDark, useTheme } from "@/lib/theme";
@@ -154,6 +154,7 @@ function drawArt(s: ArtShape, i: number): ReactNode {
   switch (s.t) {
     case "rect": return <Rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} fill={s.fill} opacity={s.op} stroke={s.stroke} strokeWidth={s.sw} />;
     case "circle": return <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill} />;
+    case "ellipse": return <Ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} fill={s.fill} />;
     case "image": return <SvgImage key={i} x={s.x} y={s.y} width={s.w} height={s.h} href={{ uri: s.href }} opacity={s.op} preserveAspectRatio="xMidYMid meet" />;
     case "text": return <SvgText key={i} x={s.x} y={s.y} textAnchor="middle" fontSize={s.size} fontWeight={s.weight} letterSpacing={s.spacing} fill={s.fill} opacity={s.op}>{s.text}</SvgText>;
     case "group": return <G key={i} transform={s.transform}>{s.children.map(drawArt)}</G>;
@@ -161,7 +162,7 @@ function drawArt(s: ArtShape, i: number): ReactNode {
 }
 
 /** The AutoWise picture of a car without a licensed photo: its body type, the make's emblem and the model on the plate. */
-export function CarArt({ body, brand, model, logo, logoDark, width = 120 }: { body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; width?: number }) {
+export function CarArt({ body, brand, model, logo, logoDark, width = 120, car }: { body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; width?: number; car?: CarPicture | null }) {
   const theme = useIsDark() ? "dark" : "light";
   const p = ART_THEME[theme];
   return (
@@ -173,8 +174,11 @@ export function CarArt({ body, brand, model, logo, logoDark, width = 120 }: { bo
         <RadialGradient id="arthalo" cx="0.5" cy="0.45" r="0.55">
           <Stop offset="0" stopColor="#ffffff" stopOpacity={p.halo} /><Stop offset="1" stopColor="#ffffff" stopOpacity={0} />
         </RadialGradient>
+        <RadialGradient id="artshadow" cx="0.5" cy="0.5" r="0.5">
+          <Stop offset="0" stopColor="#000000" stopOpacity={0.42} /><Stop offset="1" stopColor="#000000" stopOpacity={0} />
+        </RadialGradient>
       </Defs>
-      {carArt({ body, brand, model, logo, logoDark, base: API_BASE, ink: p.ink, theme }).map(drawArt)}
+      {carArt({ body, brand, model, logo, logoDark, base: API_BASE, ink: p.ink, theme, car }).map(drawArt)}
     </Svg>
   );
 }

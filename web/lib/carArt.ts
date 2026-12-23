@@ -14,6 +14,7 @@ export const ART_THEME = {
 export type ArtShape =
   | { t: "rect"; x: number; y: number; w: number; h: number; r?: number; fill: string; op?: number; stroke?: string; sw?: number }
   | { t: "circle"; cx: number; cy: number; r: number; fill: string }
+  | { t: "ellipse"; cx: number; cy: number; rx: number; ry: number; fill: string }
   | { t: "image"; x: number; y: number; w: number; h: number; href: string; op?: number; theme?: "light" | "dark" }
   | { t: "text"; x: number; y: number; text: string; size: number; fill: string; weight?: number; op?: number; spacing?: number }
   | { t: "group"; transform: string; children: ArtShape[] };
@@ -33,11 +34,15 @@ const PLATE: Record<string, { x: number; y: number; w: number; k: number }> = {
 };
 export const BODIES = Object.keys(PLATE);
 
+/** A cut-out picture of this very generation (transparent background, no plate): drawn in place of the body type. */
+export type CarPicture = { url: string; w: number; h: number };
+
 /** Layers of the picture, back to front. `base` is the API origin ("" on the site, where /api is proxied).
  *  The backdrop is the gradients #artbg (studio sweep) and #arthalo (soft light behind the emblem, used in the dark theme),
  *  which the renderer defines for the current theme; `ink` colours the make's name when it has no emblem. */
-export function carArt({ body, brand, model, logo, logoDark, base = "", ink = "#4b5563", theme }: {
+export function carArt({ body, brand, model, logo, logoDark, base = "", ink = "#4b5563", theme, car }: {
   body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; base?: string; ink?: string;
+  car?: CarPicture | null; // the generation's own picture; the shadow under it is the gradient #artshadow
   theme?: "light" | "dark"; // known on the phone; on the site both emblems are drawn and CSS shows the one for the theme
 }): ArtShape[] {
   const b = PLATE[body] ? body : "sedan";
@@ -48,6 +53,18 @@ export function carArt({ body, brand, model, logo, logoDark, base = "", ink = "#
       ? theme ? [img(theme === "dark" ? logoDark : logo, op)] : [img(logo, op, "light"), img(logoDark, op, "dark")]
       : logo ? [img(logo, op)]
       : [{ t: "text", x: ART.w / 2, y: 455, text: brand.toUpperCase(), size: Math.min(260, Math.round(1250 / (0.75 * Math.max(brand.length, 1)))), fill: ink, weight: 800, spacing: 4, op }];
+  if (car) {
+    // fit into the frame, standing on the same floor line as the body pictures
+    const s = Math.min((ART.w - 120) / car.w, 600 / car.h);
+    const w = car.w * s, h = car.h * s, floor = 712;
+    return [
+      { t: "rect", x: 0, y: 0, w: ART.w, h: ART.h, fill: "url(#artbg)" },
+      { t: "rect", x: 0, y: 0, w: ART.w, h: ART.h, fill: "url(#arthalo)" },
+      ...emblem(0.9),
+      { t: "ellipse", cx: ART.w / 2, cy: floor - 6, rx: w * 0.52, ry: 34, fill: "url(#artshadow)" },
+      { t: "image", x: (ART.w - w) / 2, y: floor - h, w, h, href: base + car.url },
+    ];
+  }
   const pw = p.w, ph = pw / 4;
   const name = model.toUpperCase();
   const fs = Math.round(Math.min(ph * 0.72, (pw * 0.78) / (Math.max(name.length, 2) * 0.84)) * 10) / 10;

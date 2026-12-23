@@ -1,6 +1,7 @@
 """Loads modifications as plain dicts and builds the comparison table."""
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -56,6 +57,35 @@ def brand_logos(name: str = "logos.json") -> dict[str, str]:
     return json.loads(f.read_text()) if f.exists() else {}
 
 
+_TR = dict(zip("абвгґдеєжзиіїйклмнопрстуфхцчшщьюя", ["a", "b", "v", "h", "g", "d", "e", "ie", "zh", "z", "y", "i", "i", "i",
+              "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "kh", "ts", "ch", "sh", "shch", "", "iu", "ia"]))
+
+
+def art_slug(*parts: str) -> str:
+    """File name of a car picture: make, model and generation in ASCII (the photo list's «Назва файлу»)."""
+    s = "".join(_TR.get(ch, ch) for ch in " ".join(parts).lower().replace("+", " plus ").replace("–", "-").replace("—", "-"))
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def car_pictures() -> dict[str, list[int]]:
+    """Slug → [width, height] of the cut-out pictures under /api/art/cars (scripts/art/car_pictures.py)."""
+    f = _ART / "cars.json"
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def attach_car_art(cars: list[Car]) -> None:
+    """The generation's own picture, else one for the whole model; the body-type picture is drawn otherwise."""
+    pics = car_pictures()
+    for c in cars:
+        c["car_art"] = None
+        for s in (art_slug(c["brand"], c["model"], c["generation"]), art_slug(c["brand"], c["model"])):
+            if s in pics:
+                w, h = pics[s]
+                c["car_art"] = {"url": f"/api/art/cars/{s}.webp", "w": w, "h": h}
+                break
+
+
 # Kinds of hybrid. Read from the modification's name, gearbox and battery, since the catalogue has no field for it:
 # mild (48 V and similar: the engine always drives), full parallel (an electric motor inside a normal automatic,
 # DSG/DCT), full series-parallel (power-split or e-CVT: Toyota, Lexus, Ford, Honda e:HEV, Nissan e-Power),
@@ -106,6 +136,7 @@ def load_cars(db: Session) -> list[Car]:
     for c in cars:
         c["brand_logo"] = f"/api/art/logos/{logos[c['brand']]}" if c["brand"] in logos else None
         c["brand_logo_dark"] = f"/api/art/logos/{dark[c['brand']]}" if c["brand"] in dark else None
+    attach_car_art(cars)
     # yearly maintenance and repairs estimated by class where the catalogue has no data (see estimates.py)
     estimate_running_costs(cars)
     estimate_weights(cars)  # curb weight from the same generation, model or body size where it is missing

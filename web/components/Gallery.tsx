@@ -1,11 +1,12 @@
 import { api } from "@/lib/api";
 import type { CarPhoto } from "@/lib/types";
+import type { CarPicture } from "@/lib/carArt";
 import { CarArt } from "./CarArt";
 
 /** Photos with author and licence under each one; the AutoWise picture of the body type when there are none. */
-export async function Gallery({ slug, body, brand, model, logo, logoDark, alt }: { slug: string; body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; alt: string }) {
+export async function Gallery({ slug, body, brand, model, logo, logoDark, alt, car }: { slug: string; body: string; brand: string; model: string; logo?: string | null; logoDark?: string | null; alt: string; car?: CarPicture | null }) {
   const photos = await api<CarPhoto[]>(`/api/cars/${slug}/photos`).catch(() => [] as CarPhoto[]);
-  if (!photos.length) return <CarArt body={body} brand={brand} model={model} logo={logo} logoDark={logoDark} alt={alt} />;
+  if (!photos.length) return <CarArt body={body} brand={brand} model={model} logo={logo} logoDark={logoDark} alt={alt} car={car} />;
   const [main, ...rest] = photos;
   const credit = (p: CarPhoto) => (
     <figcaption className="small muted">

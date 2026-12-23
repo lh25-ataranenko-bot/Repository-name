@@ -28,7 +28,7 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
           </View>
           {c.photo
             ? <Image source={{ uri: API_BASE + c.photo.url }} style={{ width: 96, height: 64, borderRadius: 6 }} accessibilityLabel={`${c.brand} ${c.model}`} />
-            : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} width={96} />}
+            : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} car={c.car_art} width={96} />}
         </Row>
         <Row style={{ justifyContent: "space-between" }}>
           <Stat label="Потужність" value={c.hp != null ? `${nf(c.hp)} к.с.` : ND} />
