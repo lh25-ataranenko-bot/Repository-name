@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { CompareTray } from "@/components/CompareTray";
 import { ToTop } from "@/components/ToTop";
+import { Touch } from "@/components/Touch";
 import { Header } from "@/components/Header";
 import { THEME_BOOT } from "@/lib/theme";
 import { StoreProvider } from "@/lib/store";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="footer"><div className="wrap">AutoWise · Характеристики з відкритих джерел (виробники, Euro NCAP, NHTSA, Wikidata та ін.); у кожної модифікації вказані джерело, дата оновлення і статус перевірки. Оцінки й розрахунки довідкові — перед купівлею перевіряйте авто наживо. Емблеми марок належать їхнім власникам.</div></footer>
           <CompareTray />
           <ToTop />
+          <Touch />
         </StoreProvider>
       </body>
     </html>
