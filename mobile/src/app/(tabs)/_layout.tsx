@@ -1,11 +1,25 @@
 import { router } from "expo-router";
 import { Tabs } from "expo-router/tabs";
-import { linkPeek, usePeek } from "@/components/Touch";
+import { Bubble, linkPeek, usePeek } from "@/components/Touch";
 import { Text, type ColorValue } from "react-native";
 import { useStore } from "@/lib/store";
-import { useTheme } from "@/lib/theme";
+import { setThemePref, useThemePref, useTheme } from "@/lib/theme";
 
 const icon = (glyph: string) => ({ color }: { color: ColorValue }) => <Text style={{ color, fontSize: 18 }}>{glyph}</Text>;
+
+/** One round button in the header switches light and dark; its icon shows the theme in use (as on the site). */
+function ThemeButton() {
+  const t = useTheme();
+  const pref = useThemePref();
+  const next = pref === "dark" ? "light" : "dark";
+  return (
+    <Bubble onPress={() => setThemePref(next)} swell={1.2} accessibilityRole="button" accessibilityLabel={next === "dark" ? "Увімкнути темну тему" : "Увімкнути світлу тему"}
+      style={{ width: 38, height: 38, borderRadius: 19, marginRight: 12, alignItems: "center", justifyContent: "center", backgroundColor: t.surface, borderColor: t.line, borderWidth: 1,
+        shadowColor: "#000", shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
+      <Text style={{ fontSize: 18, color: t.ink }}>{pref === "dark" ? "☾" : "☀"}</Text>
+    </Bubble>
+  );
+}
 
 export default function TabsLayout() {
   const t = useTheme();
@@ -19,6 +33,7 @@ export default function TabsLayout() {
       tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.line },
       headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, sceneStyle: { backgroundColor: t.bg },
       animation: "fade", // a soft cross-fade between sections
+      headerRight: () => <ThemeButton />,
     }}>
       <Tabs.Screen name="index" listeners={hold("/", "Підбір", "Пошук авто, популярні марки й інструменти.")} options={{ title: "Підбір", headerTitle: "AutoWise", tabBarIcon: icon("◎") }} />
       <Tabs.Screen name="catalog" listeners={hold("/catalog", "Каталог", "Усі модифікації з характеристиками, фільтрами й сортуванням.")} options={{ title: "Каталог", tabBarIcon: icon("☰") }} />

@@ -3,13 +3,15 @@ import { Image, View } from "react-native";
 import { API_BASE } from "@/lib/api";
 import { FUEL, amountUnit, isEV, nf, usd, years, MARKET_OF } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { useTheme } from "@/lib/theme";
+import { useIsDark, useTheme } from "@/lib/theme";
+import { Hint } from "./Hint";
 import type { Car } from "@/lib/types";
 import { Button, Card, ND, Row, CarArt, T, useToast } from "./ui";
 import { Bubble, usePeek } from "./Touch";
 
 export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode }) {
   const t = useTheme();
+  const isDark = useIsDark();
   const { compare, toggleCompare, showPrices } = useStore();
   const toast = useToast();
   const inCmp = compare.includes(c.slug);
@@ -35,9 +37,17 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
         <Row style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
             <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-              <T style={{ fontSize: 11.5, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: t.ink }}>{c.brand}</T>
-              <T style={{ fontSize: 12.5, fontWeight: "600", color: t.ink }}>· {c.model}</T>
-              <T style={{ fontSize: 10.5, letterSpacing: 0.6, color: t.muted, backgroundColor: t.surface2, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" }}>{c.generation}</T>
+              {/* the make's emblem on a light chip, as on the site's cards (dark emblems stay visible in the dark theme) */}
+              {c.brand_logo && (
+                <View style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: isDark && c.brand_logo_dark ? "transparent" : "#eef1f5", alignItems: "center", justifyContent: "center" }}>
+                  <Image source={{ uri: API_BASE + ((isDark && c.brand_logo_dark) || c.brand_logo) }} style={{ width: 19, height: 16 }} resizeMode="contain" accessible={false} />
+                </View>
+              )}
+              {/* make, model and generation explain themselves when tapped, as on the site */}
+              <Hint slug={c.slug} kind="brand" text={c.brand} style={{ fontSize: 11.5, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: t.ink }} />
+              <T style={{ fontSize: 12.5, fontWeight: "600", color: t.ink }}>·</T>
+              <Hint slug={c.slug} kind="model" text={c.model} style={{ fontSize: 12.5, fontWeight: "600", color: t.ink }} />
+              <Hint slug={c.slug} kind="generation" text={c.generation} style={{ fontSize: 10.5, letterSpacing: 0.6, color: t.muted, backgroundColor: t.surface2, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" }} />
             </View>
             <T v="h3">{c.name}</T>
             <T v="muted">{years(c)} · {FUEL[c.fuel]} · {c.transmission ?? "—"}</T>

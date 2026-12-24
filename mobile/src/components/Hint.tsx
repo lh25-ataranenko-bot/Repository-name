@@ -1,21 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, View, type TextStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T } from "@/components/ui";
 import { useTheme } from "@/lib/theme";
-import type { HintInfo } from "@/lib/types";
+import { api } from "@/lib/api";
+import type { Explain, HintInfo } from "@/lib/types";
 
 /** A term (gearbox, engine, body, generation code) the reader taps to get a short plain-language explanation,
- *  shown in a sheet at the bottom of the screen. Without `info` it is plain text. */
-export function Hint({ info, text, style, v = "small" }: { info?: HintInfo | null; text: string; style?: TextStyle; v?: "h2" | "h3" | "small" | "body" | "eyebrow" | "muted" }) {
+ *  shown in a sheet at the bottom of the screen. Either `info` is given, or `slug` + `kind` load it when first
+ *  opened (the catalogue cards). Without either it is plain text. */
+export function Hint({ info: given, slug, kind, text, style, v = "small" }: {
+  info?: HintInfo | null; slug?: string; kind?: Exclude<keyof Explain, "assists">; text: string; style?: TextStyle; v?: "h2" | "h3" | "small" | "body" | "eyebrow" | "muted";
+}) {
   const [open, setOpen] = useState(false);
+  const [loaded, setLoaded] = useState<HintInfo | null | undefined>(undefined);
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  if (!info) return <T v={v} style={style}>{text}</T>;
+  useEffect(() => {
+    if (!open || given || loaded !== undefined || !slug || !kind) return;
+    api<Explain>(`/api/cars/${encodeURIComponent(slug)}/explain`).then((e) => setLoaded(e[kind] ?? null)).catch(() => setLoaded(null));
+  }, [open, given, loaded, slug, kind]);
+  if (!given && !(slug && kind && loaded !== null)) return <T v={v} style={style}>{text}</T>;
+  const info: HintInfo = given ?? loaded ?? { title: text, text: "Завантаження…", facts: [], label: null };
   return (
     <>
       <T v={v} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityHint="Показує пояснення"
-        suppressHighlighting style={[style, { color: t.accent }]}>
+        suppressHighlighting style={[{ color: t.accent }, style]}>
         {text}
       </T>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

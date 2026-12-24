@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { api, API_BASE } from "@/lib/api";
-import { Image, ScrollView, View } from "react-native";
+import { Image, Linking, ScrollView, View } from "react-native";
 import { Bubble, linkPeek, usePeek } from "@/components/Touch";
 import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, CarArt, T, useToast } from "@/components/ui";
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
@@ -119,6 +119,8 @@ export default function CarScreen() {
       {section("Динаміка й економічність", [["0–100 км/год", v(c.acc, "с", 1)], ["Макс. швидкість", v(c.vmax, "км/год")], ["Витрата (паспорт)", v(c.cons_pass, consUnit(c), 1)], ["Витрата (реальна)", v(c.cons_real, consUnit(c), 1)], [isEV(c) ? "Батарея (корисна)" : "Бак", isEV(c) ? v(c.battery, "кВт·год") : v(c.tank, amountUnit(c), c.fuel === "hydrogen" ? 1 : 0)], ["Запас ходу (реальний)", v(c.range_km, "км")]])}
       {section("Кузов і габарити", [["Кузов", BODY[c.body] ?? ND, c.explain?.body], ["Покоління", c.generation, c.explain?.generation], ["Д × Ш × В", c.length ? `${nf(c.length)} × ${nf(c.width)} × ${nf(c.height)} мм` : ND], ["Колісна база", v(c.wheelbase, "мм")], ["Кліренс", v(c.clearance, "мм")], ["Багажник", v(c.trunk, "л")], ["Споряджена маса", c.weight != null && c.estimated?.includes("weight") ? `≈ ${nf(c.weight)} кг (оцінка ${c.weight_basis})` : v(c.weight, "кг")]])}
       {section("Безпека й ринок", [["Euro NCAP", c.ncap != null ? `${"★".repeat(c.ncap)}${"☆".repeat(5 - c.ncap)} (${c.ncap_year}${c.ncap_reference ? ", довідково" : ""})` : ND], ["Подушки безпеки", v(c.airbags)], ["ТО на рік", c.maint_per_year != null ? `${c.estimated?.includes("maint_per_year") ? "≈ " : ""}${usd(c.maint_per_year)}` : ND], ["Знецінення на рік", c.depreciation != null ? `${nf(c.depreciation * 100, 1)} %` : ND], ["Ліквідність", c.liquidity ?? ND]])}
+      {/* the official Euro NCAP report, when the rating came from it (as the site links it) */}
+      {c.ncap != null && c.ncap_source?.startsWith("https://") && <T v="small" accessibilityRole="link" style={{ color: t.accent }} onPress={() => Linking.openURL(c.ncap_source!)}>Звіт Euro NCAP на euroncap.com ↗</T>}
       {c.assists.length > 0 && (
         <Card>
           <T v="h3">Асистенти водія</T>

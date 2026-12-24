@@ -6,11 +6,13 @@ import { Bubble, linkPeek, ToTop, usePeek, useToTop } from "@/components/Touch";
 import { useRef } from "react";
 import { API_BASE } from "@/lib/api";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
+import { Hint } from "@/components/Hint";
+import type { HintInfo } from "@/lib/types";
 import { useIsDark, useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 
-interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; logo?: string | null; logo_dark?: string | null }
-interface ModelRow { brand: string; model: string; alias?: string | null; modifications: number }
+interface BrandRow { brand: string; country: string | null; alias: string | null; models: number; models_in_production: number; models_with_specs: number; logo?: string | null; logo_dark?: string | null; hint?: HintInfo | null }
+interface ModelRow { brand: string; model: string; alias?: string | null; modifications: number; hint?: HintInfo | null }
 
 /** All brands since 1990; typing searches models across every brand. */
 export default function Brands() {
@@ -53,7 +55,8 @@ export default function Brands() {
       renderItem={({ item }: { item: Item }) => "model" in item ? (
         <Bubble accessibilityRole="link" style={row} swell={1.02} onPress={() => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } })}
           onLongPress={linkPeek(peek, `${item.brand} ${item.model}`, "Покоління й модифікації моделі.", () => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } }))}>
-          <T style={{ fontWeight: "700" }}>{item.brand} {item.model}</T>
+          {/* "ⓘ" explains the model in plain words, as on the site's brand list */}
+          <Row style={{ gap: 6 }}><T style={{ fontWeight: "700" }}>{item.brand} {item.model}</T>{item.hint && <Hint v="body" info={item.hint} text="ⓘ" />}</Row>
           <T v="small">{item.modifications ? `модифікацій: ${nf(item.modifications)}` : "характеристики ще не додані"}{item.alias ? ` · також ${item.alias}` : ""}</T>
         </Bubble>
       ) : (
@@ -62,7 +65,7 @@ export default function Brands() {
           {/* the emblem large and faint on the right, behind the text */}
           {item.logo && <Image source={{ uri: API_BASE + ((isDark && item.logo_dark) || item.logo) }} resizeMode="contain" accessible={false}
             style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 96, opacity: isDark ? 0.24 : 0.2 }} />}
-          <T style={{ fontWeight: "700" }}>{item.brand}</T>
+          <Row style={{ gap: 6 }}><T style={{ fontWeight: "700" }}>{item.brand}</T>{item.hint && <Hint v="body" info={item.hint} text="ⓘ" />}</Row>
           <T v="small">{item.country ?? "—"} · моделей: {nf(item.models)} · випускаються: {nf(item.models_in_production)} · з характеристиками: {nf(item.models_with_specs)}</T>
         </Bubble>
       )}

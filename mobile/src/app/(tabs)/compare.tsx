@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { nameOf, shortOf, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
+import { CarSwatch } from "@/components/CarSwatch";
 import type { CompareResult } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
 
@@ -56,6 +57,7 @@ export default function Compare() {
             {cars.map((c, i) => (
               <View key={c.slug} style={{ width: COL, paddingRight: 8, gap: 4 }}>
                 <View style={{ height: 4, borderRadius: 2, backgroundColor: seriesColor(t, i) }} />
+                <CarSwatch body={c.body} color={seriesColor(t, i)} size={56} />
                 <T v="h3" style={{ fontSize: 14 }}>{c.brand} {shortOf(c)}</T>
                 <Row><Button small kind="ghost" title="Деталі" onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: c.slug } })} /><Button small kind="ghost" title="×" onPress={() => toast(toggleCompare(c.slug))} /></Row>
               </View>
@@ -83,7 +85,7 @@ export default function Compare() {
       {showPrices && <YearChooser cars={cars.map((c) => ({ slug: c.slug, name: `${c.brand} ${shortOf(c)}`, year_from: c.year_from, year_to: c.year_to, year_ref: c.year_ref }))} />}
       <Card>
         <T v="h3">Оцінки за категоріями</T>
-        <Row>{cars.map((c, i) => <Row key={c.slug} style={{ gap: 4 }}><View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: seriesColor(t, i) }} /><T v="small">{shortOf(c)}</T></Row>)}</Row>
+        <Row>{cars.map((c, i) => <Row key={c.slug} style={{ gap: 4 }}><CarSwatch body={c.body} color={seriesColor(t, i)} /><T v="small">{shortOf(c)}</T></Row>)}</Row>
         <ScoreBars series={cars.map((c) => c.scores)} />
       </Card>
       <Card>
