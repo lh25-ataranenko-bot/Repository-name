@@ -61,14 +61,14 @@ export function Hint({ info, slug, kind, children, className }: {
       if (e.type === "keydown") btn.current?.focus();
     };
     // scrolling inside the hint scrolls its text; when the page scrolls the hint moves with its term, staying on screen,
-    // and closes once the term is well off screen (more than half a screen away). Also ×, Escape or a tap outside.
+    // and closes once the term is well off screen (more than a third of a screen away). Also ×, Escape or a tap outside.
     let raf = 0;
     const follow = () => {
       raf = 0;
       if (!btn.current || !pop.current) return;
       const vh = Math.round(window.visualViewport?.height ?? window.innerHeight);
       const tr = btn.current.getBoundingClientRect();
-      if (tr.bottom < -vh * 0.6 || tr.top > vh * 1.6) { setOpen(false); return; } // scrolled well past its term
+      if (tr.bottom < -vh * 0.3 || tr.top > vh * 1.3) { setOpen(false); return; } // scrolled well past its term
       const tt = tr.top, d = tt - termTop.current, h = Math.min(pop.current.offsetHeight, vh - 24);
       termTop.current = tt;
       if (d) setPos((p) => p && { ...p, top: Math.max(12, Math.min(p.top + d, vh - h - 12)) });
