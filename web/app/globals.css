@@ -141,7 +141,7 @@ button.chip{cursor:pointer}
 .bad-text{color:var(--bad);font-weight:600}
 .pill.info{background:var(--accent-soft);color:var(--accent)}
 .pill.plain{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
-.nd{color:var(--muted);font-weight:400;font-style:normal;opacity:.75}
+.nd{color:var(--muted);font-weight:400;font-style:normal}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 /* «У порівнянні»: a white check in a circle on the pressed (accent) button */
@@ -596,3 +596,11 @@ td.n .hint-term{white-space:normal;text-align:right}
   .hint-pop p{margin:8px 12px 0}.hint-pop ul{margin:8px 12px 0;padding-top:8px;font-size:13px}.hint-close{top:5px;right:5px}}
 /* a dialog only scrolls up and down: a wide table inside scrolls on its own, the dialog never slides sideways */
 dialog{overflow-x:hidden;overscroll-behavior:contain}
+
+/* lists that load as you scroll, and a button back to the top */
+.list-more{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 4px;min-height:24px}
+.to-top{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:31;width:46px;height:46px;padding:0;border-radius:50%;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:20px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.18);
+  display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .2s,transform .2s}
+.to-top.on{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}

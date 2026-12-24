@@ -4,7 +4,7 @@ import { CompareLabel } from "@/components/CompareLabel";
 import { BudgetField } from "@/components/BudgetField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { api } from "@/lib/api";
 import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, usd, years as yearsOf, nf } from "@/lib/format";
@@ -14,6 +14,10 @@ import { GearFields } from "@/components/GearFields";
 import { FuelFields } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
+
+/** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
+const RANK_STEP = 10;
+const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? RANK_STEP : Infinity);
 
 function Rating() {
   const p = useSearchParams();
@@ -31,6 +35,17 @@ function Rating() {
   const opts = useOptions(f);
   const tags = p.get("tags")?.split("|") ?? [];
   const [data, setData] = useState<RatingResponse | null>(null);
+  const [shown, setShown] = useState(Infinity);
+  const sentinel = useRef<HTMLDivElement>(null);
+  useEffect(() => setShown(firstPart()), [data]); // a new ranking starts again from the top ten
+  // the next ten appear as the end of the list comes near
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) setShown((n) => n + RANK_STEP); }, { rootMargin: "800px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  });
 
   useEffect(() => {
     api<Meta>("/api/meta").then((m) => {
@@ -92,7 +107,7 @@ function Rating() {
         <section className="stack" style={{ minWidth: 0 }}>
           <p className="muted">{data ? `Підходить: ${data.matched} з ${data.matched + data.excluded_total}${data.matched > data.ranked.length ? `, показано найкращі ${nf(data.ranked.length)}` : ""}. Пріоритет: ${(PRESETS[preset] ?? "власні ваги").toLowerCase()}.` : "Рахуємо рейтинг…"}</p>
           <div className="rank">
-            {data?.ranked.map((r, i) => {
+            {data?.ranked.slice(0, shown).map((r, i) => {
               const c = r.car;
               return (
                 <article className="rank-item" key={c.slug}>
@@ -116,6 +131,10 @@ function Rating() {
             })}
             {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span></div>}
           </div>
+          {data && shown < data.ranked.length && (
+            <div className="list-more" ref={sentinel}><span className="small muted" aria-live="polite">Показано {shown} з {data.ranked.length}</span>
+              {typeof IntersectionObserver === "undefined" && <button onClick={() => setShown((n) => n + RANK_STEP)}>Показати ще</button>}</div>
+          )}
           {data && data.excluded.length > 0 && (
             <details><summary>Не пройшли обов’язкові умови ({nf(data.excluded_total)}{data.excluded_total > data.excluded.length ? `, показано ${nf(data.excluded.length)}` : ""})</summary>
               <div className="tbl-wrap" style={{ marginTop: 10 }}><table>

@@ -15,6 +15,8 @@ import { optList, useOptions } from "@/lib/options";
 import type { Car } from "@/lib/types";
 
 const PAGE = 48;
+/** phones get a smaller first part, so the page opens light; the rest loads as you scroll */
+const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? 12 : PAGE);
 const INIT = {
   q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", hybrid_type: "", trans: "any", trans_type: "", drive: "any",
   max_price: "", in_production: "", sort: "recommended", group: "1",
@@ -61,7 +63,7 @@ function Catalog() {
     if (f.group === "1") p.set("group", "true");
     if (f.year_from && f.year_from === f.year_to) p.set("year", f.year_from); // one year: prices for a car of that year
     if (market !== "all") p.set("market", market);
-    p.set("limit", String(PAGE));
+    p.set("limit", String(pageSize()));
     if (offset) p.set("offset", String(offset));
     return p;
   };
@@ -88,7 +90,7 @@ function Catalog() {
       setMore(false);
     }
   };
-  // the next page loads by itself as the end of the list comes into view; the button stays as a fallback
+  // the next page loads by itself as the end of the list comes into view (a button only where the browser cannot tell)
   useEffect(() => {
     const el = sentinel.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -193,8 +195,10 @@ function Catalog() {
             )}
           </div>
           {data && data.items.length < data.count && (
-            <div className="row" ref={sentinel} style={{ justifyContent: "center" }}>
-              <button onClick={loadMore} disabled={more}>{more ? "Завантаження…" : `Показати ще (показано ${nf(data.items.length)} з ${nf(data.count)})`}</button>
+            <div className="list-more" ref={sentinel}>
+              {typeof IntersectionObserver === "undefined"
+                ? <button onClick={loadMore} disabled={more}>{more ? "Завантаження…" : `Показати ще (показано ${nf(data.items.length)} з ${nf(data.count)})`}</button>
+                : <span className="small muted" aria-live="polite">{more ? "Завантаження…" : `Показано ${nf(data.items.length)} з ${nf(data.count)}`}</span>}
             </div>
           )}
         </section>
