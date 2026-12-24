@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { router } from "expo-router";
 import { api } from "@/lib/api";
 import { FlatList, ScrollView, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
+import { ToTop, useToTop } from "@/components/Touch";
 import { Button, Chip, Field, Loading, Row, T } from "@/components/ui";
 import { MissingCar } from "@/components/MissingCar";
 import { MarketCurrency } from "@/components/MarketCurrency";
@@ -20,6 +21,8 @@ const SORTS: [string, string][] = [["recommended", "Рекомендовані"]
 const SORTS_NO_PRICE: [string, string][] = [["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші"], ["cost", "Економічність"], ["tco", "Утримання на рік"], ["acc", "Розгін"]];
 
 export default function Catalog() {
+  const list = useRef<FlatList<Car>>(null);
+  const top = useToTop();
   const t = useTheme();
   const [q, setQ] = useState("");
   const [fuel, setFuel] = useState("any");
@@ -95,7 +98,11 @@ export default function Catalog() {
   };
 
   return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
     <FlatList
+      ref={list}
+      onScroll={top.onScroll}
+      scrollEventThrottle={100}
       style={{ backgroundColor: t.bg }}
       contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
       data={items}
@@ -162,5 +169,7 @@ export default function Catalog() {
       ListEmptyComponent={data ? <View style={{ gap: 10 }}><T v="muted">Нічого не знайдено. Послабте фільтри.</T>
         <MissingCar key={`${brand}|${model}|${year}|${q}`} brand={brand} model={model} year={year} query={q} /></View> : undefined}
     />
+    <ToTop show={top.show} onPress={() => list.current?.scrollToOffset({ offset: 0, animated: true })} />
+    </View>
   );
 }

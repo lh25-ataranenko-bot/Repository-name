@@ -2,6 +2,7 @@ import { Stack } from "expo-router/stack";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider } from "@/components/ui";
+import { PeekProvider, SwipeNav } from "@/components/Touch";
 import { StoreProvider } from "@/lib/store";
 import { configureNotifications } from "@/lib/serviceReminders";
 import { useIsDark, useTheme } from "@/lib/theme";
@@ -15,6 +16,8 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StoreProvider>
         <ToastProvider>
+        <PeekProvider>
+        <SwipeNav>
           <StatusBar style={isDark ? "light" : "dark"} />
           <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg }, headerBackTitle: "Назад" }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -30,6 +33,8 @@ export default function RootLayout() {
             <Stack.Screen name="account/reset" options={{ title: "Новий пароль" }} />
             <Stack.Screen name="account/verify" options={{ title: "Підтвердження пошти" }} />
           </Stack>
+        </SwipeNav>
+        </PeekProvider>
         </ToastProvider>
       </StoreProvider>
     </SafeAreaProvider>

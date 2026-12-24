@@ -15,7 +15,7 @@ export function Hint({ info, text, style, v = "small" }: { info?: HintInfo | nul
   return (
     <>
       <T v={v} onPress={() => setOpen(true)} accessibilityRole="button" accessibilityHint="Показує пояснення"
-        suppressHighlighting={false} style={[style, { color: t.accent }]}>
+        suppressHighlighting style={[style, { color: t.accent }]}>
         {text}
       </T>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>

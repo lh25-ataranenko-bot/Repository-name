@@ -1,7 +1,9 @@
 import { router } from "expo-router";
 import { nf } from "@/lib/format";
 import { useState } from "react";
-import { FlatList, Image, Pressable, View } from "react-native";
+import { FlatList, Image, View } from "react-native";
+import { Bubble, linkPeek, ToTop, usePeek, useToTop } from "@/components/Touch";
+import { useRef } from "react";
 import { API_BASE } from "@/lib/api";
 import { Chip, Field, Loading, Row, T } from "@/components/ui";
 import { useIsDark, useTheme } from "@/lib/theme";
@@ -12,6 +14,9 @@ interface ModelRow { brand: string; model: string; alias?: string | null; modifi
 
 /** All brands since 1990; typing searches models across every brand. */
 export default function Brands() {
+  const peek = usePeek();
+  const top = useToTop();
+  const list = useRef<FlatList<Item>>(null);
   const t = useTheme();
   const isDark = useIsDark();
   const [q, setQ] = useState("");
@@ -30,7 +35,11 @@ export default function Brands() {
   if (!brands.data) return <Loading error={brands.error} />;
   const row = { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: t.line, gap: 2 } as const;
   return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
     <FlatList
+      ref={list}
+      onScroll={top.onScroll}
+      scrollEventThrottle={100}
       contentContainerStyle={{ padding: 16, gap: 4, backgroundColor: t.bg }}
       style={{ backgroundColor: t.bg }}
       ListHeaderComponent={<View style={{ gap: 8, marginBottom: 8 }}>
@@ -42,19 +51,23 @@ export default function Brands() {
       keyExtractor={(x) => ("model" in x ? `${x.brand}|${x.model}` : x.brand)}
       ListEmptyComponent={<T v="muted">Нічого не знайдено.</T>}
       renderItem={({ item }: { item: Item }) => "model" in item ? (
-        <Pressable accessibilityRole="link" style={row} onPress={() => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } })}>
+        <Bubble accessibilityRole="link" style={row} swell={1.02} onPress={() => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } })}
+          onLongPress={linkPeek(peek, `${item.brand} ${item.model}`, "Покоління й модифікації моделі.", () => router.push({ pathname: "/model", params: { brand: item.brand, model: item.model } }))}>
           <T style={{ fontWeight: "700" }}>{item.brand} {item.model}</T>
           <T v="small">{item.modifications ? `модифікацій: ${nf(item.modifications)}` : "характеристики ще не додані"}{item.alias ? ` · також ${item.alias}` : ""}</T>
-        </Pressable>
+        </Bubble>
       ) : (
-        <Pressable accessibilityRole="link" style={[row, { overflow: "hidden" }]} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: item.brand } })}>
+        <Bubble accessibilityRole="link" style={[row, { overflow: "hidden" }]} swell={1.02} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: item.brand } })}
+          onLongPress={linkPeek(peek, item.brand, "Моделі й покоління марки, довідка про неї.", () => router.push({ pathname: "/brand/[name]", params: { name: item.brand } }))}>
           {/* the emblem large and faint on the right, behind the text */}
           {item.logo && <Image source={{ uri: API_BASE + ((isDark && item.logo_dark) || item.logo) }} resizeMode="contain" accessible={false}
             style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 96, opacity: isDark ? 0.24 : 0.2 }} />}
           <T style={{ fontWeight: "700" }}>{item.brand}</T>
           <T v="small">{item.country ?? "—"} · моделей: {nf(item.models)} · випускаються: {nf(item.models_in_production)} · з характеристиками: {nf(item.models_with_specs)}</T>
-        </Pressable>
+        </Bubble>
       )}
     />
+    <ToTop show={top.show} onPress={() => list.current?.scrollToOffset({ offset: 0, animated: true })} />
+    </View>
   );
 }

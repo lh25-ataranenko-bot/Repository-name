@@ -1,7 +1,8 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { api, API_BASE } from "@/lib/api";
-import { Image, Pressable, ScrollView, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
+import { Bubble, linkPeek, usePeek } from "@/components/Touch";
 import { Button, Card, Chip, Loading, Pill, Row, ScoreBars, Screen, CarArt, T, useToast } from "@/components/ui";
 import { ASSIST, BODY, DRIVE, FUEL, MARKET_OF, amountUnit, consUnit, isEV, nameOf, nf, span, usd, years } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -12,6 +13,7 @@ import { Reviews } from "@/components/Reviews";
 import { Hint } from "@/components/Hint";
 
 export default function CarScreen() {
+  const peek = usePeek();
   const { slug, year: yearParam } = useLocalSearchParams<{ slug: string; year?: string }>();
   const [year, setYear] = useState<number | null>(yearParam ? Number(yearParam) : null);
   const t = useTheme();
@@ -146,13 +148,15 @@ export default function CarScreen() {
           <T v="h3">{showPrices ? "Схожі за класом і ціною" : "Схожі за класом"}</T>
           <T v="muted">{showPrices ? "Інші моделі того ж типу кузова з ціною в межах ±30 %." : "Інші моделі того ж типу кузова, схожі за розміром, потужністю й роками випуску."}</T>
           {similar.items.map((s) => (
-            <Pressable key={s.slug} accessibilityRole="link" onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: s.slug } })}
+            <Bubble key={s.slug} accessibilityRole="link" swell={1.02} onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: s.slug } })}
+              onLongPress={() => peek({ kicker: "Авто", title: `${s.brand} ${s.model} ${s.name}`, facts: [["Надійність", s.reliability != null ? `${s.reliability}/100` : "—"], ["Потужність", s.hp != null ? `${nf(s.hp)} к.с.` : "—"]],
+                actions: [{ label: "Відкрити", icon: "→", run: () => router.push({ pathname: "/car/[slug]", params: { slug: s.slug } }) }] })}
               style={{ paddingVertical: 6, borderTopWidth: 1, borderTopColor: t.line }}>
               <T style={{ fontWeight: "700" }}>{s.brand} {s.model} {s.name}</T>
               {showPrices
                 ? <T v="small">{usd(s.price)} · володіння 5 р.: {usd(s.tco_5y)}{s.diff.tco_5y != null ? ` (${s.diff.tco_5y < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.tco_5y))})` : ""} · надійність {s.reliability ?? "—"}</T>
                 : <T v="small">утримання {usd(s.running_per_year ?? null)}/рік{s.diff.running_per_year != null && Math.abs(s.diff.running_per_year) >= 0.5 ? ` (${s.diff.running_per_year < 0 ? "дешевше" : "дорожче"} на ${usd(Math.abs(s.diff.running_per_year))})` : ""} · надійність {s.reliability ?? "—"} · {s.hp != null ? `${nf(s.hp)} к.с.` : "—"}</T>}
-            </Pressable>
+            </Bubble>
           ))}
         </Card>
       )}

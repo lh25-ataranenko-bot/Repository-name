@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
+import { Bubble, linkPeek, usePeek } from "@/components/Touch";
 import { Button, Card, Chip, Field, Row, Screen, T } from "@/components/ui";
 import { CarRow } from "@/components/CarRow";
 import { api } from "@/lib/api";
@@ -25,6 +26,7 @@ interface BrandRow { brand: string; models: number; modifications: number; logo?
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
 
 export default function Home() {
+  const peek = usePeek();
   const t = useTheme();
   const [q, setQ] = useState("");
   const brands = useApi<BrandRow[]>("/api/brands").data ?? [];
@@ -86,14 +88,15 @@ export default function Home() {
           </Row>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {makes.map((b) => (
-              <Pressable key={b.brand} accessibilityRole="link" accessibilityLabel={b.brand} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: b.brand } })}
+              <Bubble key={b.brand} accessibilityRole="link" accessibilityLabel={b.brand} swell={1.06} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: b.brand } })}
+                onLongPress={linkPeek(peek, b.brand, "Моделі й покоління марки, довідка про неї.", () => router.push({ pathname: "/brand/[name]", params: { name: b.brand } }))}
                 style={[tile, { width: "31.5%", alignItems: "center", paddingVertical: 10, gap: 6 }]}>
                 {/* the emblem keeps its colours on a light chip, so dark ones stay visible in the dark theme */}
                 <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: "#eef1f5", alignItems: "center", justifyContent: "center" }}>
                   <Image source={{ uri: API_BASE + b.logo }} style={{ width: 36, height: 30 }} resizeMode="contain" />
                 </View>
                 <T style={{ fontSize: 12.5, textAlign: "center" }} numberOfLines={1}>{b.brand}</T>
-              </Pressable>
+              </Bubble>
             ))}
           </View>
         </>
@@ -101,10 +104,11 @@ export default function Home() {
       <T v="h2">Інструменти</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         {TOOLS.map(([href, title, d]) => (
-          <Pressable key={href} accessibilityRole="link" onPress={() => router.push(href as never)} style={[tile, { width: "48.5%", padding: 12, gap: 2 }]}>
+          <Bubble key={href} accessibilityRole="link" swell={1.04} onPress={() => router.push(href as never)} onLongPress={linkPeek(peek, title, d, () => router.push(href as never))}
+            style={[tile, { width: "48.5%", padding: 12, gap: 2 }]}>
             <T v="h3" style={{ fontSize: 15 }}>{title}</T>
             <T v="muted" style={{ fontSize: 12.5 }}>{d}</T>
-          </Pressable>
+          </Bubble>
         ))}
       </View>
       <T v="h2">Швидкий старт</T>

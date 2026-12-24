@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { Bubble, ToTop, usePeek, useToTop } from "./Touch";
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance,
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,11 +34,17 @@ export function T({ v = "body", style, ...p }: TextProps & { v?: Variant }) {
 /* ---------- layout ---------- */
 export function Screen({ children, refresh }: { children: ReactNode; refresh?: ReactNode }) {
   const t = useTheme();
+  const list = useRef<ScrollViewInstance>(null);
+  const top = useToTop();
   return (
-    <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-      {refresh}
-      {children}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      <ScrollView ref={list} style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"
+        onScroll={top.onScroll} scrollEventThrottle={100}>
+        {refresh}
+        {children}
+      </ScrollView>
+      <ToTop show={top.show} onPress={() => list.current?.scrollTo({ y: 0, animated: true })} />
+    </View>
   );
 }
 
@@ -51,35 +58,48 @@ export function Row({ style, ...p }: ViewProps) {
 }
 
 /* ---------- controls ---------- */
+/** Holding a button shows what it does, with "Press" (the site does the same). */
+function holdPeek(peek: ReturnType<typeof usePeek>, title: string, text: string, press?: PressableProps["onPress"]) {
+  return press ? () => peek({ kicker: "Кнопка", title, text, actions: [{ label: "Натиснути", icon: "✓", run: () => press(undefined as never) }] }) : undefined;
+}
+
 export function Button({ title, kind = "default", small, check, style, ...p }: PressableProps & { title: string; kind?: "default" | "primary" | "ghost"; small?: boolean; check?: boolean }) {
   const t = useTheme();
+  const peek = usePeek();
   const bg = kind === "primary" ? t.accent : kind === "ghost" ? "transparent" : t.surface;
   const fg = kind === "primary" ? t.accentInk : kind === "ghost" ? t.muted : t.ink;
   return (
-    <Pressable
+    <Bubble
       accessibilityRole="button"
       {...p}
-      style={({ pressed }) => [{
+      onLongPress={p.onLongPress ?? (p.disabled ? undefined : holdPeek(peek, title, p.accessibilityHint ?? "Виконує цю дію.", p.onPress))}
+      style={[{
         backgroundColor: bg, borderColor: kind === "primary" ? t.accent : kind === "ghost" ? "transparent" : t.line, borderWidth: 1,
-        borderRadius: 8, paddingVertical: small ? 6 : 10, paddingHorizontal: small ? 10 : 14, alignItems: "center",
-        opacity: p.disabled ? 0.45 : pressed ? 0.75 : 1,
+        borderRadius: small ? 10 : 12, paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, alignItems: "center",
+        opacity: p.disabled ? 0.45 : 1,
+        // a soft shadow under the button, as on the site's glass buttons
+        shadowColor: "#000", shadowOpacity: kind === "ghost" ? 0 : 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: kind === "ghost" ? 0 : 2,
       }, style as object]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {check && <CheckIcon color={fg} size={small ? 15 : 16} />}
         <Text style={{ color: fg, fontWeight: "600", fontSize: small ? 13 : 14 }}>{title}</Text>
       </View>
-    </Pressable>
+    </Bubble>
   );
 }
 
 export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
   const t = useTheme();
+  const peek = usePeek();
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress}
-      style={{ paddingVertical: 5, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : t.surface2 }}>
-      <Text style={{ color: t.ink, fontSize: 13, fontWeight: "500" }}>{label}</Text>
-    </Pressable>
+    <Bubble accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress} swell={1.12}
+      onLongPress={holdPeek(peek, label.replace(/\s+×$/, ""), on ? "Зараз вибрано. Натисніть, щоб змінити." : "Вибирає цей варіант.", onPress)}
+      // the chosen one is a raised pill, the others sit flat in the track, as the site's glass switches
+      style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.surface : t.surface2,
+        shadowColor: "#000", shadowOpacity: on ? 0.14 : 0, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: on ? 2 : 0 }}>
+      <Text style={{ color: on ? t.accent : t.ink, fontSize: 13, fontWeight: on ? "700" : "500" }}>{label}</Text>
+    </Bubble>
   );
 }
 

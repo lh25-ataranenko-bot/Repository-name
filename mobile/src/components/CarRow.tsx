@@ -1,11 +1,12 @@
 import { router } from "expo-router";
-import { Image, Pressable, View } from "react-native";
+import { Image, View } from "react-native";
 import { API_BASE } from "@/lib/api";
 import { FUEL, amountUnit, isEV, nf, usd, years, MARKET_OF } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car } from "@/lib/types";
 import { Button, Card, ND, Row, CarArt, T, useToast } from "./ui";
+import { Bubble, usePeek } from "./Touch";
 
 export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode }) {
   const t = useTheme();
@@ -13,8 +14,23 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
   const toast = useToast();
   const inCmp = compare.includes(c.slug);
   const cons = c.cons_real ?? c.cons_pass;
+  const peek = usePeek();
+  const open = () => router.push({ pathname: "/car/[slug]", params: c.for_year ? { slug: c.slug, year: String(c.for_year) } : { slug: c.slug } });
+  // holding the card: the car's picture and main figures, "Open" and the comparison
+  const hold = () => peek({
+    kicker: "Авто", title: `${c.brand} ${c.model} ${c.name}`, text: `${years(c)} · ${FUEL[c.fuel]} · ${c.transmission ?? "—"}`,
+    art: c.photo ? <Image source={{ uri: API_BASE + c.photo.url }} style={{ width: 300, height: 180 }} resizeMode="cover" accessibilityLabel={`${c.brand} ${c.model}`} />
+      : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} car={c.car_art} width={300} />,
+    facts: [
+      ...(c.hp != null ? [["Потужність", `${nf(c.hp)} к.с.`] as [string, string]] : []),
+      ...(c.acc != null ? [["0–100 км/год", `${nf(c.acc, 1)} с`] as [string, string]] : []),
+      ...(cons != null ? [["Витрата", `${nf(cons, 1)} ${amountUnit(c)}`] as [string, string]] : []),
+      ...(c.reliability != null ? [["Надійність", `${c.reliability}/100`] as [string, string]] : []),
+    ],
+    actions: [{ label: "Відкрити", icon: "→", run: open }, { label: inCmp ? "Прибрати з порівняння" : "Додати до порівняння", icon: "⇆", run: () => toast(toggleCompare(c.slug)) }],
+  });
   return (
-    <Pressable onPress={() => router.push({ pathname: "/car/[slug]", params: c.for_year ? { slug: c.slug, year: String(c.for_year) } : { slug: c.slug } })} accessibilityRole="link">
+    <Bubble onPress={open} onLongPress={hold} swell={1.02} accessibilityRole="link">
       <Card>
         <Row style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
@@ -49,7 +65,7 @@ export function CarRow({ car: c, right }: { car: Car; right?: React.ReactNode })
           {right ?? <Button small kind={inCmp ? "primary" : "default"} title={inCmp ? "У порівнянні" : "+ Порівняти"} check={inCmp} onPress={() => toast(toggleCompare(c.slug))} />}
         </Row>
       </Card>
-    </Pressable>
+    </Bubble>
   );
 }
 
