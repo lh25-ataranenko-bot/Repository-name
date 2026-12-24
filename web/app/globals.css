@@ -695,3 +695,19 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 @keyframes peek-in{from{opacity:0;scale:.92}}
 @keyframes peek-fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.peek,.peek-menu,.peek-back{animation:none}}
+
+/* no grey rectangle over a tapped link or button: the press bubble is the feedback */
+html{-webkit-tap-highlight-color:transparent}
+/* the close cross: just the cross, no frame, no bubble */
+.hint-close{border:0!important;box-shadow:none!important;outline:none}
+.hint-close:focus-visible{outline:2px solid var(--needle);outline-offset:2px}
+/* holding a button that is not a link: what it does */
+.peek-head{padding:20px 20px 18px;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.peek-head .k{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em}
+.peek-head b{display:block;font-size:21px;line-height:1.2;margin-top:4px;color:var(--ink);overflow-wrap:anywhere}
+.peek-head p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+/* swiping back and forward: a round arrow follows the finger in from the edge */
+.swipe-ind{position:fixed;top:50%;z-index:150;width:46px;height:46px;margin-top:-23px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;color:var(--ink);
+  background:var(--g-fill,var(--surface));box-shadow:var(--g-shadow,0 6px 18px rgba(0,0,0,.18));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);pointer-events:none;opacity:0}
+.swipe-ind.left{left:8px}.swipe-ind.right{right:8px}
+.swipe-ind.ready{color:var(--needle)}
