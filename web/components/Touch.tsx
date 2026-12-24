@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const PRESSABLE = "button, .btn, nav.tabs a, .car-actions > *";
-const HOLD_MS = 500, MOVE_PX = 10;
+const HOLD_MS = 450, MOVE_PX = 10;
 
 type Peek = { href: string; title: string };
 
@@ -18,15 +18,16 @@ export function Touch() {
   const [menuTop, setMenuTop] = useState(0);
 
   useEffect(() => {
-    let pressed: Element | null = null, timer = 0, x = 0, y = 0, swallow = false;
+    // Fingers are followed with touch events: phones cancel pointer events once their own long-press handling starts.
+    let pressed: Element | null = null, timer = 0, x = 0, y = 0, swallow = false, lastTouch = 0;
     const release = () => { pressed?.classList.remove("pressing"); pressed = null; clearTimeout(timer); timer = 0; };
-    const down = (e: PointerEvent) => {
+    const start = (t: EventTarget | null, cx: number, cy: number) => {
       swallow = false; // a new touch: whatever the last one left behind is over
-      const t = e.target as Element;
+      release();
+      if (!(t instanceof Element)) return;
       pressed = t.closest(PRESSABLE);
       pressed?.classList.add("pressing");
-      x = e.clientX; y = e.clientY;
-      if (e.pointerType === "mouse" && e.button !== 0) return; // a right click keeps the browser's own menu
+      x = cx; y = cy;
       const a = t.closest<HTMLAnchorElement>("a[href]");
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
@@ -39,23 +40,27 @@ export function Touch() {
         setPeek({ href: url.pathname + url.search, title: (a.getAttribute("aria-label") || a.textContent || "").trim().slice(0, 60) || url.pathname });
       }, HOLD_MS);
     };
-    const move = (e: PointerEvent) => { if (Math.hypot(e.clientX - x, e.clientY - y) > MOVE_PX) release(); };
-    const click = (e: MouseEvent) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } };
-    const menu = (e: Event) => { if (swallow || timer) e.preventDefault(); }; // no system menu over ours
-    document.addEventListener("pointerdown", down, { passive: true });
-    document.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerup", release);
-    document.addEventListener("pointercancel", release);
-    document.addEventListener("click", click, true);
-    document.addEventListener("contextmenu", menu);
-    return () => {
-      document.removeEventListener("pointerdown", down);
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", release);
-      document.removeEventListener("pointercancel", release);
-      document.removeEventListener("click", click, true);
-      document.removeEventListener("contextmenu", menu);
+    const moved = (cx: number, cy: number) => { if (Math.hypot(cx - x, cy - y) > MOVE_PX) release(); };
+    const tStart = (e: TouchEvent) => { lastTouch = Date.now(); if (e.touches.length === 1) start(e.target, e.touches[0].clientX, e.touches[0].clientY); else release(); };
+    const tMove = (e: TouchEvent) => moved(e.touches[0].clientX, e.touches[0].clientY);
+    const tEnd = (e: TouchEvent) => { if (swallow) e.preventDefault(); release(); };
+    const pDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || Date.now() - lastTouch < 800) return; // fingers are handled above
+      if (e.button !== 0) return; // a right click keeps the browser's own menu, "Open in new tab" included
+      start(e.target, e.clientX, e.clientY);
     };
+    const pMove = (e: PointerEvent) => { if (e.pointerType !== "touch") moved(e.clientX, e.clientY); };
+    const pUp = (e: PointerEvent) => { if (e.pointerType !== "touch") release(); };
+    const click = (e: MouseEvent) => { if (swallow) { e.preventDefault(); e.stopPropagation(); swallow = false; } };
+    const menu = (e: Event) => { if (swallow || (timer && Date.now() - lastTouch < 800)) e.preventDefault(); }; // no system menu over ours
+    const on: [string, EventListener, AddEventListenerOptions | boolean][] = [
+      ["touchstart", tStart as EventListener, { passive: true }], ["touchmove", tMove as EventListener, { passive: true }],
+      ["touchend", tEnd as EventListener, { passive: false }], ["touchcancel", release, false],
+      ["pointerdown", pDown as EventListener, false], ["pointermove", pMove as EventListener, { passive: true }], ["pointerup", pUp as EventListener, false],
+      ["click", click as EventListener, true], ["contextmenu", menu, false],
+    ];
+    on.forEach(([n, f, o]) => document.addEventListener(n, f, o));
+    return () => on.forEach(([n, f, o]) => document.removeEventListener(n, f, o));
   }, []);
 
   useEffect(() => {
