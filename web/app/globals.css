@@ -573,7 +573,7 @@ td.n .hint-term{white-space:normal;text-align:right}
 .hint-term.hint-icon-inline:hover::after,.hint-term.hint-icon-inline[aria-expanded="true"]::after{color:#fff;background:var(--accent);border-color:var(--accent)}
 .hint-term.hint-icon-inline:hover,.hint-term.hint-icon-inline[aria-expanded="true"]{background:none!important;box-shadow:none!important}
 /* the popover */
-.hint-pop{position:fixed;z-index:80;width:min(330px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overscroll-behavior:contain;overflow:auto;background:var(--surface);color:var(--ink);
+.hint-pop{position:fixed;z-index:80;width:min(330px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overscroll-behavior:contain;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:var(--surface);color:var(--ink);
   border:1px solid color-mix(in srgb,var(--line) 80%,var(--accent));border-radius:14px;padding:0 0 14px;font:400 14px/1.5 var(--f-body);
   box-shadow:0 24px 48px -16px rgb(0 0 0 / .32),0 4px 12px rgb(0 0 0 / .08);text-align:left;white-space:normal;letter-spacing:normal;text-transform:none;
   animation:hint-in .16s cubic-bezier(.2,.8,.3,1)}

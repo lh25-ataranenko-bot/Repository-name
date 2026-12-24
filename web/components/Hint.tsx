@@ -13,6 +13,7 @@ export function Hint({ info, slug, kind, children, className }: {
   const [data, setData] = useState<HintInfo | null | undefined>(info);
   const [pos, setPos] = useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
+  const termTop = useRef(0), shifted = useRef(false);
   const id = useId();
 
   useEffect(() => setData(info), [info]);
@@ -34,6 +35,7 @@ export function Hint({ info, slug, kind, children, className }: {
     const h = Math.min(pop.current?.offsetHeight ?? 200, maxHeight);
     // below the term if it fits, else above, else as low as it fits on screen
     const top = r.bottom + 8 + h <= vh - 12 ? r.bottom + 8 : r.top - 8 - h >= 12 ? r.top - 8 - h : Math.max(12, vh - h - 12);
+    termTop.current = r.top; shifted.current = false;
     setPos({ left: Math.max(12, Math.min(r.left, vw - w - 12)), top, width: w, maxHeight });
   }, [open, data]);
 
@@ -41,7 +43,8 @@ export function Hint({ info, slug, kind, children, className }: {
   // screen: shift by the measured offset so the popover still lands where it was placed
   useLayoutEffect(() => {
     const el = pop.current;
-    if (!open || !pos || !el) return;
+    if (!open || !pos || !el || shifted.current) return;
+    shifted.current = true; // once per placement: following the term on scroll keeps the same offset
     el.style.translate = "";
     el.style.animation = "none"; // measure without the opening scale
     const r = el.getBoundingClientRect(), dx = pos.left - r.left, dy = pos.top - r.top;
@@ -57,9 +60,21 @@ export function Hint({ info, slug, kind, children, className }: {
       setOpen(false);
       if (e.type === "keydown") btn.current?.focus();
     };
-    // a scroll still running from the tap itself (smooth scrolling, momentum) must not close the hint it opened
-    const opened = Date.now();
-    const away = () => { if (Date.now() - opened > 400) setOpen(false); };
+    // scrolling never closes the hint: its own text scrolls inside it, and when the page scrolls it moves with its term,
+    // staying on screen. It closes only by ×, Escape or a tap outside.
+    let raf = 0;
+    const follow = () => {
+      raf = 0;
+      if (!btn.current || !pop.current) return;
+      const vh = Math.round(window.visualViewport?.height ?? window.innerHeight);
+      const tt = btn.current.getBoundingClientRect().top, d = tt - termTop.current, h = Math.min(pop.current.offsetHeight, vh - 24);
+      termTop.current = tt;
+      if (d) setPos((p) => p && { ...p, top: Math.max(12, Math.min(p.top + d, vh - h - 12)) });
+    };
+    const away = (e: Event) => {
+      if (e.type === "scroll" && pop.current?.contains(e.target as Node)) return;
+      if (!raf) raf = requestAnimationFrame(follow);
+    };
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", close);
     window.addEventListener("scroll", away, true);
@@ -69,6 +84,7 @@ export function Hint({ info, slug, kind, children, className }: {
       document.removeEventListener("keydown", close);
       window.removeEventListener("scroll", away, true);
       window.removeEventListener("resize", away);
+      cancelAnimationFrame(raf);
     };
   }, [open]);
 
