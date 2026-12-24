@@ -590,3 +590,9 @@ td.n .hint-term{white-space:normal;text-align:right}
 @keyframes hint-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.hint-pop{animation:none}.hint-term{transition:none}}
 @media (max-width:600px){.spec-grid td.n{white-space:normal}}
+/* phones: a smaller popover, at most about half the screen tall (it scrolls inside) */
+@media (max-width:480px){.hint-pop{font-size:13px;line-height:1.45;padding-bottom:11px;border-radius:12px}
+  .hint-title{padding:10px 40px 9px 12px;font-size:14px}.hint-title::before{width:7px;height:7px;margin-right:7px}
+  .hint-pop p{margin:8px 12px 0}.hint-pop ul{margin:8px 12px 0;padding-top:8px;font-size:13px}.hint-close{top:5px;right:5px}}
+/* a dialog only scrolls up and down: a wide table inside scrolls on its own, the dialog never slides sideways */
+dialog{overflow-x:hidden;overscroll-behavior:contain}

@@ -25,14 +25,29 @@ export function Hint({ info, slug, kind, children, className }: {
   useLayoutEffect(() => {
     if (!open || !btn.current) return;
     // the visible area: on phones the browser bars make innerHeight taller than what is shown
-    const vw = document.documentElement.clientWidth, vh = Math.round(window.visualViewport?.height ?? window.innerHeight);
-    const r = btn.current.getBoundingClientRect(), w = vw <= 480 ? vw - 24 : Math.min(330, vw - 24), maxHeight = vh - 24;
+    // the narrowest of the layout, the visible area and the screen: inside an app's frame the page can be wider than the phone
+    const vw = Math.min(document.documentElement.clientWidth, window.visualViewport?.width ?? Infinity, window.screen?.width || Infinity);
+    const vh = Math.round(window.visualViewport?.height ?? window.innerHeight);
+    const r = btn.current.getBoundingClientRect(), w = Math.min(vw <= 480 ? 340 : 330, vw - 24);
+    const maxHeight = vw <= 480 ? Math.round(Math.min(vh * 0.55, vh - 24)) : vh - 24;
     if (pop.current) { pop.current.style.width = `${w}px`; pop.current.style.maxHeight = `${maxHeight}px`; }
     const h = Math.min(pop.current?.offsetHeight ?? 200, maxHeight);
     // below the term if it fits, else above, else as low as it fits on screen
     const top = r.bottom + 8 + h <= vh - 12 ? r.bottom + 8 : r.top - 8 - h >= 12 ? r.top - 8 - h : Math.max(12, vh - h - 12);
     setPos({ left: Math.max(12, Math.min(r.left, vw - w - 12)), top, width: w, maxHeight });
   }, [open, data]);
+
+  // an ancestor with a transform (a card's hover lift, a dialog sliding in) makes "fixed" relative to it instead of the
+  // screen: shift by the measured offset so the popover still lands where it was placed
+  useLayoutEffect(() => {
+    const el = pop.current;
+    if (!open || !pos || !el) return;
+    el.style.translate = "";
+    el.style.animation = "none"; // measure without the opening scale
+    const r = el.getBoundingClientRect(), dx = pos.left - r.left, dy = pos.top - r.top;
+    el.style.animation = "";
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) el.style.translate = `${dx}px ${dy}px`;
+  }, [open, pos]);
 
   useEffect(() => {
     if (!open) return;
