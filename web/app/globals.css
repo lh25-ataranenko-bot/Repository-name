@@ -645,6 +645,7 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
   -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
   box-shadow:var(--g-shadow)!important;color:var(--ink)!important;
   transition:transform .35s cubic-bezier(.25,1.7,.45,1),box-shadow .35s,background .35s}
+.to-top{position:fixed} /* the glass rule above must not pull it out of its corner */
 /* the rim: only the ring itself catches the light (a gradient border under translucent glass would tint the whole button) */
 :is(.car-actions > *, nav.tabs a[aria-current="page"], .to-top, .theme-btn, .top .acct .btn, .seg, .seg button)::before{content:"";position:absolute;inset:-1.5px;
   border-radius:inherit;padding:1.5px;background:var(--g-rim);pointer-events:none;
@@ -688,9 +689,9 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 .peek-bar b{color:var(--ink);font-size:15px;display:block}
 .peek-menu{position:fixed;left:50%;transform:translateX(-50%);z-index:201;width:min(260px,72vw);border-radius:16px;overflow:hidden;
   background:var(--surface);box-shadow:0 10px 30px rgba(0,0,0,.18);border:1px solid var(--line);animation:peek-in .28s cubic-bezier(.25,1.4,.45,1)}
-.peek-menu button{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;font-size:16px;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
-.peek-menu button:first-child{border-top:0}
-.peek-menu button:focus-visible{outline:2px solid var(--needle);outline-offset:-2px}
+.peek-menu button,.peek-menu a{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;font-size:16px;color:var(--ink);cursor:pointer;border-top:1px solid var(--line)}
+.peek-menu > :first-child{border-top:0}
+.peek-menu :is(button,a):focus-visible{outline:2px solid var(--needle);outline-offset:-2px}
 @keyframes peek-in{from{opacity:0;scale:.92}}
 @keyframes peek-fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.peek,.peek-menu,.peek-back{animation:none}}

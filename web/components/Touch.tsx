@@ -8,8 +8,8 @@ const HOLD_MS = 500, MOVE_PX = 10;
 
 type Peek = { href: string; title: string };
 
-/** Phone touches, iOS style: a pressed button swells like a glass bubble, and holding a finger on a link to another
- *  page opens a small window with that page, plus "Open" and "Copy link". */
+/** Touches, iOS style: a pressed button swells like a glass bubble, and holding a finger (or the mouse button) on a link
+ *  to another page opens a small window with that page, plus "Open", "Open in a new tab" and "Copy link". */
 export function Touch() {
   const router = useRouter();
   const [peek, setPeek] = useState<Peek | null>(null);
@@ -26,7 +26,7 @@ export function Touch() {
       pressed = t.closest(PRESSABLE);
       pressed?.classList.add("pressing");
       x = e.clientX; y = e.clientY;
-      if (e.pointerType !== "touch") return;
+      if (e.pointerType === "mouse" && e.button !== 0) return; // a right click keeps the browser's own menu
       const a = t.closest<HTMLAnchorElement>("a[href]");
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
@@ -81,7 +81,8 @@ export function Touch() {
         <div className="peek-bar"><b>{peek.title}</b>{location.host}{peek.href}</div>
       </div>
       <div className="peek-menu" style={{ top: menuTop }}>
-        <button type="button" onClick={() => { close(); router.push(peek.href); }}>Відкрити <span aria-hidden="true">↗</span></button>
+        <button type="button" onClick={() => { close(); router.push(peek.href); }}>Відкрити <span aria-hidden="true">→</span></button>
+        <a href={peek.href} target="_blank" rel="noopener" onClick={() => setTimeout(close, 0)}>Відкрити в новій вкладці <span aria-hidden="true">↗</span></a>
         <button type="button" onClick={copy}>{copied ? "Скопійовано" : "Скопіювати посилання"} <span aria-hidden="true">⧉</span></button>
       </div>
     </>
