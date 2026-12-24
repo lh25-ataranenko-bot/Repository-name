@@ -16,7 +16,7 @@ type Peek =
 
 /** Touches, iOS style: a pressed button swells like a glass bubble; holding any button (hint buttons excepted) opens a
  *  small window: a link to another page shows that page, other buttons say what they do; a horizontal swipe goes back
- *  (to the left) or forward (to the right) through the pages visited here.
+ *  (to the right) or forward (to the left) through the pages visited here.
  *  Fingers are followed with touch events: phones cancel pointer events once their own long-press handling starts. */
 export function Touch() {
   const router = useRouter();
@@ -82,7 +82,7 @@ export function Touch() {
     };
     const moved = (cx: number, cy: number) => { if (Math.hypot(cx - x, cy - y) > MOVE_PX) release(); };
 
-    // swipes: left goes back, right goes forward
+    // swipes: right goes back, left goes forward
     const can = (d: number) => { const n = nav.current; return n.idx + d >= 0 && n.idx + d < n.stack.length; };
     const step = (d: number) => {
       const n = nav.current; if (!can(d)) return;
@@ -111,17 +111,18 @@ export function Touch() {
         sw.on = true; release();
       }
       sw.dx = dx;
-      const d = dx < 0 ? -1 : 1, p = Math.min(1, Math.abs(dx) / SWIPE_PX), ok = can(d), el = ind.current;
+      // the finger moving right goes back, moving left goes forward; the arrow comes in from the side the finger left
+      const d = dx > 0 ? -1 : 1, side = dx > 0 ? "left" : "right", p = Math.min(1, Math.abs(dx) / SWIPE_PX), ok = can(d), el = ind.current;
       if (!el) return;
-      el.className = `swipe-ind ${d < 0 ? "right" : "left"}${p >= 1 && ok ? " ready" : ""}`;
+      el.className = `swipe-ind ${side}${p >= 1 && ok ? " ready" : ""}`;
       el.textContent = d < 0 ? "‹" : "›";
       el.style.opacity = String(ok ? p : p * 0.35);
-      el.style.transform = `translateX(${(d < 0 ? 1 : -1) * (1 - p) * 40}px) scale(${0.7 + 0.3 * p})`;
+      el.style.transform = `translateX(${(side === "left" ? -1 : 1) * (1 - p) * 40}px) scale(${0.7 + 0.3 * p})`;
     };
     const swEnd = () => {
       const s = sw; sw = null; hideInd();
       if (!s?.on) return;
-      if (Math.abs(s.dx) >= SWIPE_PX || (Math.abs(s.dx) > 50 && Date.now() - s.t < 250)) step(s.dx < 0 ? -1 : 1);
+      if (Math.abs(s.dx) >= SWIPE_PX || (Math.abs(s.dx) > 50 && Date.now() - s.t < 250)) step(s.dx > 0 ? -1 : 1);
     };
 
     const tStart = (e: TouchEvent) => { lastTouch = Date.now(); swStart(e); if (e.touches.length === 1) start(e.target, e.touches[0].clientX, e.touches[0].clientY); else release(); };
