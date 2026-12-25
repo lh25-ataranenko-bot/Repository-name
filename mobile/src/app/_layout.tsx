@@ -6,12 +6,16 @@ import { PeekProvider, SwipeNav } from "@/components/Touch";
 import { StoreProvider } from "@/lib/store";
 import { configureNotifications } from "@/lib/serviceReminders";
 import { useIsDark, useTheme } from "@/lib/theme";
+import { useAppFonts } from "@/lib/fonts";
+import { ff } from "@/lib/fonts";
 
 configureNotifications();
 
 export default function RootLayout() {
   const t = useTheme();
   const isDark = useIsDark();
+  // the site's fonts are bundled with the app; the first frame waits for them (a fraction of a second)
+  if (!useAppFonts()) return null;
   return (
     <SafeAreaProvider>
       <StoreProvider>
@@ -19,7 +23,7 @@ export default function RootLayout() {
         <PeekProvider>
         <SwipeNav>
           <StatusBar style={isDark ? "light" : "dark"} />
-          <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg }, headerBackTitle: "Назад" }}>
+          <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg }, headerBackTitle: "Назад", headerTitleStyle: { fontFamily: ff("display", 700) } }}>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="car/[slug]" options={{ title: "Модифікація" }} />
             <Stack.Screen name="check" options={{ title: "Аналіз оголошення" }} />

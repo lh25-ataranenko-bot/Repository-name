@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { CarPicker } from "@/components/CarPicker";
 import { CarRow } from "@/components/CarRow";
-import { Button, Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T, useToast } from "@/components/ui";
+import { PageHead, Button, Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T, useToast } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { useGarage } from "@/lib/garage";
 import { scheduleServiceReminders } from "@/lib/serviceReminders";
@@ -111,10 +111,6 @@ function Profile() {
           <T v="small" style={{ color: t.accent, fontWeight: "700" }} onPress={async () => { await api("/api/auth/resend-verification", { method: "POST" }); toast("Лист надіслано"); }}>Надіслати лист ще раз</T>
         </Notice>
       )}
-      <Card>
-        <T v="h3">Ринок і валюта</T>
-        <MarketCurrency showRates />
-      </Card>
       <Card>
         <Field label="Ім’я" value={name} onChangeText={setName} maxLength={120} />
         <Button title="Зберегти ім’я" disabled={name === user.name} onPress={saveName} />
@@ -265,6 +261,8 @@ export default function Account() {
 
   return (
     <Screen>
+      <MarketCurrency band />
+      <PageHead eyebrow="Кабінет" title={user ? "Ваш кабінет" : "Вхід у кабінет"} />
       {user ? (
         <Row style={{ justifyContent: "space-between" }}><T>Ви увійшли як <T style={{ fontWeight: "700" }}>{user.email}</T></T><Button small kind="ghost" title="Вийти" onPress={() => { signOut(); toast("Ви вийшли"); }} /></Row>
       ) : (

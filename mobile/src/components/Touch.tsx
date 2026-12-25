@@ -1,3 +1,4 @@
+import { useStore } from "@/lib/store";
 import { router, useGlobalSearchParams, usePathname } from "expo-router";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -175,10 +176,14 @@ export function useToTop() {
 
 export function ToTop({ show, onPress }: { show: boolean; onPress: () => void }) {
   const t = useTheme();
+  const { compare } = useStore();
+  const path = usePathname();
+  // above the floating "Compare (N)" capsule of the sections
+  const lift = compare.length > 0 && ["/", "/catalog", "/tco", "/account"].includes(path) ? 62 : 0;
   if (!show) return null;
   return (
     <Bubble onPress={onPress} accessibilityRole="button" accessibilityLabel="Догори" swell={1.2}
-      style={{ position: "absolute", right: 16, bottom: 24, width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center",
+      style={{ position: "absolute", right: 16, bottom: 24 + lift, width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center",
         backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 8 }}>
       <Text style={{ fontSize: 22, color: t.ink, fontWeight: "600" }}>↑</Text>
     </Bubble>

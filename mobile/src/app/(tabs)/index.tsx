@@ -2,11 +2,12 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { Bubble, linkPeek, usePeek } from "@/components/Touch";
-import { Button, Card, Chip, Field, Row, Screen, T } from "@/components/ui";
+import { Button, Card, Chip, Field, PageHead, Row, Screen, T } from "@/components/ui";
+import { MarketCurrency } from "@/components/MarketCurrency";
 import { CarRow } from "@/components/CarRow";
 import { api } from "@/lib/api";
 import { API_BASE } from "@/lib/api";
-import { nf, PRESET_FILTERS, PRESETS } from "@/lib/format";
+import { BODY, DRIVES, FUEL, nf, PRESET_FILTERS, PRESETS } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { useApi } from "@/lib/useApi";
 import type { Car } from "@/lib/types";
@@ -14,12 +15,27 @@ import type { Car } from "@/lib/types";
 // The same makes and tools as on the site's home page.
 const MAKES = ["Toyota", "Volkswagen", "Skoda", "Renault", "Hyundai", "Kia", "BMW", "Mercedes-Benz", "Audi", "Nissan", "Ford", "Mazda"];
 const TOOLS: [string, string, string][] = [
-  ["/compare", "Порівняння", "До 5 модифікацій поруч"],
-  ["/tco", "Вартість володіння", "Пальне, ТО, ремонти, страховка"],
-  ["/customs", "Розмитнення", "Мито, акциз, ПДВ і доставка"],
-  ["/auction", "Аукціони США і VIN", "Copart та IAAI: скільки ставити"],
-  ["/check", "Аналіз оголошення", "Чи справедлива ціна"],
+  ["/compare", "Порівняння", "До 5 модифікацій поруч: характеристики, витрати, надійність"],
+  ["/tco", "Вартість володіння", "Пальне, ТО, ремонти, страховка й втрата вартості за роки"],
+  ["/customs", "Розмитнення і доставка", "Мито, акциз, ПДВ і доставка з Європи чи США"],
+  ["/auction", "Аукціони США і VIN", "Copart та IAAI: скільки ставити і що це за авто за VIN"],
+  ["/check", "Аналіз оголошення", "Чи справедлива ціна і на що дивитися при огляді"],
   ["/assistant", "AI-помічник", "Запитання своїми словами"],
+];
+// the site's "how it works" and principles blocks
+const STEPS: [string, string][] = [
+  ["Задайте умови", "Бюджет, кузов, паливо, коробка, привід і призначення."],
+  ["Отримайте список", "Модифікації, відсортовані за вашими пріоритетами."],
+  ["Додайте 2–5 версій", "Порівняння конкретних двигунів і років."],
+  ["Перегляньте різницю", "Таблиця, графіки, переваги й недоліки."],
+  ["Порахуйте витрати", "Ваш пробіг, ціна пального, строк володіння."],
+  ["Збережіть рішення", "У кабінеті або перейдіть до перевірки оголошення."],
+];
+const PRINCIPLES: [string, string][] = [
+  ["«Немає даних» замість здогадок", "Якщо характеристики немає, ми не підставляємо значення іншої модифікації."],
+  ["Паспорт окремо від реальності", "Паспортна й реальна витрата позначені окремо і не змішуються."],
+  ["Видимі припущення", "Кожну цифру в калькуляторі можна змінити, а формула показана повністю."],
+  ["Джерело і дата", "Кожна модифікація має джерело й дату оновлення."],
 ];
 interface BrandRow { brand: string; models: number; modifications: number; logo?: string | null }
 
@@ -30,10 +46,8 @@ export default function Home() {
   const t = useTheme();
   const [q, setQ] = useState("");
   const brands = useApi<BrandRow[]>("/api/brands").data ?? [];
-  const meta = useApi<{ year_min: number; year_max: number }>("/api/meta").data;
   const sum = (k: "models" | "modifications") => brands.reduce((a, b) => a + (b[k] || 0), 0);
   const makes = MAKES.map((m) => brands.find((b) => b.brand === m)).filter((b): b is BrandRow => !!b?.logo);
-  const tile = { borderWidth: 1, borderColor: t.line, borderRadius: 10, backgroundColor: t.surface } as const;
   const [parsed, setParsed] = useState<Parsed | null>(null);
   useEffect(() => {
     const t = setTimeout(() => api<Parsed>("/api/search/parse", { method: "POST", json: { q } }).then(setParsed).catch(() => setParsed(null)), 300);
@@ -51,70 +65,109 @@ export default function Home() {
   const go = (filters: Record<string, string | number>, preset: string, tags: string[] = []) =>
     router.push({ pathname: "/rating", params: { ...Object.fromEntries(Object.entries(filters).map(([k, v]) => [k, String(v)])), preset, tags: tags.join("|") } });
 
+  // the site's quick pick: purpose, body, fuel, drive and gearbox, then the ranking
+  const [qp, setQp] = useState({ preset: "balanced", body: "any", fuel: "any", drive: "any", trans: "any" });
+  const pick = (k: keyof typeof qp) => (v: string) => setQp({ ...qp, [k]: v });
+  const tile = { borderWidth: 1, borderColor: t.line, borderRadius: 14, backgroundColor: t.surface } as const;
+  const sectionHead = (title: string, link?: [string, () => void]) => (
+    <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 12 }}>
+      <T v="h2">{title}</T>
+      {link && <T accessibilityRole="link" onPress={link[1]} style={{ color: t.accent, textDecorationLine: "underline", fontSize: 14.5 }}>{link[0]} →</T>}
+    </View>
+  );
+  const opt = (k: keyof typeof qp, list: [string, string][]) => (
+    <Row style={{ gap: 6 }}>{list.map(([v, l]) => <Chip key={v} label={l} on={qp[k] === v} onPress={() => pick(k)(v)} />)}</Row>
+  );
+
   return (
     <Screen>
-      <T v="eyebrow">Порівняння конкретних модифікацій</T>
-      <T v="h1">Оберіть авто за фактами, а не за враженнями</T>
-      <T v="muted">Опишіть, що шукаєте. Ми перетворимо запит на фільтри й покажемо рейтинг з поясненнями.</T>
+      <MarketCurrency band />
+      <PageHead eyebrow="Порівняння конкретних модифікацій" title="Оберіть авто за фактами, а не за враженнями"
+        lead="Порівнюйте конкретні версії з точним двигуном, коробкою передач і роками випуску. Рахуйте повну вартість володіння та дізнавайтеся, які вузли саме цієї модифікації ламаються найчастіше." />
       {brands.length > 0 && (
-        <Row style={{ gap: 18 }}>
+        <Row style={{ gap: 26 }}>
           {([[nf(brands.length), "марок"], [nf(sum("models")), "моделей"], [nf(sum("modifications")), "модифікацій"]] as [string, string][])
-            .concat(meta ? [[`${meta.year_min}–${meta.year_max}`, "роки"]] : [])
-            .map(([v, l]) => <View key={l}><T v="h3">{v}</T><T v="muted">{l}</T></View>)}
+            .map(([v, l]) => <View key={l}><T v="num">{v}</T><T v="muted">{l}</T></View>)}
         </Row>
       )}
-      <Card>
-        <Field label="Яке авто шукаєте" value={q} onChangeText={setQ} maxLength={500} returnKeyType="search" placeholder="Напр. кросовер з автоматом для сім'ї"
+      <View style={{ gap: 8 }}>
+        <Field label="Опишіть, яке авто шукаєте" value={q} onChangeText={setQ} maxLength={500} returnKeyType="search" placeholder="Напр. кросовер з автоматом для сім'ї"
           onSubmitEditing={() => parsed && go(parsed.filters, parsed.preset ?? "balanced", parsed.tags)} />
-        <Row>
-          {parsed?.tags.length ? parsed.tags.map((t) => <Chip key={t} label={t} on />) : <T v="muted">{q.trim() ? "Поки нічого не розпізнано" : "Кузов, паливо, коробка, марка чи для чого авто"}</T>}
-        </Row>
+        {parsed?.tags.length ? <Row>{parsed.tags.map((x) => <Chip key={x} label={x} on />)}</Row> : null}
         <Button kind="primary" title="Підібрати" disabled={!parsed || !q.trim()} onPress={() => parsed && go(parsed.filters, parsed.preset ?? "balanced", parsed.tags)} />
+        <T v="muted">{q.trim() && !parsed?.tags.length ? "Поки нічого не розпізнано" : "Напишіть кількома словами: кузов, паливо, коробку, марку чи для чого авто"}</T>
+        <T v="muted">Пошук розпізнає паливо, КПП, привід, кузов і призначення авто. Приклади: «дизель повний привід», «економне авто для міста».</T>
+      </View>
+      <Card style={{ padding: 18, gap: 12, borderRadius: 16 }}>
+        <T v="h2" style={{ fontSize: 19 }}>Швидкий підбір</T>
+        <T v="label">Призначення</T>
+        {opt("preset", Object.entries(PRESETS) as [string, string][])}
+        <T v="label">Кузов</T>
+        {opt("body", [["any", "Будь-який"], ...Object.entries(BODY).filter(([k]) => ["sedan", "hatch", "crossover", "wagon", "liftback", "minivan", "pickup"].includes(k))] as [string, string][])}
+        <T v="label">Паливо</T>
+        {opt("fuel", [["any", "Будь-яке"], ...Object.entries(FUEL).filter(([k]) => k !== "hydrogen")] as [string, string][])}
+        <T v="label">Привід</T>
+        {opt("drive", [["any", "Будь-який"], ...Object.entries(DRIVES)] as [string, string][])}
+        <T v="label">Коробка</T>
+        {opt("trans", [["any", "Будь-яка"], ["manual", "Механіка"], ["automatic", "Автомат"]])}
+        <Button kind="primary" title="Показати рейтинг варіантів" onPress={() => go({ max_price: 30000, ...PRESET_FILTERS[qp.preset],
+          ...Object.fromEntries(Object.entries({ body: qp.body, fuel: qp.fuel, drive: qp.drive, trans: qp.trans }).filter(([, v]) => v !== "any")) }, qp.preset)} />
       </Card>
       {popular.length > 0 && (
         <>
-          <Row style={{ justifyContent: "space-between" }}>
-            <T v="h2">Популярне зараз</T>
-            <Button kind="ghost" small title="Весь каталог" onPress={() => router.push("/catalog")} />
-          </Row>
-          {popular.map((c) => <CarRow key={c.slug} car={c} />)}
+          {sectionHead("Популярні модифікації", ["Весь каталог", () => router.navigate("/catalog")])}
+          {popular.map((c) => <CarRow key={c.slug} car={c} big />)}
         </>
       )}
       {makes.length > 0 && (
         <>
-          <Row style={{ justifyContent: "space-between" }}>
-            <T v="h2">Популярні марки</T>
-            <Button kind="ghost" small title={`Усі ${nf(brands.length)}`} onPress={() => router.push("/brands")} />
-          </Row>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {sectionHead("Популярні марки", [`Усі ${nf(brands.length)} марок`, () => router.push("/brands")])}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             {makes.map((b) => (
               <Bubble key={b.brand} accessibilityRole="link" accessibilityLabel={b.brand} swell={1.06} onPress={() => router.push({ pathname: "/brand/[name]", params: { name: b.brand } })}
                 onLongPress={linkPeek(peek, b.brand, "Моделі й покоління марки, довідка про неї.", () => router.push({ pathname: "/brand/[name]", params: { name: b.brand } }))}
-                style={[tile, { width: "31.5%", alignItems: "center", paddingVertical: 10, gap: 6 }]}>
-                {/* the emblem keeps its colours on a light chip, so dark ones stay visible in the dark theme */}
-                <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: "#eef1f5", alignItems: "center", justifyContent: "center" }}>
-                  <Image source={{ uri: API_BASE + b.logo }} style={{ width: 36, height: 30 }} resizeMode="contain" />
+                style={[tile, { width: "31%", flexGrow: 1, alignItems: "center", paddingVertical: 14, gap: 8 }]}>
+                {/* the emblem keeps its colours on a light disc, so dark ones stay visible in the dark theme */}
+                <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: "#eef1f5", alignItems: "center", justifyContent: "center" }}>
+                  <Image source={{ uri: API_BASE + b.logo }} style={{ width: 44, height: 36 }} resizeMode="contain" />
                 </View>
-                <T style={{ fontSize: 12.5, textAlign: "center" }} numberOfLines={1}>{b.brand}</T>
+                <T style={{ fontSize: 13, textAlign: "center", fontWeight: "500" }} numberOfLines={1}>{b.brand}</T>
               </Bubble>
             ))}
           </View>
         </>
       )}
-      <T v="h2">Інструменти</T>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {sectionHead("Інструменти")}
+      <View style={{ gap: 10 }}>
         {TOOLS.map(([href, title, d]) => (
-          <Bubble key={href} accessibilityRole="link" swell={1.04} onPress={() => router.push(href as never)} onLongPress={linkPeek(peek, title, d, () => router.push(href as never))}
-            style={[tile, { width: "48.5%", padding: 12, gap: 2 }]}>
-            <T v="h3" style={{ fontSize: 15 }}>{title}</T>
-            <T v="muted" style={{ fontSize: 12.5 }}>{d}</T>
+          <Bubble key={href} accessibilityRole="link" swell={1.03} onPress={() => router.push(href as never)} onLongPress={linkPeek(peek, title, d, () => router.push(href as never))}
+            style={[tile, { padding: 16, gap: 4 }]}>
+            <T v="h3">{title}</T>
+            <T v="muted">{d}</T>
           </Bubble>
         ))}
       </View>
-      <T v="h2">Швидкий старт</T>
-      <Row>
-        {Object.entries(PRESETS).map(([k, name]) => <Chip key={k} label={name} onPress={() => go({ max_price: 30000, ...PRESET_FILTERS[k] }, k)} />)}
-      </Row>
+      {sectionHead("Як проходить підбір")}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", rowGap: 18 }}>
+        {STEPS.map(([title, d], i) => (
+          <View key={title} style={{ width: "50%", paddingRight: 12, gap: 4, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 10 }}>
+            <T v="mono" style={{ color: t.needle, fontWeight: "500" }}>{i + 1}</T>
+            <T v="h3" style={{ fontSize: 15 }}>{title}</T>
+            <T v="muted">{d}</T>
+          </View>
+        ))}
+      </View>
+      <View style={[tile, { marginTop: 12 }]}>
+        {PRINCIPLES.map(([title, d], i) => (
+          <View key={title} style={{ padding: 16, gap: 4, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+            <T v="h3" style={{ fontSize: 15 }}>{title}</T>
+            <T v="muted">{d}</T>
+          </View>
+        ))}
+      </View>
+      <T v="muted" style={{ fontSize: 12, marginTop: 8, marginBottom: 56 }}>
+        AutoWise. Характеристики з відкритих джерел (виробники, Euro NCAP, NHTSA, Wikidata та ін.); у кожної модифікації вказані джерело й дата оновлення. Оцінки й розрахунки довідкові: перед купівлею перевіряйте авто наживо. Емблеми марок належать їхнім власникам.
+      </T>
     </Screen>
   );
 }

@@ -9,26 +9,55 @@ import Svg, { Circle, Defs, Ellipse, G, Image as SvgImage, LinearGradient, Path,
 import { API_BASE } from "@/lib/api";
 import { ART, ART_THEME, carArt, type ArtShape, type CarPicture } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
+import { ff, type FontKind } from "@/lib/fonts";
 import { useStore } from "@/lib/store";
 import { seriesColor, useIsDark, useTheme } from "@/lib/theme";
 import type { Scores } from "@/lib/types";
 
 /* ---------- text ---------- */
-type Variant = "h1" | "h2" | "h3" | "body" | "small" | "muted" | "label" | "eyebrow" | "num";
+type Variant = "display" | "h1" | "h2" | "h3" | "lead" | "body" | "small" | "muted" | "label" | "eyebrow" | "num" | "mono";
+/** Text in the site's type: headings and figures in Exo 2, text in IBM Plex Sans, labels in IBM Plex Mono.
+ *  A fontWeight in `style` picks the family of that weight, a fontFamily in `style` wins. */
 export function T({ v = "body", style, ...p }: TextProps & { v?: Variant }) {
   const t = useTheme();
   const base = {
-    h1: { fontSize: 26, fontWeight: "800" as const, color: t.ink, lineHeight: 31 },
-    h2: { fontSize: 20, fontWeight: "700" as const, color: t.ink },
-    h3: { fontSize: 16, fontWeight: "700" as const, color: t.ink },
-    body: { fontSize: 15, color: t.ink, lineHeight: 21 },
+    display: { fontSize: 28, fontWeight: "800" as const, color: t.ink, lineHeight: 32 },
+    h1: { fontSize: 26, fontWeight: "800" as const, color: t.ink, lineHeight: 30 },
+    h2: { fontSize: 21, fontWeight: "700" as const, color: t.ink, lineHeight: 26 },
+    h3: { fontSize: 16, fontWeight: "700" as const, color: t.ink, lineHeight: 20 },
+    lead: { fontSize: 16.5, color: t.muted, lineHeight: 25 },
+    body: { fontSize: 15, color: t.ink, lineHeight: 22 },
     small: { fontSize: 13, color: t.ink, lineHeight: 18 },
-    muted: { fontSize: 13, color: t.muted, lineHeight: 18 },
-    label: { fontSize: 12, color: t.muted, fontWeight: "600" as const },
-    eyebrow: { fontSize: 11, color: t.muted, letterSpacing: 1, textTransform: "uppercase" as const },
+    muted: { fontSize: 13, color: t.muted, lineHeight: 19 },
+    label: { fontSize: 12, color: t.muted, fontWeight: "500" as const },
+    eyebrow: { fontSize: 12, color: t.muted, letterSpacing: 1.1, textTransform: "uppercase" as const, lineHeight: 18 },
     num: { fontSize: 22, fontWeight: "800" as const, color: t.ink, fontVariant: ["tabular-nums" as const] },
+    mono: { fontSize: 12, color: t.muted },
   }[v];
-  return <Text {...p} style={[base, style]} />;
+  const kind: FontKind = v === "display" || v === "h1" || v === "h2" || v === "h3" || v === "num" ? "display" : v === "eyebrow" || v === "mono" ? "mono" : "body";
+  const flat = StyleSheet.flatten([base, style]) ?? {};
+  const { fontWeight, ...rest } = flat as { fontWeight?: string | number };
+  return <Text {...p} style={[{ fontFamily: ff(kind, fontWeight ?? base.fontWeight) }, rest]} />;
+}
+
+/** The heading of a section, as on the site: a small label in capitals, a large title and a lead line. */
+export function PageHead({ eyebrow, title, lead, children }: { eyebrow?: string; title: string; lead?: string; children?: ReactNode }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {eyebrow ? <T v="eyebrow">{eyebrow}</T> : null}
+      <T v="display" accessibilityRole="header">{title}</T>
+      {lead ? <T v="lead">{lead}</T> : null}
+      {children}
+    </View>
+  );
+}
+
+/** The site's glass pill: frosted fill, light rim, soft shadow. */
+export function glassStyle(t: ReturnType<typeof useTheme>, on = false) {
+  return {
+    backgroundColor: on ? t.glassOn : t.glass, borderColor: t.glassRim, borderWidth: 1.5, borderRadius: 999,
+    shadowColor: "#000", shadowOpacity: t.glassShadow, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 3,
+  } as const;
 }
 
 /* ---------- layout ---------- */
@@ -38,7 +67,7 @@ export function Screen({ children, refresh }: { children: ReactNode; refresh?: R
   const top = useToTop();
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView ref={list} style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled"
+      <ScrollView ref={list} style={{ backgroundColor: t.bg }} contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 96 }} keyboardShouldPersistTaps="handled"
         onScroll={top.onScroll} scrollEventThrottle={100}>
         {refresh}
         {children}
@@ -66,24 +95,23 @@ function holdPeek(peek: ReturnType<typeof usePeek>, title: string, text: string,
 export function Button({ title, kind = "default", small, check, style, ...p }: PressableProps & { title: string; kind?: "default" | "primary" | "ghost"; small?: boolean; check?: boolean }) {
   const t = useTheme();
   const peek = usePeek();
-  const bg = kind === "primary" ? t.accent : kind === "ghost" ? "transparent" : t.surface;
-  const fg = kind === "primary" ? t.accentInk : kind === "ghost" ? t.muted : t.ink;
+  const fg = kind === "primary" ? "#FFFFFF" : kind === "ghost" ? t.muted : t.ink;
   return (
     <Bubble
       accessibilityRole="button"
       {...p}
       onLongPress={p.onLongPress ?? (p.disabled ? undefined : holdPeek(peek, title, p.accessibilityHint ?? "Виконує цю дію.", p.onPress))}
-      style={[{
-        backgroundColor: bg, borderColor: kind === "primary" ? t.accent : kind === "ghost" ? "transparent" : t.line, borderWidth: 1,
-        borderRadius: small ? 10 : 12, paddingVertical: small ? 7 : 11, paddingHorizontal: small ? 12 : 16, alignItems: "center",
-        opacity: p.disabled ? 0.45 : 1,
-        // a soft shadow under the button, as on the site's glass buttons
-        shadowColor: "#000", shadowOpacity: kind === "ghost" ? 0 : 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: kind === "ghost" ? 0 : 2,
-      }, style as object]}
+      // the site's buttons: glass capsules; the main action a blue capsule; ghost is a plain link-like button
+      style={[
+        kind === "primary" ? { backgroundColor: "#2C62EE", borderColor: "rgba(255,255,255,0.45)", borderWidth: 1.5, borderRadius: 999,
+          shadowColor: "#1E50DC", shadowOpacity: 0.28, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 4 }
+          : kind === "ghost" ? { backgroundColor: "transparent", borderColor: "transparent", borderWidth: 1, borderRadius: 999 } : glassStyle(t),
+        { minHeight: small ? 36 : 46, paddingVertical: small ? 6 : 10, paddingHorizontal: small ? 14 : 20, alignItems: "center", justifyContent: "center", opacity: p.disabled ? 0.45 : 1 },
+        style as object]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
         {check && <CheckIcon color={fg} size={small ? 15 : 16} />}
-        <Text style={{ color: fg, fontWeight: "600", fontSize: small ? 13 : 14 }}>{title}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: fg, fontFamily: ff("body", 600), fontSize: small ? 13.5 : 15.5, flexShrink: 1 }}>{title}</Text>
       </View>
     </Bubble>
   );
@@ -98,8 +126,28 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
       // the chosen one is a raised pill, the others sit flat in the track, as the site's glass switches
       style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.surface : t.surface2,
         shadowColor: "#000", shadowOpacity: on ? 0.14 : 0, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: on ? 2 : 0 }}>
-      <Text style={{ color: on ? t.accent : t.ink, fontSize: 13, fontWeight: on ? "700" : "500" }}>{label}</Text>
+      <Text style={{ color: on ? t.accent : t.ink, fontSize: 13, fontFamily: ff("body", on ? 600 : 500) }}>{label}</Text>
     </Bubble>
+  );
+}
+
+/** The site's segmented switch (market, currency, years): a glass track, the chosen option a brighter raised pill. */
+export function Seg<K extends string>({ options, value, onChange, label }: { options: readonly (readonly [K, string])[]; value: K; onChange: (k: K) => void; label?: string }) {
+  const t = useTheme();
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label}
+      style={{ flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 2, borderRadius: 999, backgroundColor: t.track, borderWidth: 1, borderColor: t.line }}>
+      {options.map(([k, l]) => {
+        const on = k === value;
+        return (
+          <Bubble key={k} onPress={() => onChange(k)} swell={1.12} accessibilityRole="radio" accessibilityState={{ checked: on }}
+            style={[{ minHeight: 34, paddingHorizontal: 13, borderRadius: 999, justifyContent: "center", borderWidth: 1.5, borderColor: "transparent" },
+              on && { backgroundColor: t.glassOn, borderColor: t.glassRim, shadowColor: "#000", shadowOpacity: t.glassShadow + 0.02, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
+            <Text style={{ fontSize: 13, color: t.ink, fontFamily: ff("body", on ? 600 : 400) }}>{l}</Text>
+          </Bubble>
+        );
+      })}
+    </View>
   );
 }
 
@@ -112,7 +160,7 @@ export function Field({ label, style, ...p }: TextInputProps & { label: string }
     <View style={[{ gap: 4, flexGrow: 1, minWidth: 140 }, style as object]}>
       <T v="label">{label}</T>
       <TextInput placeholderTextColor={t.muted} accessibilityLabel={label} {...p}
-        style={{ borderWidth: 1, borderColor: t.line, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, color: t.ink, backgroundColor: t.surface, fontSize: 15 }} />
+        style={{ borderWidth: 1, borderColor: t.line, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, color: t.ink, backgroundColor: t.surface, fontSize: 16, fontFamily: ff("body") }} />
     </View>
   );
 }
@@ -120,7 +168,7 @@ export function Field({ label, style, ...p }: TextInputProps & { label: string }
 export function Pill({ text, tone = "plain" }: { text: string; tone?: "good" | "warn" | "bad" | "info" | "plain" }) {
   const t = useTheme();
   const c = { good: [t.goodSoft, t.good], warn: [t.warnSoft, t.warn], bad: [t.badSoft, t.bad], info: [t.accentSoft, t.accent], plain: [t.surface2, t.muted] }[tone];
-  return <Text style={{ backgroundColor: c[0], color: c[1], fontSize: 12, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden", alignSelf: "flex-start" }}>{text}</Text>;
+  return <Text style={{ backgroundColor: c[0], color: c[1], fontSize: 12, fontFamily: ff("body", 700), paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, overflow: "hidden", alignSelf: "flex-start" }}>{text}</Text>;
 }
 
 export function Notice({ children, tone = "warn" }: { children: ReactNode; tone?: "warn" | "info" }) {
@@ -220,7 +268,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {msg && (
         <View pointerEvents="none" style={{ position: "absolute", left: 16, right: 16, bottom: insets.bottom + 70, alignItems: "center" }}>
-          <Text accessibilityLiveRegion="polite" style={{ backgroundColor: t.ink, color: t.bg, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, overflow: "hidden", fontSize: 14 }}>{msg}</Text>
+          <Text accessibilityLiveRegion="polite" style={{ backgroundColor: t.ink, color: t.bg, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, overflow: "hidden", fontSize: 14, fontFamily: ff("body") }}>{msg}</Text>
         </View>
       )}
     </ToastCtx.Provider>

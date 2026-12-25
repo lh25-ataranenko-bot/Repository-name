@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
+import { PageHead, Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
+import { MarketCurrency } from "@/components/MarketCurrency";
 import { YearChooser } from "@/components/YearChooser";
 import { convert, curSign, nf, toUsd, usd, yearsWord } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -31,8 +32,10 @@ export default function Tco() {
 
   return (
     <Screen>
-      <T v="h1">Скільки насправді коштує авто</T>
-      <Card style={{ backgroundColor: t.surface2 }}><T v="small" style={{ fontFamily: "monospace" }}>TCO = P + F + M + R + I + O − S{"\n"}F = (D × C / 100) × Q</T></Card>
+      <MarketCurrency band />
+      <PageHead eyebrow="Калькулятор вартості володіння" title="Скільки насправді коштує авто"
+        lead="Пальне, ТО, ремонти, страховка й втрата вартості за весь строк. Кожну цифру можна змінити, формула показана повністю." />
+      <Card style={{ backgroundColor: t.surface2 }}><T v="mono" style={{ fontSize: 13, color: t.ink }}>TCO = P + F + M + R + I + O − S{"\n"}F = (D × C / 100) × Q</T></Card>
       <Row>{[1, 3, 5, 10].map((y) => <Chip key={y} label={`${y} ${yearsWord(y)}`} on={env.years === y} onPress={() => setEnv({ ...env, years: y })} />)}</Row>
       <Row style={{ alignItems: "flex-start" }}>
         <Field style={inRow} label="Пробіг за рік, км" keyboardType="numeric" defaultValue={String(env.km)} onChangeText={num("km")} />

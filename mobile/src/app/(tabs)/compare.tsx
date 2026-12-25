@@ -1,8 +1,9 @@
 import { router } from "expo-router";
 import { Hint } from "@/components/Hint";
 import { ScrollView, View } from "react-native";
-import { Button, Card, Loading, Notice, Row, ScoreBars, Screen, T, useToast } from "@/components/ui";
+import { Button, Card, PageHead, Loading, Notice, Row, ScoreBars, Screen, T, useToast } from "@/components/ui";
 import { VinLookup } from "@/components/VinLookup";
+import { MarketCurrency } from "@/components/MarketCurrency";
 import { YearChooser } from "@/components/YearChooser";
 import { api } from "@/lib/api";
 import { nameOf, shortOf, usd } from "@/lib/format";
@@ -23,7 +24,7 @@ export default function Compare() {
 
   const byVin = (
     <Card>
-      <T v="h3">Додати авто за VIN</T>
+      <T v="h2" style={{ fontSize: 19 }}>Додати авто за VIN</T>
       <T v="muted">Введіть VIN — визначимо авто й підберемо модифікацію. Потім введіть VIN другого авто.</T>
       <VinLookup autoPick exclude={compare} actionLabel="+ До порівняння" onPick={(c) => toast(toggleCompare(c.slug))} />
     </Card>
@@ -31,14 +32,17 @@ export default function Compare() {
   if (ready && compare.length < 2) {
     return (
       <Screen>
-        {byVin}
+      <MarketCurrency band />
+      <PageHead eyebrow={`Порівняння · ${compare.length} з 5`} title="Порівняння модифікацій"
+        lead="Найкраще значення в рядку виділене. Якщо характеристики немає, показано «—»: значення іншої версії ми не підставляємо." />
+      {byVin}
         <T v="h2">Додайте щонайменше 2 автомобілі</T>
         <T v="muted">Зараз обрано: {compare.length}. Натисніть «+ Порівняти» в каталозі або в рейтингу.</T>
         <Button kind="primary" title="Відкрити каталог" onPress={() => router.push("/catalog")} />
       </Screen>
     );
   }
-  if (!data) return <Screen><Loading error={error} /></Screen>;
+  if (!data) return <Screen><MarketCurrency band /><Loading error={error} /></Screen>;
   const cars = data.cars;
   const save = async () => {
     if (!user) return toast("Увійдіть у кабінет, щоб зберігати порівняння");
@@ -49,6 +53,10 @@ export default function Compare() {
 
   return (
     <Screen>
+      <MarketCurrency band />
+      <PageHead eyebrow={`Порівняння · ${compare.length} з 5`} title="Порівняння модифікацій"
+        lead="Найкраще значення в рядку виділене. Якщо характеристики немає, показано «—»: значення іншої версії ми не підставляємо." />
+      {byVin}
       <Notice tone="info">За рівних ваг категорій найвищий бал у {nameOf(winner)}: {data.summary.find((s) => s.slug === data.winner)?.score}/100.</Notice>
       <ScrollView horizontal showsHorizontalScrollIndicator>
         <View>
@@ -101,7 +109,6 @@ export default function Compare() {
           </View>
         ))}
       </Card>
-      {byVin}
       <Row><Button title="Зберегти порівняння" onPress={save} /><Button kind="primary" title="Порахувати витрати" onPress={() => router.push("/tco")} /></Row>
     </Screen>
   );

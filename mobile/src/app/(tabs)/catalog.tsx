@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { router } from "expo-router";
 import { api } from "@/lib/api";
-import { FlatList, ScrollView, View } from "react-native";
+import { FlatList, ScrollView, Text, View } from "react-native";
 import { CarRow } from "@/components/CarRow";
-import { ToTop, useToTop } from "@/components/Touch";
-import { Button, Chip, Field, Loading, Row, T } from "@/components/ui";
+import { Bubble, ToTop, usePeek, useToTop } from "@/components/Touch";
+import { Button, Chip, Field, Loading, PageHead, Row, T } from "@/components/ui";
 import { MissingCar } from "@/components/MissingCar";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { useStore } from "@/lib/store";
@@ -77,6 +76,12 @@ export default function Catalog() {
   if (current) chips.push(["Випускаються зараз", () => setCurrent(false)]);
   const opts = useOptions({ brand, model, year_from: yFrom, year_to: yTo, body, fuel, hybrid_type: fuel === "hybrid" ? hybridType : "", trans, trans_type: transType, drive, in_production: current ? "true" : "" });
   const resetAll = () => chips.forEach(([, off]) => off());
+  // the sort is a drop-down, as on the site: a small menu of the orders
+  const sorts = showPrices ? SORTS : SORTS_NO_PRICE;
+  const sortName = sorts.find(([k]) => k === sort)?.[1] ?? sorts[0][1];
+  const peek = usePeek();
+  const chooseSort = () => peek({ kicker: "Сортування", title: "Сортувати за", text: "Порядок карток у каталозі.",
+    actions: sorts.map(([k, v]) => ({ label: v, icon: k === sort ? "✓" : " ", run: () => setSort(k) })) });
   // Further pages are appended as the list scrolls.
   const [extra, setExtra] = useState<Car[]>([]);
   const [paging, setPaging] = useState(false);
@@ -104,34 +109,41 @@ export default function Catalog() {
       onScroll={top.onScroll}
       scrollEventThrottle={100}
       style={{ backgroundColor: t.bg }}
-      contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
+      contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 96 }}
       data={items}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
       ListFooterComponent={paging ? <Loading /> : data && data.items.length > 0 ? <View style={{ paddingVertical: 12 }}><MissingCar brand={brand} model={model} year={year} query={q} /></View> : undefined}
       keyExtractor={(c) => c.slug}
-      renderItem={({ item }) => grouped && (item.group_count ?? 1) > 1 ? (
-        <View style={{ gap: 4 }}>
-          <CarRow car={item} />
-          <Row style={{ alignItems: "center", gap: 6 }}>
-            <T v="muted" style={{ fontSize: 12.5 }}>Ще {item.group_count! - 1} {plural(item.group_count! - 1, "версія", "версії", "версій")}:</T>
-            {/* a few other versions open directly; «+N» shows the whole generation */}
-            {(item.group_more ?? []).slice(0, 3).map((m) => <Chip key={m.slug} label={m.name} onPress={() => router.push({ pathname: "/car/[slug]", params: { slug: m.slug } })} />)}
-            <Chip label={(() => { const rest = item.group_count! - 1 - Math.min(3, (item.group_more ?? []).length); return rest > 0 ? `+${rest}` : "Усі"; })()}
-              onPress={() => { setBrand(item.brand); setModel(item.model); setQ(item.generation); setGrouped(false); }} />
-          </Row>
-        </View>
-      ) : <CarRow car={item} />}
+      renderItem={({ item }) => <CarRow car={item}
+        // «+N» on a grouped card shows the whole generation, as on the site
+        onAllVersions={() => { setBrand(item.brand); setModel(item.model); setQ(item.generation); setGrouped(false); }} />}
       refreshing={loading && !!data}
       onRefresh={reload}
       keyboardShouldPersistTaps="handled"
       ListHeaderComponent={
-        <View style={{ gap: 10 }}>
-          <MarketCurrency />
+        <View style={{ gap: 12 }}>
+          <MarketCurrency band />
+          <PageHead eyebrow={`Каталог · модифікацій: ${data ? nf(data.total) : "…"}${facets ? ` · марок: ${nf(Object.keys(facets.brands ?? {}).length)}` : ""}${facets?.year_min ? ` · роки ${facets.year_min}–${facets.year_max}` : ""}`}
+            title="Каталог автомобілів" lead="Кожен двигун і коробка — окремою карткою." />
+          {data ? <T v="lead" style={{ fontSize: 15 }}>{grouped
+            ? `Знайдено: ${nf(data.versions ?? data.count)} ${plural(data.versions ?? data.count, "модифікація", "модифікації", "модифікацій")} у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}`
+            : `Знайдено: ${nf(data.count)} з ${nf(data.total)}`}</T> : <Loading error={error} />}
           <Field label="Пошук" placeholder="Модель, покоління, код двигуна" value={q} onChangeText={setQ} autoCorrect={false} />
-          <Row style={{ alignItems: "center" }}>
+          {/* the site's row of controls: filters, grouping, the sort as a drop-down */}
+          <Row style={{ alignItems: "center", gap: 10 }}>
             <Button small title={open ? "Сховати фільтри" : `Фільтри${chips.length ? ` (${chips.length})` : ""}`} onPress={() => setOpen(!open)} />
-            <Chip label="Групувати за поколінням" on={grouped} onPress={() => setGrouped(!grouped)} />
+            <Bubble onPress={() => setGrouped(!grouped)} accessibilityRole="checkbox" accessibilityState={{ checked: grouped }} swell={1.08}
+              style={{ flexDirection: "row", alignItems: "center", gap: 7, paddingVertical: 6 }}>
+              <View style={{ width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: grouped ? t.accent : t.muted, backgroundColor: grouped ? t.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
+                {grouped && <Text style={{ color: t.accentInk, fontSize: 13, fontWeight: "800", lineHeight: 15 }}>✓</Text>}
+              </View>
+              <T>Групувати</T>
+            </Bubble>
+            <Bubble onPress={chooseSort} accessibilityRole="button" accessibilityLabel={`Сортування: ${sortName}`} swell={1.08}
+              style={{ flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: t.line, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: t.surface }}>
+              <T>{sortName}</T><T v="muted">▾</T>
+            </Bubble>
           </Row>
           {chips.length > 0 && <Row>{chips.map(([l, off]) => <Chip key={l} label={`${l}  ×`} on onPress={off} />)}<Button small kind="ghost" title="Скинути все" onPress={resetAll} /></Row>}
           {open && <>
@@ -160,10 +172,6 @@ export default function Catalog() {
           {trans === "automatic" && <Row><Chip label="Будь-який автомат" on={!transType} onPress={() => setTransType("")} />{optList(Object.entries(AUTO_TYPES), opts?.trans_types, transType).map(([k, v]) => <Chip key={k} label={v} on={transType === k} onPress={() => setTransType(k)} />)}</Row>}
           <Row><Chip label="Будь-який привід" on={drive === "any"} onPress={() => setDrive("any")} />{optList(Object.entries(DRIVES), opts?.drives, drive).map(([k, v]) => <Chip key={k} label={v} on={drive === k} onPress={() => setDrive(k)} />)}</Row>
           </>}
-          <Row><T v="label">Сортувати:</T>{(showPrices ? SORTS : SORTS_NO_PRICE).map(([k, v]) => <Chip key={k} label={v} on={sort === k} onPress={() => setSort(k)} />)}</Row>
-          {data ? <T v="muted">{grouped
-            ? `Знайдено: ${nf(data.versions ?? data.count)} ${plural(data.versions ?? data.count, "модифікація", "модифікації", "модифікацій")} у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}`
-            : `Знайдено: ${nf(data.count)} з ${nf(data.total)}`}</T> : <Loading error={error} />}
         </View>
       }
       ListEmptyComponent={data ? <View style={{ gap: 10 }}><T v="muted">Нічого не знайдено. Послабте фільтри.</T>
