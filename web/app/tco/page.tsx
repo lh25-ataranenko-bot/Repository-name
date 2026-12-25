@@ -6,7 +6,7 @@ import { CarPicker } from "@/components/CarPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { Scenarios, type CreditInput } from "@/components/Scenarios";
 import { api } from "@/lib/api";
-import { COLORS, nf, usd, yearsWord, convert, curSign, toUsd } from "@/lib/format";
+import { COLORS, nf, usd, usdCents, yearsWord, convert, curSign, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Env, TcoInputs, TcoNumbers, TcoResponse } from "@/lib/types";
 
@@ -22,9 +22,12 @@ const FIELDS: [keyof TcoInputs, string, number][] = [
 const DEFAULT_ENV: Env = { petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
 
 function Tco() {
-  const { compare, setCompare, toggleCompare, years, setYear, ready, currency, showPrices } = useStore();
+  const { compare, setCompare, toggleCompare, years, setYear, ready, currency, showPrices, fx } = useStore();
   const params = useSearchParams();
   const [env, setEnv] = useState<Env>(DEFAULT_ENV);
+  // the dollar rate follows the official NBU rate of the header until the visitor types their own
+  const [rateTyped, setRateTyped] = useState(false);
+  useEffect(() => { if (!rateTyped && fx.usd_uah) setEnv((e) => (e.rate === fx.usd_uah ? e : { ...e, rate: fx.usd_uah })); }, [fx.usd_uah, rateTyped]);
   const [ov, setOv] = useState<Record<string, Partial<TcoInputs>>>({});
   const [loanOn, setLoanOn] = useState(false);
   const [loanIn, setLoanIn] = useState<CreditInput>({ down_payment_pct: 30, rate_pct: 18, term_months: 60 });
@@ -54,11 +57,22 @@ function Tco() {
     return () => { stale = true; clearTimeout(t); };
   }, [compare, env, ov, ready, years, credit]);
 
-  const envField = (k: Exclude<keyof Env, "kasko">, label: string, step: number) => (
-    <div className="field"><label htmlFor={`e-${k}`}>{label}</label>
-      <input id={`e-${k}`} type="number" min={0} step={step} defaultValue={env[k]}
-        onChange={(e) => { const v = parseFloat(e.target.value); if (Number.isFinite(v) && v >= 0) setEnv({ ...env, [k]: v }); }} /></div>
-  );
+  // "other" is a sum: typed in the chosen currency, kept in dollars; the rate field shows the NBU rate until edited
+  const envField = (k: Exclude<keyof Env, "kasko">, label: string, step: number) => {
+    const money = k === "other";
+    const shown = money ? Math.round(convert(env[k], currency)) : env[k];
+    return (
+      <div className="field"><label htmlFor={`e-${k}`}>{label}</label>
+        <input id={`e-${k}`} type="number" min={0} step={money && currency === "UAH" ? 100 : step} defaultValue={shown}
+          key={money ? `${k}-${currency}` : k === "rate" && !rateTyped ? `rate-${env.rate}` : k}
+          onChange={(e) => {
+            const v = parseFloat(e.target.value);
+            if (!Number.isFinite(v) || v < 0) return;
+            if (k === "rate") setRateTyped(true);
+            setEnv({ ...env, [k]: money ? toUsd(v, currency) : v });
+          }} /></div>
+    );
+  };
   const picker = <div className="row"><label htmlFor="tcoAdd">Додати авто</label><CarPicker id="tcoAdd" exclude={compare} placeholder="Пошук: марка, модель, двигун" onChange={toggleCompare} /></div>;
   const yw = `${env.years} ${yearsWord(env.years)}`;
   const max = Math.max(1, ...(data?.results ?? []).map((r) => (r.result ? SEG.reduce((s, [k]) => s + Math.max(0, r.result![k] as number), 0) : 0)));
@@ -76,7 +90,7 @@ function Tco() {
           {[1, 3, 5, 10].map((y) => <button key={y} className="chip" aria-pressed={env.years === y} onClick={() => setEnv({ ...env, years: y })}>{y} {yearsWord(y)}</button>)}</div>
         <div className="fields">
           {envField("km", "Пробіг за рік, км", 1000)}{envField("petrol", "Бензин А-95, грн/л", 0.1)}{envField("diesel", "Дизель, грн/л", 0.1)}
-          {envField("kwh", "Електроенергія, грн/кВт·год", 0.01)}{envField("h2", "Водень, грн/кг", 10)}{envField("rate", "Курс, грн за $", 0.1)}{envField("other", "Інші витрати, $/рік", 10)}
+          {envField("kwh", "Електроенергія, грн/кВт·год", 0.01)}{envField("h2", "Водень, грн/кг", 10)}{envField("rate", "Курс, грн за $", 0.1)}{envField("other", `Інші витрати, ${curSign(currency)}/рік`, 10)}
         </div>
         <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Ціни на пальне типові для жовтня 2026 р., замініть на свої. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
         <div className="row" role="group" aria-label="Страхування"><span className="label">Страхування:</span>
@@ -155,7 +169,7 @@ function Tco() {
                   <tr><th scope="row">S — ціна перепродажу</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? "−" + usd(r.result.S) : "—"}</td>)}</tr>
                   <tr><th scope="row"><b>TCO, разом</b></th>{data.results.map((r) => <td className="n" key={r.slug}><b>{r.result ? usd(r.result.total) : "—"}</b></td>)}</tr>
                   <tr><th scope="row">На місяць</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? usd(r.result.per_month) : "—"}</td>)}</tr>
-                  <tr><th scope="row">На 1 км</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? <>${nf(r.result.per_km, 2)} <span className="muted small">({nf(r.result.per_km * env.rate, 1)} грн)</span></> : "—"}</td>)}</tr>
+                  <tr><th scope="row">На 1 км</th>{data.results.map((r) => <td className="n" key={r.slug}>{r.result ? <>{usdCents(r.result.per_km, currency)}{currency !== "UAH" && <span className="muted small"> ({nf(r.result.per_km * env.rate, 1)} грн)</span>}</> : "—"}</td>)}</tr>
                 </tbody>
               </table></div>
             )}

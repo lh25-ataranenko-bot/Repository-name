@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { CarPicker } from "@/components/CarPicker";
 import { Card, Chip, Field, inRow, Loading, Notice, Pill, Row, Screen, T } from "@/components/ui";
 import { api } from "@/lib/api";
-import { nf, thisYear, usd, convert, curSign, toUsd } from "@/lib/format";
+import { nf, thisYear, usd, convert, curSign, toUsd, fxText } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import type { Car, CheckResponse } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
@@ -38,7 +38,7 @@ export default function Check() {
       <View style={{ width: 20, height: 20, borderRadius: 4, borderWidth: 2, borderColor: done[x] ? t.accent : t.line, backgroundColor: done[x] ? t.accent : "transparent", alignItems: "center", justifyContent: "center" }}>
         {done[x] && <T style={{ color: t.accentInk, fontSize: 12, fontWeight: "800" }}>✓</T>}
       </View>
-      <T v="small" style={{ flex: 1, color: done[x] ? t.muted : t.ink, textDecorationLine: done[x] ? "line-through" : "none" }}>{x}</T>
+      <T v="small" style={{ flex: 1, color: done[x] ? t.muted : t.ink, textDecorationLine: done[x] ? "line-through" : "none" }}>{fxText(x, currency)}</T>
     </Pressable>
   );
 
@@ -64,7 +64,7 @@ export default function Check() {
             <Card>
               <T v="h3">Перевірка VIN</T>
               {data.vin.errors.map((e) => <T v="small" key={e} style={{ color: t.bad }}>− {e}</T>)}
-              {data.vin.notes.map((e) => <T v="muted" key={e}>· {e}</T>)}
+              {data.vin.notes.map((e) => <T v="muted" key={e}>· {fxText(e, currency)}</T>)}
             </Card>
           )}
           <Notice>{data.disclaimer}</Notice>

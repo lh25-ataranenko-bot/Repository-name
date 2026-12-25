@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { CarPicker } from "@/components/CarPicker";
 import { api } from "@/lib/api";
-import { MIN_YEAR, nf, thisYear, usd, convert, curSign, toUsd } from "@/lib/format";
+import { MIN_YEAR, nf, thisYear, usd, convert, curSign, toUsd, fxText } from "@/lib/format";
 import type { Car, CheckResponse } from "@/lib/types";
 import { useStore } from "@/lib/store";
 
@@ -40,7 +40,7 @@ function Check() {
   const all = data ? [...data.checklist.general, ...data.checklist.specific, ...data.checklist.issues] : [];
   const doneN = all.filter((x) => done[x]).length;
   const item = (t: string) => (
-    <li key={t}><label><input type="checkbox" checked={!!done[t]} onChange={(e) => setDone({ ...done, [t]: e.target.checked })} /><span>{t}</span></label></li>
+    <li key={t}><label><input type="checkbox" checked={!!done[t]} onChange={(e) => setDone({ ...done, [t]: e.target.checked })} /><span>{fxText(t, currency)}</span></label></li>
   );
 
   let range = null;
@@ -74,7 +74,7 @@ function Check() {
           {data?.vin && (
             <div><span className="label">Перевірка VIN</span><ul className="reasons">
               {data.vin.errors.map((e) => <li className="minus" key={e}>{e}</li>)}
-              {data.vin.notes.map((e) => <li className="note" key={e}>{e}</li>)}
+              {data.vin.notes.map((e) => <li className="note" key={e}>{fxText(e, currency)}</li>)}
             </ul></div>
           )}
           <div className="notice">{data?.disclaimer ?? "VIN не гарантує повної історії автомобіля."}</div>

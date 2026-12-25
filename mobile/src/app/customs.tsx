@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
 import { api } from "@/lib/api";
-import { BODY, nf, type Currency } from "@/lib/format";
+import { BODY, fxText, nf, type Currency } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { Car } from "@/lib/types";
@@ -109,7 +109,7 @@ export default function Customs() {
         {delivery && delivery.lines.map((l) => (
           <View key={l.label} style={{ gap: 2, borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 6 }}>
             <Row style={{ justifyContent: "space-between" }}><T v="small" style={{ fontWeight: "700", flex: 1 }}>{l.label}</T><T v="small">{fmt(l, shown)}</T></Row>
-            <T v="muted">{l.how}</T>
+            <T v="muted">{fxText(l.how, shown)}</T>
           </View>
         ))}
         {delivery && <T v="small" style={{ fontWeight: "800" }}>Доставка до кордону: {fmt(delivery.total, shown)} · {delivery.days}</T>}
@@ -135,7 +135,7 @@ export default function Customs() {
             {data.lines.map((l) => (
               <View key={l.key} style={{ gap: 2, borderBottomWidth: 1, borderBottomColor: t.line, paddingBottom: 6 }}>
                 <Row style={{ justifyContent: "space-between" }}><T v="small" style={{ fontWeight: "700" }}>{l.label}</T><T v="small">{fmt(l, shown)}</T></Row>
-                <T v="muted">{l.how}</T>
+                <T v="muted">{fxText(l.how, shown)}</T>
               </View>
             ))}
           </Card>

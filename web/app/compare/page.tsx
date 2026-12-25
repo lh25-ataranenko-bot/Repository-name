@@ -10,12 +10,12 @@ import { PrintButton } from "@/components/PrintButton";
 import { ScoreBars } from "@/components/ScoreBars";
 import { VinLookup } from "@/components/VinLookup";
 import { api } from "@/lib/api";
-import { COLORS, nameOf, shortOf, usd } from "@/lib/format";
+import { COLORS, fxCell, fxLabel, nameOf, shortOf, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { CompareResult } from "@/lib/types";
 
 function Compare() {
-  const { compare, setCompare, toggleCompare, years, setYear, user, toast, ready, showPrices } = useStore();
+  const { compare, setCompare, toggleCompare, years, setYear, user, toast, ready, showPrices, currency } = useStore();
   const [data, setData] = useState<CompareResult | null>(null);
   const [group, setGroup] = useState("all");
   const [hideSame, setHideSame] = useState(false);
@@ -127,8 +127,8 @@ function Compare() {
                 return [
                   <tr className="grp" key={g.group}><th colSpan={cars.length + 1}>{g.group}</th></tr>,
                   ...rows.map((r) => (
-                    <tr key={g.group + r.label}><th scope="row">{r.label}</th>
-                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v == null ? <span className="nd">Немає даних</span> : r.hints?.[i] ? <Hint info={r.hints[i]}>{v}</Hint> : v}</td>)}</tr>
+                    <tr key={g.group + r.label}><th scope="row">{fxLabel(r.label, currency)}</th>
+                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v == null ? <span className="nd">Немає даних</span> : r.hints?.[i] ? <Hint info={r.hints[i]}>{v}</Hint> : fxCell(r.label, v, currency)}</td>)}</tr>
                   )),
                 ];
               })}

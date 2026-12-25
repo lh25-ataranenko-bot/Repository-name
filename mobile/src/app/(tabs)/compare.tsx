@@ -6,7 +6,7 @@ import { VinLookup } from "@/components/VinLookup";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { YearChooser } from "@/components/YearChooser";
 import { api } from "@/lib/api";
-import { nameOf, shortOf, usd } from "@/lib/format";
+import { fxCell, fxLabel, nameOf, shortOf, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
 import { CarSwatch } from "@/components/CarSwatch";
@@ -18,7 +18,7 @@ const COL = 150;
 export default function Compare() {
   const t = useTheme();
   const toast = useToast();
-  const { compare, toggleCompare, user, ready, years, showPrices } = useStore();
+  const { compare, toggleCompare, user, ready, years, showPrices, currency } = useStore();
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const { data, error } = useApi<CompareResult>(ready && compare.length >= 2 ? "/api/compare" : null, { method: "POST", json: { slugs: compare, years: chosen } });
 
@@ -76,12 +76,12 @@ export default function Compare() {
               <T v="eyebrow" style={{ backgroundColor: t.surface2, paddingVertical: 6, paddingHorizontal: 4, marginTop: 8 }}>{g.group}</T>
               {g.rows.map((r) => (
                 <Row key={r.label} style={{ flexWrap: "nowrap", alignItems: "flex-start", borderBottomWidth: 1, borderBottomColor: t.line, paddingVertical: 6 }}>
-                  <T v="muted" style={{ width: 130, paddingRight: 6 }}>{r.label}</T>
+                  <T v="muted" style={{ width: 130, paddingRight: 6 }}>{fxLabel(r.label, currency)}</T>
                   {r.values.map((v, i) => (
                     <View key={i} style={{ width: COL, paddingRight: 8, paddingVertical: 2, backgroundColor: r.best.includes(i) ? t.needleSoft : undefined, borderRadius: 4 }}>
                       {v != null && r.hints?.[i]
                         ? <Hint info={r.hints[i]} text={v} style={{ fontWeight: r.best.includes(i) ? "700" : "400", color: t.ink }} />
-                        : <T v="small" style={{ fontWeight: r.best.includes(i) ? "700" : "400", color: v == null ? t.muted : t.ink }} accessibilityLabel={v == null ? "Немає даних" : undefined}>{v ?? "—"}</T>}
+                        : <T v="small" style={{ fontWeight: r.best.includes(i) ? "700" : "400", color: v == null ? t.muted : t.ink }} accessibilityLabel={v == null ? "Немає даних" : undefined}>{fxCell(r.label, v, currency) ?? "—"}</T>}
                     </View>
                   ))}
                 </Row>

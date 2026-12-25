@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Bar, Button, Card, Chip, Field, Loading, Row, Screen, T, useToast } from "@/components/ui";
-import { AUTO_TYPES, catsFor, DRIVES, FUEL, HYBRID_TYPES, PRESET_FILTERS, PRESETS, usd, years, convert, curSign, toUsd, nf } from "@/lib/format";
+import { AUTO_TYPES, catsFor, DRIVES, FUEL, HYBRID_TYPES, PRESET_FILTERS, PRESETS, usd, years, convert, curSign, toUsd, nf, fxText } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import type { CategoryKey, Facets, Meta, RatingResponse } from "@/lib/types";
@@ -137,7 +137,7 @@ export default function Rating() {
               </View>
               {r.reasons.map((x) => (
                 <T v="small" key={x.text} style={{ color: x.kind === "minus" ? t.bad : x.kind === "note" ? t.muted : t.ink }}>
-                  {x.kind === "plus" ? "+ " : x.kind === "minus" ? "− " : "· "}{x.text}
+                  {x.kind === "plus" ? "+ " : x.kind === "minus" ? "− " : "· "}{fxText(x.text, currency)}
                 </T>
               ))}
               <Row>
@@ -149,7 +149,7 @@ export default function Rating() {
           {data.excluded.length > 0 && (
             <Card>
               <T v="h3">Не пройшли обов’язкові умови</T>
-              {data.excluded.map((x) => <T v="small" key={x.slug}>{x.name}: <T v="muted">{x.reasons.join("; ")}</T></T>)}
+              {data.excluded.map((x) => <T v="small" key={x.slug}>{x.name}: <T v="muted">{x.reasons.map((y) => fxText(y, currency)).join("; ")}</T></T>)}
             </Card>
           )}
         </>

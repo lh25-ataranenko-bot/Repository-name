@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { PageHead, Card, Chip, Field, inRow, Loading, Notice, Row, Screen, T } from "@/components/ui";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { YearChooser } from "@/components/YearChooser";
-import { convert, curSign, nf, toUsd, usd, yearsWord } from "@/lib/format";
+import { convert, curSign, nf, toUsd, usd, usdCents, yearsWord } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { seriesColor, useTheme } from "@/lib/theme";
 import type { Env, TcoNumbers, TcoResponse } from "@/lib/types";
@@ -14,12 +14,15 @@ interface ScenarioRow { label: string; per_month: number; diff_per_month: number
 
 export default function Tco() {
   const t = useTheme();
-  const { compare, ready, years, showPrices, currency } = useStore(); // also re-renders prices when the currency changes
+  const { compare, ready, years, showPrices, currency, fx } = useStore(); // also re-renders prices when the currency changes
   // purchase prices typed by the visitor, in US dollars; without catalogue prices the TCO needs them
   const [prices, setPrices] = useState<Record<string, number>>({});
   const overrides = Object.fromEntries(Object.entries(prices).filter(([s]) => compare.includes(s)).map(([s, price]) => [s, { price }]));
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
-  const [env, setEnv] = useState<Env>({ petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 });
+  const [env, setEnv] = useState<Env>({ petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: fx.usd_uah || 41.6, km: 15000, years: 5, other: 250 });
+  // the dollar rate follows the official NBU rate (as on the site) until the user types their own
+  const [rateTyped, setRateTyped] = useState(false);
+  useEffect(() => { if (!rateTyped && fx.usd_uah) setEnv((e) => (e.rate === fx.usd_uah ? e : { ...e, rate: fx.usd_uah })); }, [fx.usd_uah, rateTyped]);
   const [loan, setLoan] = useState<{ down_payment_pct: number; rate_pct: number; term_months: number } | null>(null);
   const { data, error } = useApi<TcoResponse>(ready && compare.length ? "/api/tco" : null, { method: "POST", json: { slugs: compare, env, years: chosen, credit: loan, overrides } });
   const first = compare[0];
@@ -43,8 +46,11 @@ export default function Tco() {
         <Field style={inRow} label="Дизель, грн/л" keyboardType="decimal-pad" defaultValue={String(env.diesel)} onChangeText={num("diesel")} />
         <Field style={inRow} label="Електро, грн/кВт·год" keyboardType="decimal-pad" defaultValue={String(env.kwh)} onChangeText={num("kwh")} />
         <Field style={inRow} label="Водень, грн/кг" keyboardType="decimal-pad" defaultValue={String(env.h2)} onChangeText={num("h2")} />
-        <Field style={inRow} label="Курс, грн за $" keyboardType="decimal-pad" defaultValue={String(env.rate)} onChangeText={num("rate")} />
-        <Field style={inRow} label="Інші витрати, $/рік" keyboardType="numeric" defaultValue={String(env.other)} onChangeText={num("other")} />
+        <Field style={inRow} label="Курс, грн за $" keyboardType="decimal-pad" key={rateTyped ? "rate" : `rate-${env.rate}`} defaultValue={String(env.rate)}
+          onChangeText={(v) => { setRateTyped(true); num("rate")(v); }} />
+        {/* a sum: typed in the chosen currency, sent in dollars */}
+        <Field style={inRow} label={`Інші витрати, ${curSign(currency)}/рік`} keyboardType="numeric" key={`other-${currency}`} defaultValue={String(Math.round(convert(env.other, currency)))}
+          onChangeText={(v) => { const n = parseFloat(v.replace(",", ".")); if (Number.isFinite(n) && n >= 0) setEnv({ ...env, other: toUsd(n, currency) }); }} />
       </Row>
       <T v="label">Страхування</T>
       <Row>
@@ -100,7 +106,7 @@ export default function Tco() {
                   <Row style={{ justifyContent: "space-between" }}>
                     <View><T v="label">Разом</T><T v="num">{usd(r.result.total)}</T></View>
                     <View><T v="label">На місяць</T><T v="h3">{usd(r.result.per_month)}</T></View>
-                    <View><T v="label">На 1 км</T><T v="h3">{nf(r.result.per_km * env.rate, 1)} грн</T></View>
+                    <View><T v="label">На 1 км</T><T v="h3">{usdCents(r.result.per_km, currency)}</T>{currency !== "UAH" && <T v="muted">{nf(r.result.per_km * env.rate, 1)} грн</T>}</View>
                   </Row>
                   {r.result.credit && <T v="small">Кредит: {usd(r.result.credit.monthly_payment)} на місяць, відсотки за час володіння {usd(r.result.C)}</T>}
                   <T v="muted">Купівля {usd(r.result.P)} · пальне {usd(r.result.F)} · ТО {usd(r.result.M)} · ремонти {usd(r.result.R)} · страхування {usd(r.result.I)} · перепродаж −{usd(r.result.S)}{r.consumption_real ? "" : " · витрата паспортна"}{r.estimated?.length ? " · ТО й ремонти ≈ оцінка за класом авто" : ""}</T>

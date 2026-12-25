@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from "react";
 import { CarPicker } from "@/components/CarPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { api } from "@/lib/api";
-import { BODY, CURRENCIES, MIN_YEAR, nf, thisYear, type Currency } from "@/lib/format";
+import { BODY, CURRENCIES, MIN_YEAR, fxText, nf, thisYear, type Currency } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 
@@ -155,7 +155,7 @@ function Customs() {
             {delivery && (
               <div className="tbl-wrap"><table>
                 <tbody>
-                  {delivery.lines.map((l) => <tr key={l.label}><td>{l.label}<div className="small muted">{l.how}</div></td><td className="n">{fmt(l, shown)}</td></tr>)}
+                  {delivery.lines.map((l) => <tr key={l.label}><td>{l.label}<div className="small muted">{fxText(l.how, shown)}</div></td><td className="n">{fmt(l, shown)}</td></tr>)}
                   <tr><td><b>Доставка до кордону</b><div className="small muted">орієнтовно {delivery.days}</div></td><td className="n"><b>{fmt(delivery.total, shown)}</b></td></tr>
                 </tbody>
               </table></div>
@@ -211,7 +211,7 @@ function Customs() {
                 <tbody>
                   <tr><td>Митна вартість (ціна + доставка)</td><td className="small muted">за курсом {form.currency === "UAH" ? "—" : `${form.currency === "EUR" ? form.eur_uah : form.usd_uah} грн`}</td><td className="n">{nf(data.customs_value.usd)}</td><td className="n">{nf(data.customs_value.eur)}</td><td className="n">{nf(data.customs_value.uah)}</td></tr>
                   {data.lines.map((l) => (
-                    <tr key={l.key}><td>{l.label}</td><td className="small muted">{l.how}</td><td className="n">{nf(l.usd)}</td><td className="n">{nf(l.eur)}</td><td className="n">{nf(l.uah)}</td></tr>
+                    <tr key={l.key}><td>{l.label}</td><td className="small muted">{fxText(l.how, shown)}</td><td className="n">{nf(l.usd)}</td><td className="n">{nf(l.eur)}</td><td className="n">{nf(l.uah)}</td></tr>
                   ))}
                   <tr><td><b>Разом до сплати при розмитненні</b></td><td /><td className="n"><b>{nf(data.customs_total.usd)}</b></td><td className="n"><b>{nf(data.customs_total.eur)}</b></td><td className="n"><b>{nf(data.customs_total.uah)}</b></td></tr>
                   <tr><td><b>Разом з авто й доставкою</b></td><td /><td className="n"><b>{nf(total.usd)}</b></td><td className="n"><b>{nf(total.eur)}</b></td><td className="n"><b>{nf(total.uah)}</b></td></tr>

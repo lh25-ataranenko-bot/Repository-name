@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { api } from "@/lib/api";
-import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, usd, years as yearsOf, nf } from "@/lib/format";
+import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, fxText, usd, years as yearsOf, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
@@ -21,7 +21,7 @@ const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(ma
 
 function Rating() {
   const p = useSearchParams();
-  const { compare, toggleCompare, market, showPrices } = useStore();
+  const { compare, toggleCompare, market, showPrices, currency } = useStore();
   const CATS = catsFor(showPrices);
   const [presets, setPresets] = useState<Meta["presets"] | null>(null);
   const [preset, setPreset] = useState(p.get("preset") ?? "family");
@@ -119,7 +119,7 @@ function Rating() {
                     <div className="mini">{CATS.map(([k, l]) => (
                       <div key={k} title={`${l}: ${c.scores[k] ?? "немає даних"}`}><span>{l}</span><div className="bar"><i style={{ width: `${c.scores[k] ?? 0}%`, opacity: w && w[k] === 0 ? 0.35 : 1 }} /></div></div>
                     ))}</div>
-                    <ul className="reasons">{r.reasons.map((x) => <li key={x.text} className={x.kind === "plus" ? "" : x.kind}>{x.text}</li>)}</ul>
+                    <ul className="reasons">{r.reasons.map((x) => <li key={x.text} className={x.kind === "plus" ? "" : x.kind}>{fxText(x.text, currency)}</li>)}</ul>
                     <div className="row" style={{ marginTop: 10 }}>
                       <Link className="btn btn-sm" href={`/cars/${c.slug}`}>Детальніше</Link>
                       <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
@@ -139,7 +139,7 @@ function Rating() {
             <details><summary>Не пройшли обов’язкові умови ({nf(data.excluded_total)}{data.excluded_total > data.excluded.length ? `, показано ${nf(data.excluded.length)}` : ""})</summary>
               <div className="tbl-wrap" style={{ marginTop: 10 }}><table>
                 <thead><tr><th>Модифікація</th><th>Причина</th></tr></thead>
-                <tbody>{data.excluded.map((x) => <tr key={x.slug}><td>{x.name}</td><td className="small">{x.reasons.join("; ")}</td></tr>)}</tbody>
+                <tbody>{data.excluded.map((x) => <tr key={x.slug}><td>{x.name}</td><td className="small">{x.reasons.map((y) => fxText(y, currency)).join("; ")}</td></tr>)}</tbody>
               </table></div>
             </details>
           )}

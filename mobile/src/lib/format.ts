@@ -23,6 +23,28 @@ export const convert = (n: number, to: Currency = fx.currency) =>
 export const toUsd = (n: number, from: Currency = fx.currency) =>
   from === "UAH" ? n / fx.usd_uah : from === "EUR" ? (n * fx.eur_uah) / fx.usd_uah : n;
 export const curSign = (to: Currency = fx.currency) => (to === "EUR" ? "€" : to === "UAH" ? "₴" : "$");
+/** A small sum with cents (cost per km or per 100 km), in the chosen currency: $0,25, €0,21 or 10,40 ₴. */
+export const usdCents = (n: number | null | undefined, to: Currency = fx.currency) => {
+  if (n == null || !Number.isFinite(n)) return "—";
+  const v = convert(n, to);
+  return to === "UAH" ? `${nf(v, 2)} ₴` : `${to === "EUR" ? "€" : "$"}${nf(v, 2)}`;
+};
+// a figure as the server writes it: thousands split by spaces, an optional decimal part
+const NUM = "\\d{1,3}(?:[ \\u00a0\\u202f]\\d{3})*(?:[.,]\\d+)?";
+const parseNum = (m: string) => Number(m.replace(/[ \u00a0\u202f]/g, "").replace(",", "."));
+const hasCents = (m: string) => /[.,]\d{1,2}$/.test(m);
+/** Text from the server with sums in US dollars ("на $3 219 менше", "ремонт ≈ $1 200", "450 $"): the sums in the chosen currency. */
+export const fxText = (s: string, to: Currency = fx.currency) => to === "USD" ? s
+  : s.replace(new RegExp(`\\$\\s?(${NUM})|(${NUM})\\s?\\$`, "g"), (m, a?: string, b?: string) => {
+    const raw = (a ?? b ?? "").trim(), n = parseNum(raw);
+    return Number.isFinite(n) ? (hasCents(raw) ? usdCents(n, to) : usd(n, to)) : m;
+  });
+/** A comparison row priced in US dollars ("ТО на рік, $"): the label with the chosen currency's sign… */
+export const fxLabel = (label: string, to: Currency = fx.currency) => to === "USD" ? label : label.replace(/, \$$/, `, ${curSign(to)}`);
+/** …and its figure in that currency (the words around it, such as "≈" or "(оцінка за класом)", stay). */
+export const fxCell = (label: string, v: string | null | undefined, to: Currency = fx.currency) =>
+  v == null || to === "USD" || !/, \$$/.test(label) ? v
+    : v.replace(new RegExp(NUM), (m) => { const n = convert(parseNum(m), to); return hasCents(m) ? nf(n, 2) : nf(to === "UAH" ? Math.round(n / 10) * 10 : n); });
 /** A price given in US dollars, shown in the chosen currency: $12 300, €10 600 or 512 000 ₴. */
 export const usd = (n: number | null | undefined, to: Currency = fx.currency) => {
   if (n == null || !Number.isFinite(n)) return "—";
