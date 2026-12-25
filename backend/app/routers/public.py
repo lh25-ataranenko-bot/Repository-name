@@ -374,7 +374,7 @@ def models(db: Session = Depends(get_db), brand: str | None = Query(None, max_le
     return out
 
 
-@router.get("/models/{brand}/{model}")
+@router.get("/models/{brand}/{model:path}")  # a model name may hold a slash ("440/460")
 def model_page(brand: str, model: str, db: Session = Depends(get_db),
                market: Literal["all", "eu", "us"] = "all") -> dict[str, Any]:
     """One model: generations on a timeline with their modifications. A model known only from the

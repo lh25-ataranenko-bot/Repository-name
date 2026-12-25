@@ -249,6 +249,13 @@ def test_directory_of_brands_and_models(client):
     page = client.get("/api/models/Fiat/Тестова модель").json()
     assert page["modifications"] == 0 and page["generations_list"] == [] and page["year_from"] == 1995
     assert page["in_production"] is True and page["year_to"] >= 2026
+    # a model name with a slash opens too, encoded or not
+    with SessionLocal() as db:
+        db.add(CarModel(brand_id=fiat.id, name="Тест 1/2", year_from=1990, year_to=1995, body="sedan"))
+        db.commit()
+    catalog_cache.bump()
+    assert client.get("/api/models/Fiat/Тест%201%2F2").json()["model"] == "Тест 1/2"
+    assert client.get("/api/models/Fiat/Тест 1/2").status_code == 200
     # a revived model keeps its break in production
     integra = client.get("/api/models/Acura/Integra").json()
     assert integra["years_note"] == "1986–2006, 2022–досі"
