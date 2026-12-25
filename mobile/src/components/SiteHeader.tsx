@@ -2,7 +2,7 @@ import { router, usePathname } from "expo-router";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Circle, Line, Path } from "react-native-svg";
+import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
 import { ff } from "@/lib/fonts";
 import { useStore } from "@/lib/store";
 import { setThemePref, useThemePref, useTheme } from "@/lib/theme";
@@ -74,13 +74,43 @@ export function SiteHeader() {
   );
 }
 
-const TABS: Record<string, [string, string, string]> = {
-  index: ["◎", "Підбір", "Пошук авто, популярні марки й інструменти."],
-  catalog: ["☰", "Каталог", "Усі модифікації з характеристиками, фільтрами й сортуванням."],
-  compare: ["⇆", "Порівняння", "Обрані авто поруч, пункт за пунктом."],
-  tco: ["₴", "Витрати", "Скільки коштує авто за 1–10 років."],
-  account: ["◉", "Кабінет", "Обране, гараж, нагадування й налаштування."],
+const TABS: Record<string, [string, string]> = {
+  index: ["Підбір", "Пошук авто, популярні марки й інструменти."],
+  catalog: ["Каталог", "Усі модифікації з характеристиками, фільтрами й сортуванням."],
+  compare: ["Порівняння", "Обрані авто поруч, пункт за пунктом."],
+  tco: ["Витрати", "Скільки коштує авто за 1–10 років."],
+  account: ["Кабінет", "Обране, гараж, нагадування й налаштування."],
 };
+
+/** The section icons: thin rounded line drawings in the logo's manner; the open section's icon is filled lightly. */
+function TabIcon({ name, color, on }: { name: string; color: string; on: boolean }) {
+  const fill = on ? color : "none", fo = on ? 0.18 : 0;
+  const p = { stroke: color, strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
+      {name === "index" && <>{/* pick: a magnifier with a small spark */}
+        <Circle cx={10.5} cy={10.5} r={6} fill={fill} fillOpacity={fo} {...p} /><Line x1={15} y1={15} x2={20} y2={20} {...p} />
+        <Path d="M10.5 7.5v1.6M10.5 11.9v1.6M7.5 10.5h1.6M11.9 10.5h1.6" {...p} strokeWidth={1.4} />
+      </>}
+      {name === "catalog" && <>{/* catalogue: cards in a grid */}
+        <Rect x={4} y={4} width={7} height={7} rx={2} fill={fill} fillOpacity={fo} {...p} /><Rect x={13} y={4} width={7} height={7} rx={2} {...p} />
+        <Rect x={4} y={13} width={7} height={7} rx={2} {...p} /><Rect x={13} y={13} width={7} height={7} rx={2} fill={fill} fillOpacity={fo} {...p} />
+      </>}
+      {name === "compare" && <>{/* compare: two columns side by side, a scale between */}
+        <Rect x={3.5} y={5} width={7} height={14} rx={2} fill={fill} fillOpacity={fo} {...p} /><Rect x={13.5} y={5} width={7} height={14} rx={2} {...p} />
+        <Path d="M6 9h2M6 12h2M6 15h2M16 9h2M16 12h2M16 15h2" {...p} strokeWidth={1.4} />
+      </>}
+      {name === "tco" && <>{/* costs: a wallet */}
+        <Path d="M5 7.5 15.5 4.2a1.5 1.5 0 0 1 1.9 1.4V7.5" {...p} />
+        <Rect x={3.5} y={7.5} width={17} height={12} rx={3} fill={fill} fillOpacity={fo} {...p} />
+        <Path d="M20.5 11h-4a2 2 0 0 0 0 4h4" {...p} /><Circle cx={16.6} cy={13} r={1} fill={color} stroke="none" />
+      </>}
+      {name === "account" && <>{/* account: a person */}
+        <Circle cx={12} cy={8.5} r={3.8} fill={fill} fillOpacity={fo} {...p} /><Path d="M4.5 20c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6" {...p} />
+      </>}
+    </Svg>
+  );
+}
 /** height of the tab bar above the bottom inset */
 export const TAB_BAR_H = 64;
 
@@ -95,7 +125,7 @@ export function GlassTabBar({ state, navigateToTab }: BottomTabBarProps) {
     <View style={{ backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.line, paddingTop: 7, paddingBottom: insets.bottom + 7, paddingHorizontal: 6,
       flexDirection: "row", gap: 2 }}>
       {state.routes.map((r, i) => {
-        const [glyph, label, text] = TABS[r.name] ?? ["•", r.name, ""];
+        const [label, text] = TABS[r.name] ?? [r.name, ""];
         const on = state.index === i;
         const go = () => { if (!on) navigateToTab(r.key); };
         return (
@@ -103,7 +133,7 @@ export function GlassTabBar({ state, navigateToTab }: BottomTabBarProps) {
             onLongPress={linkPeek(peek, label, text, () => navigateToTab(r.key))}
             style={[{ flex: 1, minHeight: TAB_BAR_H - 14, alignItems: "center", justifyContent: "center", gap: 1, borderRadius: 999, borderWidth: 1.5, borderColor: "transparent" },
               on && glassStyle(t, true)]}>
-            <Text style={{ fontSize: 18, lineHeight: 22, color: on ? t.accent : t.muted }}>{glyph}</Text>
+            <TabIcon name={r.name} color={on ? t.accent : t.muted} on={on} />
             <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 11, fontFamily: ff("body", on ? 600 : 500), color: on ? t.ink : t.muted }}>{label}</Text>
             {r.name === "compare" && compare.length > 0 && (
               <Text style={{ position: "absolute", top: 3, right: "22%", minWidth: 18, paddingHorizontal: 5, borderRadius: 9, overflow: "hidden", backgroundColor: t.bad, color: "#fff",

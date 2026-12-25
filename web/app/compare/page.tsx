@@ -78,7 +78,7 @@ function Compare() {
     </section>
   );
   const head = (
-    <div className="page-head"><p className="eyebrow">Порівняння · {compare.length} з 5</p><h1>Порівняння модифікацій</h1>
+    <div className="page-head"><p className="eyebrow">Порівняння · обрано {compare.length} / 5</p><h1>Порівняння модифікацій</h1>
       <p>Найкраще значення в рядку виділене. Якщо характеристики немає, показано «Немає даних»: значення іншої версії ми не підставляємо.</p></div>
   );
   if (ready && compare.length < 2) {

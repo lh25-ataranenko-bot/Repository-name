@@ -33,7 +33,7 @@ export default function Compare() {
     return (
       <Screen>
       <MarketCurrency band />
-      <PageHead eyebrow={`Порівняння · ${compare.length} з 5`} title="Порівняння модифікацій"
+      <PageHead eyebrow={`Порівняння · обрано ${compare.length} / 5`} title="Порівняння модифікацій"
         lead="Найкраще значення в рядку виділене. Якщо характеристики немає, показано «—»: значення іншої версії ми не підставляємо." />
       {byVin}
         <T v="h2">Додайте щонайменше 2 автомобілі</T>
@@ -54,7 +54,7 @@ export default function Compare() {
   return (
     <Screen>
       <MarketCurrency band />
-      <PageHead eyebrow={`Порівняння · ${compare.length} з 5`} title="Порівняння модифікацій"
+      <PageHead eyebrow={`Порівняння · обрано ${compare.length} / 5`} title="Порівняння модифікацій"
         lead="Найкраще значення в рядку виділене. Якщо характеристики немає, показано «—»: значення іншої версії ми не підставляємо." />
       {byVin}
       <Notice tone="info">За рівних ваг категорій найвищий бал у {nameOf(winner)}: {data.summary.find((s) => s.slug === data.winner)?.score}/100.</Notice>
