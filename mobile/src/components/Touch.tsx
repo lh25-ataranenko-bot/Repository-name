@@ -1,12 +1,13 @@
 import { useStore } from "@/lib/store";
 import { router, useGlobalSearchParams, usePathname } from "expo-router";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, isValidElement, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
-  AccessibilityInfo, Animated, Modal, PanResponder, Platform, Pressable, ScrollView, Text, View, useWindowDimensions,
+  AccessibilityInfo, Animated, Modal, PanResponder, Platform, Pressable, ScrollView, Text, Vibration, View, useWindowDimensions,
   type PressableProps, type StyleProp, type ViewStyle,
 } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { ff } from "@/lib/fonts";
+import { glassPressed, glassStyle } from "@/lib/glass";
 import { useTheme } from "@/lib/theme";
 
 /* Touches, as on the website: a pressed button swells like a bubble; holding a button (hint terms excepted) opens a
@@ -30,13 +31,16 @@ export function PeekProvider({ children }: { children: ReactNode }) {
   const [peek, setPeek] = useState<PeekData | null>(null);
   const scale = useRef(new Animated.Value(1)).current;
   const show = useCallback((p: PeekData) => {
+    // a short tick, as the site's navigator.vibrate(10) (iOS has no tick this short without a haptics module)
+    if (Platform.OS === "android") Vibration.vibrate(10);
+    else if (Platform.OS === "web") (globalThis.navigator as Navigator | undefined)?.vibrate?.(10);
     setPeek(p);
     scale.setValue(reduceMotion ? 1 : 0.92);
     if (!reduceMotion) Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 18, bounciness: 9 }).start();
   }, [scale]);
   const close = () => setPeek(null);
-  const w = Math.min(340, width - 32);
-  const box = { backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 12 } as const;
+  const w = Math.min(340, width * 0.88);
+  const box = { backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, boxShadow: "0 16px 40px rgba(0,0,0,0.22)" } as const;
   return (
     <PeekCtx.Provider value={show}>
       {children}
@@ -69,7 +73,7 @@ export function PeekProvider({ children }: { children: ReactNode }) {
                   </ScrollView>
                 </Pressable>
               </Animated.View>
-              <Animated.View style={[box, { width: Math.min(270, w * 0.8), borderRadius: 16, overflow: "hidden", transform: [{ scale }] }]}>
+              <Animated.View style={[box, { width: Math.min(260, width * 0.72), borderRadius: 16, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,0.18)", transform: [{ scale }] }]}>
                 {peek.actions.map((a, i) => (
                   <Pressable key={a.label} accessibilityRole="button" onPress={() => { close(); a.run(); }}
                     style={({ pressed }) => ({ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 13, paddingHorizontal: 16,
@@ -94,14 +98,52 @@ export const linkPeek = (peek: (p: PeekData) => void, title: string, text: strin
 /* ---------- the press bubble ---------- */
 const APressable = Animated.createAnimatedComponent(Pressable);
 
-/** A Pressable that swells while pressed (a little for big cards, more for buttons), like the site's glass buttons. */
-export function Bubble({ style, swell = 1.1, onPressIn, onPressOut, children, ...p }: Omit<PressableProps, "style" | "children"> & { style?: StyleProp<ViewStyle>; swell?: number; children?: ReactNode }) {
+/** The words on a button, as the site reads an element's text for its hold window. */
+function textOf(n: ReactNode): string {
+  if (n == null || typeof n === "boolean") return "";
+  if (typeof n === "string" || typeof n === "number") return String(n);
+  if (Array.isArray(n)) return n.map(textOf).filter(Boolean).join(" ");
+  if (isValidElement(n)) {
+    const pr = n.props as { accessible?: boolean; children?: ReactNode };
+    return pr.accessible === false ? "" : textOf(pr.children);
+  }
+  return "";
+}
+
+type BubbleProps = Omit<PressableProps, "style" | "children"> & {
+  style?: StyleProp<ViewStyle>; swell?: number; children?: ReactNode;
+  /** how it looks while pressed (the site's .pressing: brighter glass, a glow) */
+  pressedStyle?: StyleProp<ViewStyle>;
+  /** no hold window (hint terms and the × of windows, as on the site) */
+  noHold?: boolean;
+};
+
+/** A Pressable that swells while pressed (a little for big cards, more for buttons) and lights up, like the site's
+ *  glass buttons. Holding it opens the site's small window: a link says where it leads with "Open", a button says
+ *  what it does with "Press", unless the caller gives its own `onLongPress`. */
+export function Bubble({ style, swell = 1.1, pressedStyle, noHold, onPressIn, onPressOut, children, ...p }: BubbleProps) {
   const s = useRef(new Animated.Value(1)).current;
+  const peek = usePeek();
+  const [down, setDown] = useState(false);
   const to = (v: number) => { if (reduceMotion) return; Animated.spring(s, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 7 }).start(); };
+  let hold = p.onLongPress;
+  if (!hold && !noHold && p.onPress && !p.disabled) {
+    const label = (p.accessibilityLabel || textOf(children)).replace(/\s+/g, " ").trim().slice(0, 60);
+    const press = p.onPress;
+    if (label) {
+      const st = p.accessibilityState;
+      hold = p.accessibilityRole === "link"
+        ? () => peek({ kicker: "Посилання", title: label, text: p.accessibilityHint ?? "Відкриває цей розділ.", actions: [{ label: "Відкрити", icon: "→", run: () => press(undefined as never) }] })
+        : () => peek({ kicker: "Кнопка", title: label,
+            text: p.accessibilityHint ?? (st && (st.selected != null || st.checked != null) ? "Вмикає або вимикає цей варіант." : "Виконує цю дію."),
+            actions: [{ label: "Натиснути", icon: "✓", run: () => press(undefined as never) }] });
+    }
+  }
   return (
-    <APressable {...p} delayLongPress={p.delayLongPress ?? 450}
-      onPressIn={(e) => { to(swell); onPressIn?.(e); }} onPressOut={(e) => { to(1); onPressOut?.(e); }}
-      style={[style, { transform: [{ scale: s }] }]}>
+    <APressable {...p} onLongPress={hold} delayLongPress={p.delayLongPress ?? 450}
+      onPressIn={(e) => { to(swell); if (pressedStyle) setDown(true); onPressIn?.(e); }}
+      onPressOut={(e) => { to(1); setDown(false); onPressOut?.(e); }}
+      style={[style, down && pressedStyle, { transform: [{ scale: s }] }, down && { zIndex: 5 }]}>
       {children}
     </APressable>
   );
@@ -121,6 +163,7 @@ export function SwipeNav({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const op = useRef(new Animated.Value(0)).current;
   const dx = useRef(new Animated.Value(0)).current;
+  const sc = useRef(new Animated.Value(0.7)).current;
 
   useEffect(() => {
     const flat: Record<string, string> = {};
@@ -141,7 +184,8 @@ export function SwipeNav({ children }: { children: ReactNode }) {
   const hide = () => { op.setValue(0); setReady(false); };
   const pan = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) =>
-      Math.abs(g.dx) > 18 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6
+      // the site's thresholds: 14 px sideways, clearly more sideways than down
+      Math.abs(g.dx) > 14 && Math.abs(g.dx) > Math.abs(g.dy) * 1.4
       // the phone's own edge swipe already goes back on iPhone: leave the edge to it
       && !(Platform.OS === "ios" && g.x0 < 30),
     onPanResponderMove: (_, g) => {
@@ -150,6 +194,7 @@ export function SwipeNav({ children }: { children: ReactNode }) {
       setReady(p >= 1 && ok);
       op.setValue(ok ? p : p * 0.35);
       dx.setValue((g.dx > 0 ? -1 : 1) * (1 - p) * 40);
+      sc.setValue(0.7 + 0.3 * p);
     },
     onPanResponderRelease: (_, g) => {
       hide();
@@ -163,9 +208,8 @@ export function SwipeNav({ children }: { children: ReactNode }) {
     <View style={{ flex: 1 }} {...pan.panHandlers}>
       {children}
       <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-        style={{ position: "absolute", top: "45%", [side]: 8, width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center",
-          backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6,
-          opacity: op, transform: [{ translateX: dx }] }}>
+        style={{ ...glassStyle(t), position: "absolute", top: "45%", [side]: 8, width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center",
+          opacity: op, transform: [{ translateX: dx }, { scale: sc }] }}>
         <Text style={{ fontSize: 26, lineHeight: 28, color: ready ? t.needle : t.ink }}>{side === "left" ? "‹" : "›"}</Text>
       </Animated.View>
     </View>
@@ -192,9 +236,9 @@ export function ToTop({ show, onPress }: { show: boolean; onPress: () => void })
   const lift = compare.length > 0 && ["/", "/catalog", "/tco", "/account"].includes(path) ? 62 : 0;
   if (!show) return null;
   return (
-    <Bubble onPress={onPress} accessibilityRole="button" accessibilityLabel="Догори" swell={1.2}
-      style={{ position: "absolute", right: 16, bottom: 24 + lift, width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center",
-        backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, shadowColor: "#000", shadowOpacity: 0.2, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 8 }}>
+    <Bubble onPress={onPress} accessibilityRole="button" accessibilityLabel="Догори" swell={1.2} pressedStyle={glassPressed(t)}
+      // the site's "back to the top": a round glass button
+      style={[glassStyle(t), { position: "absolute", right: 14, bottom: 24 + lift, width: 46, height: 46, alignItems: "center", justifyContent: "center" }]}>
       <Text style={{ fontSize: 22, color: t.ink, fontWeight: "600" }}>↑</Text>
     </Bubble>
   );

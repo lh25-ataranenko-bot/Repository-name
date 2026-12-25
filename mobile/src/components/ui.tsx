@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Bubble, ToTop, usePeek, useToTop } from "./Touch";
 import {
   ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance,
@@ -10,6 +10,7 @@ import { API_BASE } from "@/lib/api";
 import { ART, ART_THEME, carArt, type ArtShape, type CarPicture } from "@/lib/carArt";
 import { catsFor } from "@/lib/format";
 import { ff, type FontKind } from "@/lib/fonts";
+import { glassPressed, glassStyle, PRIMARY, PRIMARY_PRESSED } from "@/lib/glass";
 import { useStore } from "@/lib/store";
 import { seriesColor, useIsDark, useTheme } from "@/lib/theme";
 import type { Scores } from "@/lib/types";
@@ -18,7 +19,7 @@ import type { Scores } from "@/lib/types";
 type Variant = "display" | "h1" | "h2" | "h3" | "lead" | "body" | "small" | "muted" | "label" | "eyebrow" | "num" | "mono";
 /** Text in the site's type: headings and figures in Exo 2, text in IBM Plex Sans, labels in IBM Plex Mono.
  *  A fontWeight in `style` picks the family of that weight, a fontFamily in `style` wins. */
-export function T({ v = "body", style, ...p }: TextProps & { v?: Variant }) {
+export function T({ v = "body", style, ...p }: TextProps & { v?: Variant; ref?: Ref<ComponentRef<typeof Text>> }) {
   const t = useTheme();
   const base = {
     display: { fontSize: 28, fontWeight: "800" as const, color: t.ink, lineHeight: 32 },
@@ -52,14 +53,7 @@ export function PageHead({ eyebrow, title, lead, children }: { eyebrow?: string;
   );
 }
 
-/** The site's glass pill: frosted fill, light rim, soft shadow. */
-export function glassStyle(t: ReturnType<typeof useTheme>, on = false) {
-  return {
-    // the rim catches the light on top, as the site's glass: it reads as a raised button you can press
-    backgroundColor: on ? t.glassOn : t.glass, borderColor: t.glassRim, borderTopColor: t.glassTop, borderWidth: 1.5, borderRadius: 999,
-    shadowColor: "#000", shadowOpacity: t.glassShadow, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 3,
-  } as const;
-}
+export { glassPressed, glassStyle, POP_SHADOW, PRIMARY, PRIMARY_PRESSED } from "@/lib/glass";
 
 /* ---------- layout ---------- */
 export function Screen({ children, refresh }: { children: ReactNode; refresh?: ReactNode }) {
@@ -103,10 +97,10 @@ export function Button({ title, kind = "default", small, check, style, ...p }: P
       {...p}
       onLongPress={p.onLongPress ?? (p.disabled ? undefined : holdPeek(peek, title, p.accessibilityHint ?? "Виконує цю дію.", p.onPress))}
       // the site's buttons: glass capsules; the main action a blue capsule; ghost is a plain link-like button
+      swell={kind === "primary" ? 1.1 : 1.12}
+      pressedStyle={kind === "primary" ? PRIMARY_PRESSED : kind === "ghost" ? undefined : glassPressed(t)}
       style={[
-        kind === "primary" ? { backgroundColor: "#2C62EE", borderColor: "rgba(255,255,255,0.45)", borderWidth: 1.5, borderRadius: 999,
-          shadowColor: "#1E50DC", shadowOpacity: 0.28, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 4 }
-          : kind === "ghost" ? { backgroundColor: "transparent", borderColor: "transparent", borderWidth: 1, borderRadius: 999 } : glassStyle(t),
+        kind === "primary" ? PRIMARY : kind === "ghost" ? { backgroundColor: "transparent", borderColor: "transparent", borderWidth: 1, borderRadius: 999 } : glassStyle(t),
         { minHeight: small ? 36 : 46, paddingVertical: small ? 6 : 10, paddingHorizontal: small ? 14 : 20, alignItems: "center", justifyContent: "center", opacity: p.disabled ? 0.45 : 1 },
         style as object]}
     >
@@ -124,10 +118,8 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
   return (
     <Bubble accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress} swell={1.12}
       onLongPress={holdPeek(peek, label.replace(/\s+×$/, ""), on ? "Зараз вибрано. Натисніть, щоб змінити." : "Вибирає цей варіант.", onPress)}
-      // the site's chips: a small glass pill; the chosen one tinted with the accent
-      style={{ paddingVertical: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: on ? t.accent : t.glassRim, borderTopColor: on ? t.accent : t.glassTop,
-        backgroundColor: on ? t.accentSoft : t.glass,
-        shadowColor: "#000", shadowOpacity: t.glassShadow * 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
+      // the site's chip: a small pill on the second surface; the chosen one tinted with the accent
+      style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.accentSoft : t.surface2 }}>
       <Text style={{ color: on ? t.accent : t.ink, fontSize: 13, fontFamily: ff("body", on ? 600 : 500) }}>{label}</Text>
     </Bubble>
   );
@@ -139,14 +131,18 @@ export function Seg<K extends string>({ options, value, onChange, label }: { opt
   const peek = usePeek();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label}
-      style={{ flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 2, borderRadius: 999, backgroundColor: t.track, borderWidth: 1, borderColor: t.line }}>
+      // the site's segmented switch: a glass track pressed into the page, the chosen option a brighter raised pill
+      style={{ flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 2, borderRadius: 999, backgroundColor: t.track, borderWidth: 1.5, borderColor: t.glassRim,
+        boxShadow: "inset 0 1px 3px rgba(0,0,0,0.08)" }}>
       {options.map(([k, l]) => {
         const on = k === value;
         return (
           <Bubble key={k} onPress={() => onChange(k)} swell={1.12} accessibilityRole="radio" accessibilityState={{ checked: on }}
             onLongPress={holdPeek(peek, label ? `${label}: ${l}` : l, on ? "Зараз вибрано." : "Вибирає цей варіант.", () => onChange(k))}
             style={[{ minHeight: 34, paddingHorizontal: 13, borderRadius: 999, justifyContent: "center", borderWidth: 1.5, borderColor: "transparent" },
-              on && { backgroundColor: t.glassOn, borderColor: t.glassRim, borderTopColor: t.glassTop, shadowColor: "#000", shadowOpacity: t.glassShadow + 0.02, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
+              on && { backgroundColor: t.glassOn, backgroundImage: t.gPill, borderColor: t.glassRim, borderTopColor: t.glassTop,
+                boxShadow: "inset 0 1px 1px rgba(255,255,255,0.6), 0 0 0 0.5px rgba(0,0,0,0.08), 0 3px 10px rgba(0,0,0,0.14)" }]}
+            pressedStyle={glassPressed(t)}>
             <Text style={{ fontSize: 13, color: t.ink, fontFamily: ff("body", on ? 600 : 400) }}>{l}</Text>
           </Bubble>
         );
@@ -183,7 +179,7 @@ export function Select<K extends string>({ label, value, options, onChange, styl
       <T v="label">{label}</T>
       <Bubble onPress={() => setOpen(true)} swell={1.03} accessibilityRole="button" accessibilityLabel={`${label}: ${cur}`} accessibilityHint="Відкриває список"
         style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: t.line, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11,
-          backgroundColor: t.surface, shadowColor: "#000", shadowOpacity: t.glassShadow * 0.5, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
+          backgroundColor: t.surface }}>
         <Text numberOfLines={1} style={{ flex: 1, fontSize: 16, color: t.ink, fontFamily: ff("body") }}>{cur}</Text>
         <Svg width={12} height={12} viewBox="0 0 12 12" accessible={false}><Path d="M2 4.5 6 8.5 10 4.5" stroke={t.muted} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
       </Bubble>
@@ -192,7 +188,7 @@ export function Select<K extends string>({ label, value, options, onChange, styl
           style={[{ flex: 1, backgroundColor: "rgba(0,0,0,.28)", alignItems: "center", justifyContent: "center", padding: 24 }, BLUR]}>
           <Pressable onPress={() => null} accessible={false}
             style={{ width: Math.min(300, width - 48), maxHeight: "72%", borderRadius: 16, overflow: "hidden", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line,
-              shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 12 }}>
+              boxShadow: "0 10px 30px rgba(0,0,0,0.18)" }}>
             <Text style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 9, fontSize: 12, letterSpacing: 0.5, color: t.muted, fontFamily: ff("body", 600) }}>{label}</Text>
             <ScrollView bounces={false}>
               {options.map(([k, l]) => {

@@ -11,6 +11,14 @@ const light = {
   // the site's glass buttons: a bright frosted fill, a light rim, a soft drop shadow; a darker track for switches
   glass: "rgba(255,255,255,0.72)", glassOn: "#FFFFFF", glassRim: "rgba(200,205,215,0.75)", glassShadow: 0.14, track: "rgba(0,0,0,0.05)", glassTop: "#FFFFFF",
   band: "#F7F8FA", primaryTop: "#4678FF",
+  // the site's glass, layer by layer (globals.css --g-*): a frosted gradient fill, an inner highlight on top,
+  // a hairline ring and a soft shadow; pressed, a brighter fill, a glow and a shine from above
+  gFill: "linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.52))",
+  gFillOn: "linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.82))",
+  gShadow: "inset 0 1px 1px rgba(255,255,255,0.9), inset 0 -1px 1px rgba(0,0,0,0.05), 0 0 0 0.5px rgba(0,0,0,0.10), 0 8px 24px rgba(0,0,0,0.12)",
+  gShadowOn: "inset 0 1px 2px #ffffff, 0 0 0 0.5px rgba(0,0,0,0.08), 0 0 22px rgba(255,255,255,0.9), 0 14px 34px rgba(0,0,0,0.18)",
+  gShine: "rgba(255,255,255,0.95)",
+  gPill: "linear-gradient(180deg, #ffffff, rgba(255,255,255,0.88))",
 };
 const dark: typeof light = {
   bg: "#0C1117", surface: "#141B24", surface2: "#1A232E", ink: "#E6EBF1", muted: "#97A3B2", line: "#283444",
@@ -19,6 +27,12 @@ const dark: typeof light = {
   c1: "#8DA6CF", c2: "#CDAE74", c3: "#86B5AB", c4: "#C49AB0", c5: "#9AA3B0",
   glass: "rgba(255,255,255,0.13)", glassOn: "rgba(255,255,255,0.22)", glassRim: "rgba(255,255,255,0.26)", glassShadow: 0.5, glassTop: "rgba(255,255,255,0.55)", track: "rgba(255,255,255,0.06)",
   band: "#10161E", primaryTop: "#4678FF",
+  gFill: "linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06))",
+  gFillOn: "linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0.14))",
+  gShadow: "inset 0 1px 1px rgba(255,255,255,0.25), 0 0 0 0.5px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.45)",
+  gShadowOn: "inset 0 1px 2px rgba(255,255,255,0.4), 0 0 24px rgba(255,255,255,0.12), 0 14px 34px rgba(0,0,0,0.6)",
+  gShine: "rgba(255,255,255,0.3)",
+  gPill: "linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1))",
 };
 export type Theme = typeof light;
 

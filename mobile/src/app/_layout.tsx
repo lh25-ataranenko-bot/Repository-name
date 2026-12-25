@@ -3,6 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ToastProvider } from "@/components/ui";
 import { PeekProvider, SwipeNav } from "@/components/Touch";
+import { HintHost } from "@/components/Hint";
 import { StoreProvider } from "@/lib/store";
 import { configureNotifications } from "@/lib/serviceReminders";
 import { useIsDark, useTheme } from "@/lib/theme";
@@ -21,6 +22,7 @@ export default function RootLayout() {
       <StoreProvider>
         <ToastProvider>
         <PeekProvider>
+        <HintHost>
         <SwipeNav>
           <StatusBar style={isDark ? "light" : "dark"} />
           <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg }, headerBackTitle: "Назад", headerTitleStyle: { fontFamily: ff("display", 700) } }}>
@@ -38,6 +40,7 @@ export default function RootLayout() {
             <Stack.Screen name="account/verify" options={{ title: "Підтвердження пошти" }} />
           </Stack>
         </SwipeNav>
+        </HintHost>
         </PeekProvider>
         </ToastProvider>
       </StoreProvider>

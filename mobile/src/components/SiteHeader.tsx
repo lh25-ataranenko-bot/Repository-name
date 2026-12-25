@@ -7,7 +7,7 @@ import { ff } from "@/lib/fonts";
 import { useStore } from "@/lib/store";
 import { setThemePref, useThemePref, useTheme } from "@/lib/theme";
 import { Bubble, linkPeek, usePeek } from "./Touch";
-import { glassStyle } from "./ui";
+import { glassPressed, glassStyle, PRIMARY, PRIMARY_PRESSED } from "@/lib/glass";
 
 /** The AutoWise mark: a gauge with its needle, as in the site's header. */
 export function Logo({ size = 28 }: { size?: number }) {
@@ -47,7 +47,7 @@ export function ThemeButton() {
   return (
     <Bubble onPress={() => setThemePref(next)} swell={1.2}
       onLongPress={() => peek({ kicker: "Кнопка", title: label, text: "Перемикає світлу й темну тему.", actions: [{ label: "Натиснути", icon: "✓", run: () => setThemePref(next) }] })} accessibilityRole="button" accessibilityLabel={next === "dark" ? "Увімкнути темну тему" : "Увімкнути світлу тему"}
-      style={[glassStyle(t), { width: 40, height: 40, alignItems: "center", justifyContent: "center" }]}>
+      pressedStyle={glassPressed(t)} style={[glassStyle(t), { width: 40, height: 40, alignItems: "center", justifyContent: "center" }]}>
       <SunMoon dark={pref === "dark"} color={t.ink} />
     </Bubble>
   );
@@ -99,7 +99,7 @@ export function GlassTabBar({ state, navigateToTab }: BottomTabBarProps) {
         const on = state.index === i;
         const go = () => { if (!on) navigateToTab(r.key); };
         return (
-          <Bubble key={r.key} onPress={go} swell={1.14} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
+          <Bubble key={r.key} onPress={go} swell={1.12} pressedStyle={glassPressed(t)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={label}
             onLongPress={linkPeek(peek, label, text, () => navigateToTab(r.key))}
             style={[{ flex: 1, minHeight: TAB_BAR_H - 14, alignItems: "center", justifyContent: "center", gap: 1, borderRadius: 999, borderWidth: 1.5, borderColor: "transparent" },
               on && glassStyle(t, true)]}>
@@ -125,9 +125,7 @@ export function CompareFab({ bottom }: { bottom: number }) {
   return (
     <Bubble onPress={() => router.navigate("/compare")} accessibilityRole="button" swell={1.1}
       onLongPress={linkPeek(peek, "Порівняння", `Обрано авто: ${compare.length}. Поруч, пункт за пунктом.`, () => router.navigate("/compare"))}
-      style={{ position: "absolute", right: 16, bottom, minHeight: 44, paddingHorizontal: 18, borderRadius: 999, justifyContent: "center",
-        backgroundColor: "#2C62EE", borderWidth: 1.5, borderColor: "rgba(255,255,255,0.45)",
-        shadowColor: "#1E50DC", shadowOpacity: 0.3, shadowRadius: 11, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+      pressedStyle={PRIMARY_PRESSED} style={[PRIMARY, { position: "absolute", right: 16, bottom, minHeight: 44, paddingHorizontal: 18, justifyContent: "center" }]}>
       <Text style={{ color: "#fff", fontFamily: ff("body", 600), fontSize: 15 }}>Порівняти ({compare.length})</Text>
     </Bubble>
   );
