@@ -60,7 +60,7 @@ function Customs() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => { api<Options>("/api/delivery/options").then(setOpts).catch(() => null); }, []);
-  // exchange rates from the site settings (the same as in the header); editable below
+  // exchange rates: always the official NBU rate from the site settings (the same as in the header)
   useEffect(() => { setForm((f) => ({ ...f, usd_uah: fx.usd_uah, eur_uah: fx.eur_uah })); }, [fx.usd_uah, fx.eur_uah]);
   // a car bought in Europe is usually priced in euros, a US one in dollars
   useEffect(() => { setForm((f) => ({ ...f, currency: f.currency === "UAH" ? "UAH" : origin === "eu" ? "EUR" : "USD", eu_origin: origin === "eu" && f.eu_origin })); }, [origin]);
@@ -177,10 +177,7 @@ function Customs() {
 
           <section className="panel stack">
             <h3>3. Розмитнення</h3>
-            <div className="fields">
-              <div className="field"><label htmlFor="cu-eur">Курс євро, грн</label><input id="cu-eur" type="number" min={1} step={0.1} value={form.eur_uah} onChange={num("eur_uah")} /></div>
-              <div className="field"><label htmlFor="cu-usd">Курс долара, грн</label><input id="cu-usd" type="number" min={1} step={0.1} value={form.usd_uah} onChange={num("usd_uah")} /></div>
-            </div>
+            <p className="small muted">Курс: офіційний НБУ{fx.source === "nbu" && fx.date ? ` на ${fx.date.slice(8, 10)}.${fx.date.slice(5, 7)}` : " (поки недоступний — типовий)"}, оновлюється автоматично: 1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴</p>
             {origin === "eu" && <label className="check"><input type="checkbox" checked={form.eu_origin} onChange={(e) => setForm({ ...form, eu_origin: e.target.checked })} /> Авто виготовлене в ЄС і є сертифікат EUR.1 (мито 0 %)</label>}
             {origin === "us" && <p className="small muted">Авто зі США сплачує ввізне мито 10 %, навіть якщо зібране в Європі: пільга діє лише з сертифікатом EUR.1 при ввезенні з ЄС.</p>}
             <label className="check"><input type="checkbox" checked={form.include_pension} onChange={(e) => setForm({ ...form, include_pension: e.target.checked })} /> Враховувати збір до Пенсійного фонду</label>

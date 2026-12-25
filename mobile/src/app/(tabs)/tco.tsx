@@ -20,9 +20,8 @@ export default function Tco() {
   const overrides = Object.fromEntries(Object.entries(prices).filter(([s]) => compare.includes(s)).map(([s, price]) => [s, { price }]));
   const chosen = Object.fromEntries(compare.filter((s) => years[s]).map((s) => [s, years[s]]));
   const [env, setEnv] = useState<Env>({ petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: fx.usd_uah || 41.6, km: 15000, years: 5, other: 250 });
-  // the dollar rate follows the official NBU rate (as on the site) until the user types their own
-  const [rateTyped, setRateTyped] = useState(false);
-  useEffect(() => { if (!rateTyped && fx.usd_uah) setEnv((e) => (e.rate === fx.usd_uah ? e : { ...e, rate: fx.usd_uah })); }, [fx.usd_uah, rateTyped]);
+  // the dollar rate is always the official NBU rate (as on the site); it cannot be typed
+  useEffect(() => { if (fx.usd_uah) setEnv((e) => (e.rate === fx.usd_uah ? e : { ...e, rate: fx.usd_uah })); }, [fx.usd_uah]);
   const [loan, setLoan] = useState<{ down_payment_pct: number; rate_pct: number; term_months: number } | null>(null);
   const { data, error } = useApi<TcoResponse>(ready && compare.length ? "/api/tco" : null, { method: "POST", json: { slugs: compare, env, years: chosen, credit: loan, overrides } });
   const first = compare[0];
@@ -46,12 +45,11 @@ export default function Tco() {
         <Field style={inRow} label="Дизель, грн/л" keyboardType="decimal-pad" defaultValue={String(env.diesel)} onChangeText={num("diesel")} />
         <Field style={inRow} label="Електро, грн/кВт·год" keyboardType="decimal-pad" defaultValue={String(env.kwh)} onChangeText={num("kwh")} />
         <Field style={inRow} label="Водень, грн/кг" keyboardType="decimal-pad" defaultValue={String(env.h2)} onChangeText={num("h2")} />
-        <Field style={inRow} label="Курс, грн за $" keyboardType="decimal-pad" key={rateTyped ? "rate" : `rate-${env.rate}`} defaultValue={String(env.rate)}
-          onChangeText={(v) => { setRateTyped(true); num("rate")(v); }} />
         {/* a sum: typed in the chosen currency, sent in dollars */}
         <Field style={inRow} label={`Інші витрати, ${curSign(currency)}/рік`} keyboardType="numeric" key={`other-${currency}`} defaultValue={String(Math.round(convert(env.other, currency)))}
           onChangeText={(v) => { const n = parseFloat(v.replace(",", ".")); if (Number.isFinite(n) && n >= 0) setEnv({ ...env, other: toUsd(n, currency) }); }} />
       </Row>
+      <T v="muted">Курс: офіційний НБУ{fx.source === "nbu" && fx.date ? ` на ${fx.date.split("-").reverse().join(".")}` : " (поки недоступний — типовий)"}, оновлюється автоматично: $1 = {nf(fx.usd_uah, 2)} грн</T>
       <T v="label">Страхування</T>
       <Row>
         <Chip label="Лише ОСЦПВ" on={!env.kasko && !loan} onPress={() => !loan && setEnv({ ...env, kasko: false })} />

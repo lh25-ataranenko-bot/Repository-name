@@ -12,7 +12,7 @@ const PAGES = {
   "/models/Fiat/Panda": [".car"],
   "/cars/toyota-camry-xv70": ["#car-year", ".spec-grid", "h3:text('Відгуки власників')"],
   "/compare": ["table.cmp"],
-  "/tco": ["#e-km", "#e-petrol", "#e-rate", "select[aria-label^='Рік випуску']", "input[id^='price-']", "#sc-car"],
+  "/tco": ["#e-km", "#e-petrol", "#e-other", "select[aria-label^='Рік випуску']", "input[id^='price-']", "#sc-car"],
   "/rating": ["#rt-brand", "#rt-model", "#rt-yfrom", "#rt-yto", "#rt-trans", "#rt-clr", "#rt-drive", "#rt-fuel", "#rt-body", ".rank-item"],
   "/check": ["#c-id", "#c-year", "#c-km", "#c-price", "#c-vin"],
   "/assistant": ["input[aria-label='Ваше запитання']"],
