@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Image, View } from "react-native";
 import { Bubble, linkPeek, usePeek } from "@/components/Touch";
-import { Button, Card, Chip, Field, PageHead, Row, Screen, T } from "@/components/ui";
+import { Button, Card, Chip, Field, inRow, PageHead, Row, Screen, Select, T } from "@/components/ui";
 import { MarketCurrency } from "@/components/MarketCurrency";
 import { CarRow } from "@/components/CarRow";
 import { api } from "@/lib/api";
@@ -75,9 +75,7 @@ export default function Home() {
       {link && <T accessibilityRole="link" onPress={link[1]} style={{ color: t.accent, textDecorationLine: "underline", fontSize: 14.5 }}>{link[0]} →</T>}
     </View>
   );
-  const opt = (k: keyof typeof qp, list: [string, string][]) => (
-    <Row style={{ gap: 6 }}>{list.map(([v, l]) => <Chip key={v} label={l} on={qp[k] === v} onPress={() => pick(k)(v)} />)}</Row>
-  );
+
 
   return (
     <Screen>
@@ -100,16 +98,15 @@ export default function Home() {
       </View>
       <Card style={{ padding: 18, gap: 12, borderRadius: 16 }}>
         <T v="h2" style={{ fontSize: 19 }}>Швидкий підбір</T>
-        <T v="label">Призначення</T>
-        {opt("preset", Object.entries(PRESETS) as [string, string][])}
-        <T v="label">Кузов</T>
-        {opt("body", [["any", "Будь-який"], ...Object.entries(BODY).filter(([k]) => ["sedan", "hatch", "crossover", "wagon", "liftback", "minivan", "pickup"].includes(k))] as [string, string][])}
-        <T v="label">Паливо</T>
-        {opt("fuel", [["any", "Будь-яке"], ...Object.entries(FUEL).filter(([k]) => k !== "hydrogen")] as [string, string][])}
-        <T v="label">Привід</T>
-        {opt("drive", [["any", "Будь-який"], ...Object.entries(DRIVES)] as [string, string][])}
-        <T v="label">Коробка</T>
-        {opt("trans", [["any", "Будь-яка"], ["manual", "Механіка"], ["automatic", "Автомат"]])}
+        <Row style={{ gap: 12, alignItems: "flex-start" }}>
+          <Select label="Кузов" value={qp.body} onChange={pick("body")} style={inRow}
+            options={[["any", "Будь-який"], ...Object.entries(BODY).filter(([k]) => ["sedan", "hatch", "crossover", "wagon", "liftback", "minivan", "pickup"].includes(k))] as [string, string][]} />
+          <Select label="Паливо" value={qp.fuel} onChange={pick("fuel")} style={inRow}
+            options={[["any", "Будь-яке"], ...Object.entries(FUEL).filter(([k]) => k !== "hydrogen")] as [string, string][]} />
+          <Select label="Привід" value={qp.drive} onChange={pick("drive")} style={inRow} options={[["any", "Будь-який"], ...Object.entries(DRIVES)] as [string, string][]} />
+          <Select label="Коробка" value={qp.trans} onChange={pick("trans")} style={inRow} options={[["any", "Будь-яка"], ["manual", "Механіка"], ["automatic", "Автомат"]]} />
+          <Select label="Призначення" value={qp.preset} onChange={pick("preset")} style={inRow} options={Object.entries(PRESETS) as [string, string][]} />
+        </Row>
         <Button kind="primary" title="Показати рейтинг варіантів" onPress={() => go({ max_price: 30000, ...PRESET_FILTERS[qp.preset],
           ...Object.fromEntries(Object.entries({ body: qp.body, fuel: qp.fuel, drive: qp.drive, trans: qp.trans }).filter(([, v]) => v !== "any")) }, qp.preset)} />
       </Card>

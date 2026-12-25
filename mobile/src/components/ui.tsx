@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { Bubble, ToTop, usePeek, useToTop } from "./Touch";
 import {
-  ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance,
+  ActivityIndicator, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, type ScrollViewInstance,
   type PressableProps, type TextInputProps, type TextProps, type ViewProps,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -55,7 +55,8 @@ export function PageHead({ eyebrow, title, lead, children }: { eyebrow?: string;
 /** The site's glass pill: frosted fill, light rim, soft shadow. */
 export function glassStyle(t: ReturnType<typeof useTheme>, on = false) {
   return {
-    backgroundColor: on ? t.glassOn : t.glass, borderColor: t.glassRim, borderWidth: 1.5, borderRadius: 999,
+    // the rim catches the light on top, as the site's glass: it reads as a raised button you can press
+    backgroundColor: on ? t.glassOn : t.glass, borderColor: t.glassRim, borderTopColor: t.glassTop, borderWidth: 1.5, borderRadius: 999,
     shadowColor: "#000", shadowOpacity: t.glassShadow, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 3,
   } as const;
 }
@@ -123,9 +124,10 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
   return (
     <Bubble accessibilityRole="button" accessibilityState={{ selected: !!on }} onPress={onPress} swell={1.12}
       onLongPress={holdPeek(peek, label.replace(/\s+×$/, ""), on ? "Зараз вибрано. Натисніть, щоб змінити." : "Вибирає цей варіант.", onPress)}
-      // the chosen one is a raised pill, the others sit flat in the track, as the site's glass switches
-      style={{ paddingVertical: 6, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.surface : t.surface2,
-        shadowColor: "#000", shadowOpacity: on ? 0.14 : 0, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: on ? 2 : 0 }}>
+      // the site's chips: a small glass pill; the chosen one tinted with the accent
+      style={{ paddingVertical: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: on ? t.accent : t.glassRim, borderTopColor: on ? t.accent : t.glassTop,
+        backgroundColor: on ? t.accentSoft : t.glass,
+        shadowColor: "#000", shadowOpacity: t.glassShadow * 0.8, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2 }}>
       <Text style={{ color: on ? t.accent : t.ink, fontSize: 13, fontFamily: ff("body", on ? 600 : 500) }}>{label}</Text>
     </Bubble>
   );
@@ -134,6 +136,7 @@ export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPr
 /** The site's segmented switch (market, currency, years): a glass track, the chosen option a brighter raised pill. */
 export function Seg<K extends string>({ options, value, onChange, label }: { options: readonly (readonly [K, string])[]; value: K; onChange: (k: K) => void; label?: string }) {
   const t = useTheme();
+  const peek = usePeek();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label}
       style={{ flexDirection: "row", alignSelf: "flex-start", padding: 3, gap: 2, borderRadius: 999, backgroundColor: t.track, borderWidth: 1, borderColor: t.line }}>
@@ -141,8 +144,9 @@ export function Seg<K extends string>({ options, value, onChange, label }: { opt
         const on = k === value;
         return (
           <Bubble key={k} onPress={() => onChange(k)} swell={1.12} accessibilityRole="radio" accessibilityState={{ checked: on }}
+            onLongPress={holdPeek(peek, label ? `${label}: ${l}` : l, on ? "Зараз вибрано." : "Вибирає цей варіант.", () => onChange(k))}
             style={[{ minHeight: 34, paddingHorizontal: 13, borderRadius: 999, justifyContent: "center", borderWidth: 1.5, borderColor: "transparent" },
-              on && { backgroundColor: t.glassOn, borderColor: t.glassRim, shadowColor: "#000", shadowOpacity: t.glassShadow + 0.02, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
+              on && { backgroundColor: t.glassOn, borderColor: t.glassRim, borderTopColor: t.glassTop, shadowColor: "#000", shadowOpacity: t.glassShadow + 0.02, shadowRadius: 5, shadowOffset: { width: 0, height: 3 }, elevation: 2 }]}>
             <Text style={{ fontSize: 13, color: t.ink, fontFamily: ff("body", on ? 600 : 400) }}>{l}</Text>
           </Bubble>
         );
@@ -164,6 +168,54 @@ export function Field({ label, style, ...p }: TextInputProps & { label: string }
     </View>
   );
 }
+
+/** The site's drop-down field (Кузов, Паливо, Призначення…): a field with the chosen value and ▾;
+ *  tapping it opens the list, the chosen entry marked with ✓. */
+export function Select<K extends string>({ label, value, options, onChange, style }: {
+  label: string; value: K; options: readonly (readonly [K, string])[]; onChange: (k: K) => void; style?: object;
+}) {
+  const t = useTheme();
+  const { width } = useWindowDimensions();
+  const [open, setOpen] = useState(false);
+  const cur = options.find(([k]) => k === value)?.[1] ?? "—";
+  return (
+    <View style={[{ gap: 4, flexGrow: 1, minWidth: 140 }, style]}>
+      <T v="label">{label}</T>
+      <Bubble onPress={() => setOpen(true)} swell={1.03} accessibilityRole="button" accessibilityLabel={`${label}: ${cur}`} accessibilityHint="Відкриває список"
+        style={{ flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: t.line, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11,
+          backgroundColor: t.surface, shadowColor: "#000", shadowOpacity: t.glassShadow * 0.5, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 1 }}>
+        <Text numberOfLines={1} style={{ flex: 1, fontSize: 16, color: t.ink, fontFamily: ff("body") }}>{cur}</Text>
+        <Svg width={12} height={12} viewBox="0 0 12 12" accessible={false}><Path d="M2 4.5 6 8.5 10 4.5" stroke={t.muted} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+      </Bubble>
+      <Modal visible={open} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setOpen(false)}>
+        <Pressable onPress={() => setOpen(false)} accessibilityLabel="Закрити"
+          style={[{ flex: 1, backgroundColor: "rgba(0,0,0,.28)", alignItems: "center", justifyContent: "center", padding: 24 }, BLUR]}>
+          <Pressable onPress={() => null} accessible={false}
+            style={{ width: Math.min(300, width - 48), maxHeight: "72%", borderRadius: 16, overflow: "hidden", backgroundColor: t.surface, borderWidth: 1, borderColor: t.line,
+              shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 12 }}>
+            <Text style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 9, fontSize: 12, letterSpacing: 0.5, color: t.muted, fontFamily: ff("body", 600) }}>{label}</Text>
+            <ScrollView bounces={false}>
+              {options.map(([k, l]) => {
+                const on = k === value;
+                return (
+                  <Pressable key={k} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => { setOpen(false); onChange(k); }}
+                    style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingVertical: 13, paddingHorizontal: 16,
+                      borderTopWidth: 1, borderTopColor: t.line, backgroundColor: pressed ? t.surface2 : on ? t.accentSoft : t.surface })}>
+                    <Text style={{ fontSize: 16, color: on ? t.accent : t.ink, fontFamily: ff("body", on ? 600 : 400), flexShrink: 1 }}>{l}</Text>
+                    {on && <Text style={{ fontSize: 16, color: t.accent }} accessible={false}>✓</Text>}
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
+  );
+}
+
+/** the site's frosted backdrop behind windows (the browser blurs it; on the phone it is a plain dim) */
+export const BLUR = (Platform.OS === "web" ? { backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" } : {}) as object;
 
 export function Pill({ text, tone = "plain" }: { text: string; tone?: "good" | "warn" | "bad" | "info" | "plain" }) {
   const t = useTheme();

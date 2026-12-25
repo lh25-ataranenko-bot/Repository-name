@@ -5,6 +5,8 @@ import {
   AccessibilityInfo, Animated, Modal, PanResponder, Platform, Pressable, ScrollView, Text, View, useWindowDimensions,
   type PressableProps, type StyleProp, type ViewStyle,
 } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { ff } from "@/lib/fonts";
 import { useTheme } from "@/lib/theme";
 
 /* Touches, as on the website: a pressed button swells like a bubble; holding a button (hint terms excepted) opens a
@@ -39,7 +41,10 @@ export function PeekProvider({ children }: { children: ReactNode }) {
     <PeekCtx.Provider value={show}>
       {children}
       <Modal visible={!!peek} transparent animationType="fade" statusBarTranslucent onRequestClose={close}>
-        <Pressable onPress={close} accessibilityLabel="Закрити" style={{ flex: 1, backgroundColor: "rgba(0,0,0,.38)", alignItems: "center", justifyContent: "center", padding: 16, gap: 12 }}>
+        <Pressable onPress={close} accessibilityLabel="Закрити"
+          // the site's backdrop: a light dim with the page blurred behind (the browser blurs; the phone dims a little more)
+          style={[{ flex: 1, backgroundColor: Platform.OS === "web" ? "rgba(0,0,0,.18)" : "rgba(0,0,0,.32)", alignItems: "center", justifyContent: "center", padding: 16, gap: 12 },
+            Platform.OS === "web" ? ({ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" } as object) : null]}>
           {peek && (
             <>
               <Animated.View style={[box, { width: w, borderRadius: 22, overflow: "hidden", maxHeight: "70%", transform: [{ scale }] }]}>
@@ -47,12 +52,17 @@ export function PeekProvider({ children }: { children: ReactNode }) {
                   <ScrollView bounces={false}>
                     {peek.art && <View style={{ backgroundColor: t.surface2, borderBottomColor: t.line, borderBottomWidth: 1, alignItems: "center" }}>{peek.art}</View>}
                     <View style={{ padding: 20, paddingBottom: 18, gap: 4 }} accessibilityRole="summary">
-                      <Text style={{ fontSize: 12, fontWeight: "600", color: t.muted, letterSpacing: 0.5 }}>{peek.kicker}</Text>
-                      <Text style={{ fontSize: 21, fontWeight: "700", color: t.ink, lineHeight: 26 }}>{peek.title}</Text>
-                      {!!peek.text && <Text style={{ fontSize: 15, color: t.muted, lineHeight: 21, marginTop: 2 }}>{peek.text}</Text>}
+                      {/* the site's peek head: a soft band from the second surface down to the card */}
+                      <Svg style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }} width="100%" height="100%" accessible={false}>
+                        <Defs><LinearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor={t.surface2} /><Stop offset="1" stopColor={t.surface} /></LinearGradient></Defs>
+                        <Rect width="100%" height="100%" fill="url(#ph)" />
+                      </Svg>
+                      <Text style={{ fontSize: 12, fontFamily: ff("body", 600), color: t.muted, letterSpacing: 0.5 }}>{peek.kicker}</Text>
+                      <Text style={{ fontSize: 21, fontFamily: ff("display", 700), color: t.ink, lineHeight: 26 }}>{peek.title}</Text>
+                      {!!peek.text && <Text style={{ fontSize: 15, fontFamily: ff("body"), color: t.muted, lineHeight: 21, marginTop: 2 }}>{peek.text}</Text>}
                       {!!peek.facts?.length && (
                         <View style={{ marginTop: 8, gap: 3 }}>
-                          {peek.facts.map(([k, v]) => <Text key={k} style={{ fontSize: 14, color: t.ink, lineHeight: 21 }}>•  {k}: <Text style={{ fontWeight: "700" }}>{v}</Text></Text>)}
+                          {peek.facts.map(([k, v]) => <Text key={k} style={{ fontSize: 14, fontFamily: ff("body"), color: t.ink, lineHeight: 21 }}>•  {k}: <Text style={{ fontFamily: ff("body", 700) }}>{v}</Text></Text>)}
                         </View>
                       )}
                     </View>
@@ -64,7 +74,7 @@ export function PeekProvider({ children }: { children: ReactNode }) {
                   <Pressable key={a.label} accessibilityRole="button" onPress={() => { close(); a.run(); }}
                     style={({ pressed }) => ({ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 13, paddingHorizontal: 16,
                       borderTopWidth: i ? 1 : 0, borderTopColor: t.line, backgroundColor: pressed ? t.surface2 : t.surface })}>
-                    <Text style={{ fontSize: 16, color: t.ink }}>{a.label}</Text>
+                    <Text style={{ fontSize: 16, fontFamily: ff("body"), color: t.ink }}>{a.label}</Text>
                     <Text style={{ fontSize: 16, color: t.ink }} accessible={false}>{a.icon ?? ""}</Text>
                   </Pressable>
                 ))}

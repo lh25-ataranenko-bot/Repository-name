@@ -9,7 +9,7 @@ const light = {
   good: "#167A4A", goodSoft: "#DFF2E7", warn: "#995800", warnSoft: "#FCEFD9", bad: "#B42318", badSoft: "#FBE5E2",
   c1: "#4A6FA5", c2: "#B08440", c3: "#4E8B80", c4: "#A06A86", c5: "#6E7787",
   // the site's glass buttons: a bright frosted fill, a light rim, a soft drop shadow; a darker track for switches
-  glass: "rgba(255,255,255,0.72)", glassOn: "#FFFFFF", glassRim: "rgba(200,205,215,0.75)", glassShadow: 0.12, track: "rgba(0,0,0,0.05)",
+  glass: "rgba(255,255,255,0.72)", glassOn: "#FFFFFF", glassRim: "rgba(200,205,215,0.75)", glassShadow: 0.14, track: "rgba(0,0,0,0.05)", glassTop: "#FFFFFF",
   band: "#F7F8FA", primaryTop: "#4678FF",
 };
 const dark: typeof light = {
@@ -17,7 +17,7 @@ const dark: typeof light = {
   accent: "#7EA2FF", accentInk: "#0C1117", accentSoft: "#1B2A4D", needle: "#FFBE3B", needleSoft: "#3A2C0E",
   good: "#4CC38A", goodSoft: "#12301F", warn: "#F0B35A", warnSoft: "#382810", bad: "#FF7F73", badSoft: "#3B1714",
   c1: "#8DA6CF", c2: "#CDAE74", c3: "#86B5AB", c4: "#C49AB0", c5: "#9AA3B0",
-  glass: "rgba(255,255,255,0.10)", glassOn: "rgba(255,255,255,0.20)", glassRim: "rgba(255,255,255,0.22)", glassShadow: 0.45, track: "rgba(255,255,255,0.06)",
+  glass: "rgba(255,255,255,0.13)", glassOn: "rgba(255,255,255,0.22)", glassRim: "rgba(255,255,255,0.26)", glassShadow: 0.5, glassTop: "rgba(255,255,255,0.55)", track: "rgba(255,255,255,0.06)",
   band: "#10161E", primaryTop: "#4678FF",
 };
 export type Theme = typeof light;
