@@ -283,6 +283,9 @@ def fmt_num(v: float, digits: int) -> str:
 PRICE_ROWS = {"Рік, для якого ціна", "Ціна, $", "Володіння 5 років, $"}
 
 
+# Rows whose best value is a list (a count behind it), so "+2" would say little.
+NO_LEAD_ROWS = {"Асистенти"}
+
 HINT_ROWS = {"Марка": "brand", "Модель": "model", "Покоління": "generation", "Кузов": "body", "Код двигуна": "engine", "Паливо": "engine", "КПП": "transmission", "Привід": "drive"}
 
 
@@ -315,6 +318,11 @@ def comparison_table(cars: list[Car], hint_ctx: dict[str, Any] | None = None) ->
                     target = max(vals) if o["best"] == "max" else min(vals)
                     best = [i for i, r in enumerate(raw) if r == target]
             row = {"label": label, "values": display, "best": best, "same": len({str(d) for d in display}) == 1}
+            # how far the best value is ahead of the next one ("+9", "−1,5"); not for lists such as the assists
+            if best and label not in NO_LEAD_ROWS:
+                rest = [r for r in raw if r is not None and r != target]
+                nxt = max(rest) if o["best"] == "max" else min(rest)
+                row["lead"] = ("+" if o["best"] == "max" else "−") + fmt_num(abs(target - nxt), o.get("num", 0))
             if label in HINT_ROWS:  # plain-language hint behind the value (see services/explain.py)
                 row["hints"] = [explain_all_ctx(c, hint_ctx).get(HINT_ROWS[label]) for c in cars]
             out_rows.append(row)

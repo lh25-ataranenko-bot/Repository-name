@@ -31,6 +31,16 @@ def test_compare_mixed_units_not_ranked(client):
     assert cons["best"] == []
 
 
+def test_compare_lead_over_next_best(client):
+    r = client.post("/api/compare", json={"slugs": ["toyota-camry-xv70", "vw-passat-b8-20tdi", "bmw-f30-320d-xdrive"]}).json()
+    row = lambda label: next(x for g in r["table"] for x in g["rows"] if x["label"] == label)
+    hp = row("Потужність, к.с.")  # 181 / 150 / 190: the BMW leads the Camry by 9
+    assert hp["best"] == [2] and hp["lead"] == "+9"
+    acc = row("0–100 км/год, с")  # lower is better: 7,2 against 8,7
+    assert acc["lead"] == "−1,5"
+    assert "lead" not in row("Асистенти") and "lead" not in row("Марка")
+
+
 def test_compare_limits(client):
     assert client.post("/api/compare", json={"slugs": ["toyota-camry-xv70"]}).status_code == 422
 

@@ -4,7 +4,7 @@ import { CarSwatch } from "@/components/CarSwatch";
 import Link from "next/link";
 import { Hint } from "@/components/Hint";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { CarPicker } from "@/components/CarPicker";
 import { PrintButton } from "@/components/PrintButton";
 import { ScoreBars } from "@/components/ScoreBars";
@@ -12,7 +12,7 @@ import { VinLookup } from "@/components/VinLookup";
 import { api } from "@/lib/api";
 import { COLORS, fxCell, fxLabel, nameOf, shortOf, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import type { CompareResult } from "@/lib/types";
+import type { Car, CompareResult } from "@/lib/types";
 
 function Compare() {
   const { compare, setCompare, toggleCompare, years, setYear, user, toast, ready, showPrices, currency } = useStore();
@@ -20,6 +20,8 @@ function Compare() {
   const [group, setGroup] = useState("all");
   const [hideSame, setHideSame] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0); // "Спробувати ще" asks again
+  const wrap = useRef<HTMLDivElement>(null);
 
   const params = useSearchParams();
   useEffect(() => {
@@ -40,7 +42,7 @@ function Compare() {
       .then((d) => { if (!stale) { setData(d); setError(null); } })
       .catch((e) => { if (!stale) setError(e.message); });
     return () => { stale = true; };
-  }, [compare, ready, years]);
+  }, [compare, ready, years, attempt]);
 
   const move = (i: number, d: number) => {
     const L = [...compare];
@@ -69,29 +71,58 @@ function Compare() {
     <div className="row"><label htmlFor="addCar">Додати авто</label>
       <CarPicker id="addCar" exclude={compare} placeholder="Пошук: марка, модель, двигун" onChange={(s) => toggleCompare(s)} /></div>
   );
-  const byVin = (
-    <section className="panel vin-panel" aria-labelledby="vinTitle">
-      <h3 id="vinTitle" style={{ marginBottom: 6 }}>Додати авто за VIN</h3>
-      <p className="small muted" style={{ marginTop: 0 }}>Введіть VIN — ми визначимо марку, модель і рік та підберемо модифікацію з каталогу. Потім введіть VIN другого авто.</p>
+  // adding by VIN: folded into one line once there is a table to look at
+  const byVin = (open: boolean) => (
+    <details className="panel vin-panel" open={open}>
+      <summary><span className="vin-sum-t">Додати авто за VIN</span><span className="small muted">визначимо модель і рік, підберемо модифікацію</span></summary>
+      <p className="small muted" style={{ marginTop: 10 }}>Введіть VIN — ми визначимо марку, модель і рік та підберемо модифікацію з каталогу. Потім введіть VIN другого авто.</p>
       <VinLookup id="cmpVin" autoPick exclude={compare} actionLabel="+ До порівняння"
         onPick={(c) => toggleCompare(c.slug)} />
-    </section>
+    </details>
   );
   const head = (
     <div className="page-head"><p className="eyebrow">Порівняння · обрано {compare.length} / 5</p><h1>Порівняння модифікацій</h1>
       <p>Найкраще значення в рядку виділене. Якщо характеристики немає, показано «Немає даних»: значення іншої версії ми не підставляємо.</p></div>
   );
   if (ready && compare.length < 2) {
-    return <>{head}{byVin}<div className="empty"><b>Для порівняння потрібно щонайменше 2 автомобілі</b><span>Зараз обрано: {compare.length}. Додайте модифікації з каталогу або зі списку нижче.</span>{picker}<Link className="btn" href="/catalog">Відкрити каталог</Link></div></>;
+    return <>{head}{byVin(true)}<div className="empty"><b>Для порівняння потрібно щонайменше 2 автомобілі</b><span>Зараз обрано: {compare.length}. Додайте модифікації з каталогу або зі списку нижче.</span>{picker}<Link className="btn" href="/catalog">Відкрити каталог</Link></div></>;
   }
-  if (error) return <>{head}<p className="err">{error}</p></>;
+  if (error) return <>{head}
+    <div className="notice stack" role="alert" style={{ gap: 8 }}>
+      <b>Не вдалося завантажити порівняння</b>
+      <span>Сервер не відповів або тимчасово недоступний. Обрані авто збережено — спробуйте ще раз за мить.</span>
+      <div><button onClick={() => { setError(null); setAttempt((n) => n + 1); }}>Спробувати ще</button></div>
+    </div></>;
   if (!data) return <>{head}<p className="loading">Завантаження порівняння…</p></>;
   const cars = data.cars;
+  const canAdd = cars.length < 5;
 
   return (
     <>
       {head}
-      {byVin}
+      <section className="panel stack cmp-summary" aria-labelledby="sumTitle">
+        <h3 id="sumTitle">Підсумок</h3>
+        {(() => {
+          const w = cars.find((c) => c.slug === data.winner)!;
+          const ws = data.summary.find((s) => s.slug === data.winner)!;
+          return <div className="notice info">За рівних ваг категорій найвищий загальний бал у <b>{nameOf(w)}</b>: {ws.score}/100. Змінити пріоритети можна в розділі <Link href="/rating">Рейтинг</Link>.</div>;
+        })()}
+        <div className="cmp-sum-grid">
+          {data.summary.map((s, i) => (
+            <div className="stack" style={{ gap: 4 }} key={s.slug}>
+              <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}><CarSwatch body={cars[i].body} color={COLORS[i]} /><b style={{ minWidth: 0 }}>{nameOf(cars[i])}</b><span className="pill plain" style={{ flex: "none" }}>{s.score ?? "—"}/100</span></div>
+              <ul className="reasons" style={{ margin: 0 }}>
+                {s.leads.length > 0 && <li>Найкраще серед обраних: {s.leads.join(", ")}</li>}
+                {s.weak.length > 0 && <li className="minus">Найслабше: {s.weak.join(", ")}</li>}
+                {showPrices
+                  ? <li className="note">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</li>
+                  : <li className="note">Утримання на рік: {cars[i].running_per_year != null ? usd(cars[i].running_per_year) : "немає даних"}</li>}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+      {byVin(false)}
       <div className="stack">
         <div className="spread">
           <div className="chips" role="group" aria-label="Категорії">
@@ -101,7 +132,8 @@ function Compare() {
           </div>
           <label className="check"><input type="checkbox" checked={hideSame} onChange={(e) => setHideSame(e.target.checked)} /> Приховати однакові</label>
         </div>
-        <div className="tbl-wrap">
+        <StickyHeads wrap={wrap} cars={cars} addCol={canAdd} />
+        <div className="tbl-wrap cmp-wrap" ref={wrap}>
           <table className="cmp">
             <thead><tr><th>Характеристика</th>{cars.map((c, i) => (
               <th key={c.slug}><div className="colhead">
@@ -119,53 +151,79 @@ function Compare() {
                   <Link className="icon-btn btn-sm btn" href={`/cars/${c.slug}`}>Деталі</Link>
                   <button className="icon-btn btn-sm" onClick={() => toggleCompare(c.slug)} aria-label="Прибрати">×</button>
                 </span></div></th>
-            ))}</tr></thead>
+            ))}
+            {canAdd && <th className="addcol"><div className="colhead"><label className="small muted" htmlFor="addCar">+ Додати авто ({cars.length} з 5)</label>
+              <CarPicker id="addCar" exclude={compare} placeholder="Марка, модель, двигун" onChange={(s) => toggleCompare(s)} /></div></th>}
+            </tr></thead>
             <tbody>
               {data.table.filter((g) => group === "all" || g.group === group).map((g) => {
                 const rows = g.rows.filter((r) => !(hideSame && r.same));
                 if (!rows.length) return null;
                 return [
-                  <tr className="grp" key={g.group}><th colSpan={cars.length + 1}>{g.group}</th></tr>,
+                  <tr className="grp" key={g.group}><th colSpan={cars.length + 1 + (canAdd ? 1 : 0)}><span className="grp-t">{g.group}</span></th></tr>,
                   ...rows.map((r) => (
                     <tr key={g.group + r.label}><th scope="row">{fxLabel(r.label, currency)}</th>
-                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v == null ? <span className="nd">Немає даних</span> : r.hints?.[i] ? <Hint info={r.hints[i]}>{v}</Hint> : fxCell(r.label, v, currency)}</td>)}</tr>
+                      {r.values.map((v, i) => <td key={i} className={r.best.includes(i) ? "best" : ""}>{v == null ? <span className="nd">Немає даних</span> : r.hints?.[i] ? <Hint info={r.hints[i]}>{v}</Hint> : fxCell(r.label, v, currency)}
+                        {r.lead && r.best.includes(i) && r.best.length < cars.length && <span className="lead" title="На стільки краще за наступне значення серед обраних">{fxCell(r.label, r.lead, currency)}</span>}</td>)}
+                      {canAdd && <td className="addcol" />}</tr>
                   )),
                 ];
               })}
             </tbody>
           </table>
         </div>
-        <div className="spread">{picker}<div className="row"><button onClick={share}>Поділитися</button><PrintButton /><button onClick={save}>Зберегти порівняння</button><Link className="btn" href="/tco">Порахувати витрати →</Link></div></div>
+        <div className="row" style={{ justifyContent: "flex-end" }}><div className="row"><button onClick={share}>Поділитися</button><PrintButton /><button onClick={save}>Зберегти порівняння</button><Link className="btn" href="/tco">Порахувати витрати →</Link></div></div>
         {shared && <div className="field"><label htmlFor="share-url">Скопіюйте посилання</label><input id="share-url" readOnly value={shared} onFocus={(e) => e.target.select()} /></div>}
       </div>
-      <section className="split" style={{ marginTop: 36 }}>
+      <section style={{ marginTop: 36 }}>
         <div className="panel stack">
           <h3>Оцінки за категоріями</h3>
           <div className="legend">{cars.map((c, i) => <span key={c.slug}><CarSwatch body={c.body} color={COLORS[i]} />{shortOf(c)}</span>)}</div>
           <ScoreBars series={cars.map((c, i) => ({ color: COLORS[i], scores: c.scores }))} showPrices={showPrices} />
         </div>
-        <div className="panel stack">
-          <h3>Підсумок</h3>
-          {(() => {
-            const w = cars.find((c) => c.slug === data.winner)!;
-            const ws = data.summary.find((s) => s.slug === data.winner)!;
-            return <div className="notice info">За рівних ваг категорій найвищий загальний бал у <b>{nameOf(w)}</b>: {ws.score}/100. Змінити пріоритети можна в розділі <Link href="/rating">Рейтинг</Link>.</div>;
-          })()}
-          {data.summary.map((s, i) => (
-            <div className="stack" style={{ gap: 4 }} key={s.slug}>
-              <div className="row" style={{ gap: 8 }}><CarSwatch body={cars[i].body} color={COLORS[i]} /><b>{nameOf(cars[i])}</b><span className="pill plain">{s.score ?? "—"}/100</span></div>
-              <ul className="reasons" style={{ margin: 0 }}>
-                {s.leads.length > 0 && <li>Найкраще серед обраних: {s.leads.join(", ")}</li>}
-                {s.weak.length > 0 && <li className="minus">Найслабше: {s.weak.join(", ")}</li>}
-                {showPrices
-                  ? <li className="note">5 років володіння: {s.tco_5y != null ? usd(s.tco_5y) : "немає даних"}</li>
-                  : <li className="note">Утримання на рік: {cars[i].running_per_year != null ? usd(cars[i].running_per_year) : "немає даних"}</li>}
-              </ul>
-            </div>
-          ))}
-        </div>
       </section>
     </>
+  );
+}
+
+/** The cars' names stay in view while the long table scrolls: a bar under the site header that mirrors the
+ *  table's columns (their widths and the sideways scroll), shown once the table's own head has scrolled away. */
+function StickyHeads({ wrap, cars, addCol }: { wrap: RefObject<HTMLDivElement | null>; cars: Car[]; addCol: boolean }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState<number[]>([]);
+  useEffect(() => {
+    const w = wrap.current, table = w?.querySelector("table"), head = table?.querySelector("thead");
+    if (!w || !table || !head) return;
+    let raf = 0;
+    const measure = () => setCols([...head.querySelectorAll("tr > th")].map((th) => th.getBoundingClientRect().width));
+    const place = () => {
+      raf = 0;
+      const b = bar.current; if (!b) return;
+      const top = Math.max(0, document.querySelector(".top")?.getBoundingClientRect().bottom ?? 0);
+      const hr = head.getBoundingClientRect(), tr = table.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      b.classList.toggle("on", hr.bottom < top + 4 && tr.bottom > top + b.offsetHeight + 60);
+      b.style.left = `${wr.left}px`; b.style.width = `${wr.width}px`;
+      if (inner.current) inner.current.style.transform = `translateX(${-w.scrollLeft}px)`;
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(place); };
+    const ro = new ResizeObserver(() => { measure(); req(); });
+    ro.observe(table);
+    addEventListener("scroll", req, { passive: true }); addEventListener("resize", req); w.addEventListener("scroll", req, { passive: true });
+    measure(); place();
+    return () => { ro.disconnect(); removeEventListener("scroll", req); removeEventListener("resize", req); w.removeEventListener("scroll", req); cancelAnimationFrame(raf); };
+  }, [wrap, cars.length, addCol]);
+  return (
+    <div className="cmp-bar" ref={bar} aria-hidden="true">
+      <div className="cmp-bar-in" ref={inner} style={{ paddingLeft: cols[0] ?? 0 }}>
+        {cols.slice(1).map((width, i) => (
+          <div key={i} className="cmp-bar-cell" style={{ width }}>
+            {cars[i] && <><CarSwatch body={cars[i].body} color={COLORS[i]} /><span><span className="br">{cars[i].brand} </span>{shortOf(cars[i])}</span></>}
+          </div>
+        ))}
+      </div>
+      <div className="cmp-bar-first" style={{ width: cols[0] ?? 0 }}>Порівняння</div>
+    </div>
   );
 }
 
