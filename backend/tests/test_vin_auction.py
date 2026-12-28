@@ -85,6 +85,66 @@ def test_parse_nhtsa():
     assert vin.parse_nhtsa({"Make": ""}) is None
 
 
+def test_vin_parts():
+    """Every section of the VIN with what it means: region, maker, check digit, year (and the one 30 years earlier), plant, serial."""
+    d = vin.decode("1HGCM82633A004352")
+    by = {x["pos"]: x for x in d["parts"]}
+    assert by["1"]["text"] == "Північна Америка" and "Honda" in by["1–3"]["text"] and "США" in by["1–3"]["text"]
+    assert by["9"]["text"] == "збігається з розрахунком" and by["10"]["text"].startswith("2003") and "1973" not in by["10"]["text"]
+    assert by["12–17"]["code"] == "004352"
+    golf = {x["pos"]: x for x in vin.decode("WVWZZZ1KZ6W000001")["parts"]}
+    assert "Volkswagen Golf (Mk5)" in golf["4–8"]["text"]
+    k = {x["pos"]: x for x in vin.decode("5YJ3E1EA2KF317000")["parts"]}
+    assert "2019" in k["10"]["text"] and "1989" in k["10"]["text"]  # K is 1989 or 2019
+    assert "не закодовано" in {x["pos"]: x for x in vin.decode("WDD2050461R123456")["parts"]}["10"]["text"]
+    small = {x["pos"]: x for x in vin.decode("1G9AA11N8EW123456")["parts"]}  # a 9 in 3rd place: small maker, code in 12–14
+    assert "Невеликий виробник" in small["1–3"]["text"] and small["12–17"]["text"].startswith("код виробника 123")
+
+
+def test_nhtsa_details_in_ukrainian():
+    groups = {g["group"]: {x["label"]: x["value"] for x in g["rows"]} for g in vin.details({
+        "BodyClass": "Sedan/Saloon", "SteeringLocation": "Left-Hand Drive (LHD)", "CurbWeightLB": "4100", "WheelBaseShort": "113.20",
+        "GVWR": "Class 1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)", "AirBagLocSide": "1st Row (Driver and Passenger)", "ESC": "Standard",
+        "AdaptiveCruiseControl": "Optional", "BlindSpotMon": "Not Applicable", "PlantCountry": "UNITED STATES (USA)", "PlantCity": "FREMONT",
+        "TransmissionStyle": "Automatic", "DriveType": "AWD/All-Wheel Drive", "Note": "Curb Weight (lbs): 3627-4100"})}
+    assert groups["Загальне"] == {"Кузов": "седан", "Кермо": "ліве", "Повна маса": "1 814–2 268 кг (клас 1C)"}
+    assert groups["Розміри й маса"] == {"Споряджена маса": "1 860 кг", "Колісна база": "2 875 мм"}
+    assert groups["Пасивна безпека"]["Бічні подушки"] == "1-й ряд (водій і пасажир)"
+    assert groups["Асистенти водія"] == {"Адаптивний круїз": "опція"}  # "Not Applicable" is left out
+    assert groups["Активна безпека"]["Система стабілізації (ESC)"] == "стандарт"
+    assert vin.component_ua("AIR BAGS,SERVICE BRAKES, HYDRAULIC") == "подушки безпеки, гальма"
+    assert groups["Завод"] == {"Місто": "Fremont", "Країна": "США"} and groups["Трансмісія"]["Привід"] == "повний (AWD)"
+    assert "Примітка NHTSA" in groups
+
+
+def test_vin_history(client, monkeypatch):
+    """Recalls, complaints and star ratings for the model year; NHTSA's answers are stubbed (no network in tests)."""
+    answers = {
+        "/recalls/recallsByVehicle?make=Tesla&model=Model+3&modelYear=2019": {"results": [
+            {"NHTSACampaignNumber": "22V037000", "ReportReceivedDate": "27/01/2022", "Component": "ELECTRICAL SYSTEM:ADAS:SOFTWARE",
+             "Summary": "s", "Consequence": "c", "Remedy": "r", "overTheAirUpdate": "True", "parkIt": "False", "parkOutSide": "False"},
+            {"NHTSACampaignNumber": "19V001000", "ReportReceivedDate": "05/03/2019", "Component": "AIR BAGS", "overTheAirUpdate": False}]},
+        "/complaints/complaintsByVehicle?make=Tesla&model=Model+3&modelYear=2019": {"count": 3, "results": [
+            {"components": "FORWARD COLLISION AVOIDANCE", "crash": True, "fire": False, "numberOfInjuries": 1},
+            {"components": "FORWARD COLLISION AVOIDANCE,ELECTRICAL SYSTEM", "crash": False, "fire": False, "numberOfInjuries": 0},
+            {"components": "AIR BAGS", "crash": False, "fire": True, "numberOfInjuries": 0}]},
+        "/SafetyRatings/modelyear/2019/make/Tesla/model/Model%203": {"Results": [{"VehicleId": 14094}]},
+        "/SafetyRatings/VehicleId/14094": {"Results": [{"VehicleDescription": "2019 Tesla Model 3 4 DR RWD", "OverallRating": "5",
+                                                         "OverallFrontCrashRating": "5", "OverallSideCrashRating": "5", "RolloverRating": "5"}]},
+    }
+    monkeypatch.setattr(vin, "_get_json", lambda path, timeout: answers.get(path))
+    h = client.get("/api/vin-history", params={"make": "Tesla", "model": "Model 3", "year": 2019}).json()
+    assert h["reachable"] and [r["campaign"] for r in h["recalls"]] == ["22V037000", "19V001000"]  # newest first
+    assert h["recalls"][0]["component"] == "електрика" and h["recalls"][0]["ota"] and h["recalls"][0]["date"] == "2022-01-27"
+    c = h["complaints"]
+    assert c["count"] == 3 and c["top"][0] == {"component": "автогальмування", "count": 2} and (c["crashes"], c["fires"], c["injuries"]) == (1, 1, 1)
+    assert h["ratings"] == [{"vehicle": "2019 Tesla Model 3 4 DR RWD", "overall": 5, "front": 5, "side": 5, "rollover": 5, "rollover_risk": None}]
+    monkeypatch.setattr(vin, "_get_json", lambda path, timeout: None)  # NHTSA unreachable: the report says so, nothing is made up
+    h = client.get("/api/vin-history", params={"make": "Tesla", "model": "Model 3", "year": 2019}).json()
+    assert not h["reachable"] and h["recalls"] is None and h["complaints"] is None and h["ratings"] == []
+    assert client.get("/api/vin-history", params={"make": "T", "model": "M", "year": 2019}).status_code == 422
+
+
 def test_auction_fees():
     assert auction.buyer_fee("copart", 40) == 25 and auction.buyer_fee("copart", 5200) == 775
     assert auction.buyer_fee("copart", 20000) == 1500  # 7.5 % above the table

@@ -15,6 +15,7 @@ const PAGES = {
   "/tco": ["#e-km", "#e-petrol", "#e-other", "select[aria-label^='Рік випуску']", "input[id^='price-']", "#sc-car"],
   "/rating": ["#rt-brand", "#rt-model", "#rt-yfrom", "#rt-yto", "#rt-trans", "#rt-clr", "#rt-drive", "#rt-fuel", "#rt-body", ".rank-item"],
   "/check": ["#c-id", "#c-year", "#c-km", "#c-price", "#c-vin"],
+  "/vin?v=WVWZZZ1KZ6W000001": ["#vin-q", ".vin-strip", ".vin-parts"],
   "/assistant": ["input[aria-label='Ваше запитання']"],
   "/customs": ["#cu-price", "#cu-year", "#cu-fuel", "#cu-cc", ".stats"],
   "/auction": ["#auVin", "#auLot", "#auState", "#auDmg"],

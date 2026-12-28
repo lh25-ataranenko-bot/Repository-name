@@ -851,6 +851,15 @@ def vin_lookup(raw: str, db: Session = Depends(get_db), model: str | None = Quer
     return identify(db, raw, model, year, brand)
 
 
+@router.get("/vin-history")
+def vin_history(make: str = Query(..., min_length=2, max_length=40), model: str = Query(..., min_length=1, max_length=60),
+                year: int = Query(..., ge=1981, le=2100)) -> dict[str, Any]:
+    """NHTSA's record of the model in the US for one model year: recalls, owners' complaints, star ratings."""
+    if not get_settings().vin_online:
+        return {"make": make, "model": model, "year": year, "reachable": False, "recalls": None, "complaints": None, "ratings": []}
+    return vin.history(make, model, year, get_settings().vin_timeout + 2)
+
+
 @router.get("/auction/options")
 def auction_options() -> dict[str, Any]:
     return {"damage": [{"key": k, "label": v[0]} for k, v in auction.DAMAGE.items()],

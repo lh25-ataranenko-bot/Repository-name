@@ -10,7 +10,9 @@ Online (optional): NHTSA vPIC, the free decoder of the US road safety agency. It
 
 import json
 import re
+import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -370,7 +372,7 @@ def decode(vin: str) -> dict[str, Any]:
         errors.append("VIN містить недопустимі символи.")
     out: dict[str, Any] = {"vin": v, "valid": not errors, "errors": errors, "notes": notes, "brands": [], "country": None,
                            "model_year": None, "check_digit_ok": None, "north_american": False, "model": None,
-                           "descriptor": None}
+                           "descriptor": None, "parts": []}
     if errors:
         return out
     out["north_american"] = north_american(v)
@@ -398,6 +400,7 @@ def decode(vin: str) -> dict[str, Any]:
     if vds and not out["model"] and len(vds["models"]) == 1:
         m = vds["models"][0]
         out["model"] = {"brand": m["brand"], "model": m["model"], "generation": m["generation"] or ""}
+    out["parts"] = parts(v, out)
     return out
 
 
@@ -459,6 +462,7 @@ def parse_nhtsa(r: dict[str, Any]) -> dict[str, Any] | None:
         "body": (r.get("BodyClass") or "").strip() or None, "cylinders": int(_num(r.get("EngineCylinders")) or 0) or None,
         "plant": ", ".join(x for x in (r.get("PlantCity"), r.get("PlantCountry")) if x) or None,
         "error": (r.get("ErrorText") or "").strip() or None,
+        "details": details(r),
     }
 
 
@@ -556,3 +560,286 @@ def models_for(cars: list[dict[str, Any]], brand: str, year: int | None) -> list
     ok = {c["model"] for c in cars if c["brand"] == brand and (not year or not c.get("year_from")
                                                                 or c["year_from"] - 1 <= year <= (c.get("year_to") or max_year()) + 1)}
     return sorted(ok, key=str.lower)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Everything else the VIN says, character by character (ISO 3779 / 3780 and the US 49 CFR 565 layout).
+
+REGION = [("ABC", "Африка"), ("HJKLMNPR", "Азія"), ("STUVWXYZ", "Європа"), ("12345", "Північна Америка"), ("67", "Океанія"),
+          ("89", "Південна Америка")]
+
+
+def region_of(v: str) -> str | None:
+    return next((name for chars, name in REGION if v[:1] in chars), None)
+
+
+def parts(v: str, d: dict[str, Any]) -> list[dict[str, str]]:
+    """The VIN split into its sections, each with what it means for this car (what cannot be read is said so)."""
+    out: list[dict[str, str]] = []
+    small = v[2] == "9"
+    maker = " / ".join(d["brands"]) or "невідомий виробник"
+    out.append({"pos": "1", "code": v[0], "part": "wmi", "what": "Регіон", "text": region_of(v) or "невідомий"})
+    out.append({"pos": "1–3", "code": v[:3], "part": "wmi", "what": "Виробник (WMI)",
+                "text": maker + (f", завод у країні: {d['country']}" if d.get("country") else "")
+                + (". Невеликий виробник (до 1000 авто на рік): його повний код — символи 12–14" if small else "")})
+    known = []
+    m, x = d.get("model"), d.get("descriptor") or {}
+    if m:
+        known.append(f"модель {m['brand']} {m['model']}" + (f" ({m['generation']})" if m.get("generation") else ""))
+    elif x.get("models"):
+        known.append("модель: " + " або ".join(f"{y['brand']} {y['model']}" for y in x["models"][:3]))
+    e = x.get("engine") or {}
+    if e.get("cc") or e.get("hp"):
+        known.append("двигун " + ", ".join(t for t in (f"{e['cc'] / 1000:.1f} л".replace(".", ",") if e.get("cc") else "", f"{e['hp']} к.с." if e.get("hp") else "") if t))
+    if x.get("body"):
+        known.append("кузов " + str(x["body"]))
+    out.append({"pos": "4–8", "code": v[3:8], "part": "vds", "what": "Опис авто (VDS)",
+                "text": ("прочитано: " + "; ".join(known) + ". Решту (комплектацію, системи безпеки) кожен виробник кодує по-своєму")
+                if known else "модель, кузов, двигун, системи безпеки — кожен виробник кодує по-своєму; для цього коду таблиць у нас немає"})
+    cd = check_digit(v)
+    out.append({"pos": "9", "code": v[8], "part": "check", "what": "Контрольний символ",
+                "text": ("збігається з розрахунком" if cd == v[8] else f"розрахунок дає «{cd}»"
+                         + (" — у VIN помилка" if d["north_american"] else "; виробники поза Північною Америкою його часто не рахують"))})
+    y = d.get("model_year")
+    if y:
+        alt = y - 30 if y - 30 >= 1980 else None
+        age = max_year() - y
+        out.append({"pos": "10", "code": v[9], "part": "year", "what": "Модельний рік",
+                    "text": f"{y}" + (f" (вік ≈ {age} р.)" if age > 0 else "") + (f"; той самий символ означав і {alt} рік — код повторюється кожні 30 років" if alt else "")})
+    else:
+        out.append({"pos": "10", "code": v[9], "part": "year", "what": "Модельний рік", "text": "у цьому VIN не закодовано (так роблять частина європейських виробників)"})
+    out.append({"pos": "11", "code": v[10], "part": "plant", "what": "Завод", "text": "код складального заводу виробника" + (" (у Ford Європи тут рік)" if v[:3] in FORD_EU else "")})
+    out.append({"pos": "12–17", "code": v[11:], "part": "serial", "what": "Серійний номер",
+                "text": (f"код виробника {v[11:14]}, номер {v[14:]}" if small else "порядковий номер авто на заводі")})
+    return out
+
+
+# NHTSA vPIC fields worth showing, in groups: (field, label, kind). Values come in English; common ones are translated.
+DETAIL_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
+    ("Загальне", [("Manufacturer", "Виробник", ""), ("Series", "Серія", ""), ("Trim", "Комплектація", ""), ("Trim2", "Комплектація (2)", ""),
+                  ("VehicleType", "Тип", "type"), ("BodyClass", "Кузов", "body"), ("Doors", "Дверей", ""), ("Seats", "Місць", ""),
+                  ("SeatRows", "Рядів сидінь", ""), ("SteeringLocation", "Кермо", "steer"), ("GVWR", "Повна маса", "gvwr")]),
+    ("Розміри й маса", [("CurbWeightLB", "Споряджена маса", "lb"), ("WheelBaseShort", "Колісна база", "in"), ("TrackWidth", "Колія", "in"),
+                        ("WheelSizeFront", "Колеса спереду", "wheel"), ("WheelSizeRear", "Колеса ззаду", "wheel")]),
+    ("Двигун і батарея", [("EngineModel", "Модель двигуна", ""), ("EngineConfiguration", "Компонування", "cfg"), ("EngineCylinders", "Циліндрів", ""),
+                          ("DisplacementL", "Об’єм", "litre"), ("EngineHP", "Потужність", "hp"), ("EngineKW", "Потужність, кВт", ""),
+                          ("Turbo", "Турбонаддув", "yn"), ("FuelInjectionType", "Упорскування", ""), ("ValveTrainDesign", "ГРМ", ""),
+                          ("FuelTypePrimary", "Паливо", "fuel"), ("FuelTypeSecondary", "Друге паливо", "fuel"),
+                          ("ElectrificationLevel", "Електрифікація", "elec"), ("BatteryKWh", "Батарея", "kwh"), ("BatteryType", "Тип батареї", ""),
+                          ("ChargerLevel", "Зарядка", ""), ("ChargerPowerKW", "Потужність зарядки, кВт", ""), ("OtherEngineInfo", "Інше про двигун", "")]),
+    ("Трансмісія", [("TransmissionStyle", "Коробка", "trans"), ("TransmissionSpeeds", "Передач", ""), ("DriveType", "Привід", "drive")]),
+    ("Пасивна безпека", [("AirBagLocFront", "Фронтальні подушки", "rows"), ("AirBagLocSide", "Бічні подушки", "rows"),
+                         ("AirBagLocCurtain", "Шторки", "rows"), ("AirBagLocKnee", "Колінні подушки", "rows"),
+                         ("AirBagLocSeatCushion", "Подушки в сидіннях", "rows"), ("SeatBeltsAll", "Ремені", "belt"),
+                         ("Pretensioner", "Переднатягувачі", "yn"), ("OtherRestraintSystemInfo", "Інше", "")]),
+    ("Активна безпека", [("ABS", "ABS", "opt"), ("ESC", "Система стабілізації (ESC)", "opt"), ("TractionControl", "Антибуксувальна", "opt"),
+                         ("TPMS", "Датчики тиску в шинах", "tpms"), ("EDR", "Реєстратор подій (EDR)", "opt")]),
+    ("Асистенти водія", [("ForwardCollisionWarning", "Попередження про зіткнення", "opt"), ("CIB", "Автоматичне гальмування", "opt"),
+                         ("PedestrianAutomaticEmergencyBraking", "Гальмування перед пішоходом", "opt"), ("DynamicBrakeSupport", "Підсилення гальмування", "opt"),
+                         ("LaneDepartureWarning", "Попередження про виїзд зі смуги", "opt"), ("LaneKeepSystem", "Утримання в смузі", "opt"),
+                         ("LaneCenteringAssistance", "Центрування в смузі", "opt"), ("AdaptiveCruiseControl", "Адаптивний круїз", "opt"),
+                         ("BlindSpotMon", "Контроль сліпих зон", "opt"), ("BlindSpotIntervention", "Втручання при сліпій зоні", "opt"),
+                         ("RearCrossTrafficAlert", "Попередження при виїзді заднім ходом", "opt"), ("RearAutomaticEmergencyBraking", "Автогальмування заднім ходом", "opt"),
+                         ("RearVisibilitySystem", "Камера заднього виду", "opt"), ("ParkAssist", "Паркувальний асистент", "opt"),
+                         ("AdaptiveDrivingBeam", "Адаптивне дальнє світло", "opt"), ("SemiautomaticHeadlampBeamSwitching", "Автоперемикання дальнього", "opt"),
+                         ("DaytimeRunningLight", "Денні ходові вогні", "opt"), ("KeylessIgnition", "Безключовий запуск", "opt"),
+                         ("AutomaticPedestrianAlertingSound", "Звук для пішоходів (електро)", "opt")]),
+    ("Завод", [("PlantCompanyName", "Компанія", ""), ("PlantCity", "Місто", "title"), ("PlantState", "Штат / регіон", "title"),
+               ("PlantCountry", "Країна", "country")]),
+]
+OPT = {"standard": "стандарт", "optional": "опція", "yes": "так", "no": "ні"}
+VAL = {
+    "type": {"passenger car": "легковий", "multipurpose passenger vehicle (mpv)": "позашляховик / кросовер / мінівен", "truck": "вантажний (пікап)",
+             "bus": "автобус", "motorcycle": "мотоцикл", "incomplete vehicle": "шасі (некомплектний)"},
+    "body": {"sedan/saloon": "седан", "hatchback/liftback/notchback": "хетчбек / ліфтбек", "sport utility vehicle (suv)/multi-purpose vehicle (mpv)": "позашляховик / кросовер",
+             "crossover utility vehicle (cuv)": "кросовер", "coupe": "купе", "convertible/cabriolet": "кабріолет", "wagon": "універсал",
+             "minivan": "мінівен", "pickup": "пікап", "van": "фургон", "cargo van": "вантажний фургон"},
+    "steer": {"left-hand drive (lhd)": "ліве", "right-hand drive (rhd)": "праве"},
+    "fuel": {"gasoline": "бензин", "diesel": "дизель", "electric": "електрика", "flexible fuel vehicle (ffv)": "бензин / етанол (FFV)",
+             "compressed natural gas (cng)": "метан (CNG)", "liquefied petroleum gas (propane or lpg)": "пропан (LPG)", "hydrogen": "водень"},
+    "elec": {"bev (battery electric vehicle)": "електромобіль (BEV)", "phev (plug-in hybrid electric vehicle)": "плагін-гібрид (PHEV)",
+             "strong hev (hybrid electric vehicle)": "повний гібрид (HEV)", "mild hev (hybrid electric vehicle)": "м’який гібрид (MHEV)",
+             "fcev (fuel cell electric vehicle)": "водневий (FCEV)"},
+    "trans": {"automatic": "автомат", "manual/standard": "механіка", "continuously variable transmission (cvt)": "варіатор (CVT)",
+              "dual-clutch transmission (dct)": "робот із двома зчепленнями (DCT)", "automated manual transmission (amt)": "робот (AMT)",
+              "electronic continuously variable (e-cvt)": "електроваріатор (e-CVT)"},
+    "drive": {"fwd/front-wheel drive": "передній", "rwd/rear-wheel drive": "задній", "awd/all-wheel drive": "повний (AWD)",
+              "4wd/4-wheel drive/4x4": "повний (4×4)", "4x2": "один міст (4×2)"},
+    "cfg": {"in-line": "рядний", "v-shaped": "V-подібний", "horizontally opposed (boxer)": "опозитний (боксер)", "w-shaped": "W-подібний", "rotary": "роторний"},
+    "tpms": {"direct": "прямий (датчики в колесах)", "indirect": "непрямий (через ABS)"},
+    "belt": {"manual": "звичайні", "automatic": "автоматичні"},
+}
+ROWS_UA = [("1st and 2nd Rows", "1-й і 2-й ряди"), ("All Rows", "усі ряди"), ("1st Row", "1-й ряд"), ("2nd Row", "2-й ряд"), ("3rd Row", "3-й ряд"),
+           ("Driver and Passenger", "водій і пасажир"), ("Driver Seat Only", "лише водій"), ("Passenger Seat Only", "лише пасажир")]
+SKIP = {"", "not applicable", "unknown", "0"}
+PLANT_COUNTRY = {"united states (usa)": "США", "canada": "Канада", "mexico": "Мексика", "japan": "Японія", "germany": "Німеччина",
+                 "south korea": "Корея", "korea": "Корея", "republic of korea": "Корея", "china": "Китай", "united kingdom (uk)": "Велика Британія",
+                 "france": "Франція", "italy": "Італія", "spain": "Іспанія", "sweden": "Швеція", "belgium": "Бельгія", "austria": "Австрія",
+                 "hungary": "Угорщина", "czech republic": "Чехія", "czechia": "Чехія", "slovakia": "Словаччина", "poland": "Польща",
+                 "brazil": "Бразилія", "india": "Індія", "thailand": "Таїланд", "turkey": "Туреччина", "south africa": "ПАР", "portugal": "Португалія",
+                 "netherlands": "Нідерланди", "finland": "Фінляндія", "slovenia": "Словенія", "romania": "Румунія", "argentina": "Аргентина"}
+
+
+def _val(raw: str, kind: str) -> str | None:
+    x = (raw or "").strip()
+    low = x.lower()
+    if low in SKIP:
+        return None
+    n = _num(x)
+    if kind == "opt" or kind == "yn":
+        return OPT.get(low, x)
+    if kind in VAL:
+        return VAL[kind].get(low, x)
+    if kind == "lb" and n:
+        return f"{round(n * 0.4536):,} кг".replace(",", " ")
+    if kind == "in" and n:
+        return f"{round(n * 25.4):,} мм".replace(",", " ")
+    if kind == "wheel" and n:
+        return f"R{n:g}"
+    if kind == "litre" and n:
+        return f"{n:.1f} л".replace(".", ",")
+    if kind == "hp" and n:
+        return f"{round(n)} к.с."
+    if kind == "kwh" and n:
+        return f"{n:g} кВт·год".replace(".", ",")
+    if kind == "rows":
+        for en, ua in ROWS_UA:
+            x = x.replace(en, ua)
+        return x.replace("(", "(").replace(";", ";")
+    if kind == "country":
+        return PLANT_COUNTRY.get(low, x.title() if x.isupper() else x)
+    if kind == "title":
+        return x.title() if x.isupper() else x
+    if kind == "gvwr":  # "Class 1C: 4,001 - 5,000 lb (1,814 - 2,268 kg)" → "1 814–2 268 кг (клас 1C)"
+        m = re.search(r"Class (\w+):.*\(([\d,]+)\s*-\s*([\d,]+)\s*kg\)", x)
+        if m:
+            return f"{m.group(2).replace(',', ' ')}–{m.group(3).replace(',', ' ')} кг (клас {m.group(1)})"
+        m = re.search(r"Class (\w+):.*\(([\d,]+)\s*kg\)", x)
+        return f"до {m.group(2).replace(',', ' ')} кг (клас {m.group(1)})" if m else x
+    return x
+
+
+def details(r: dict[str, Any]) -> list[dict[str, Any]]:
+    """vPIC's answer as groups of label → value in Ukrainian; empty groups are left out."""
+    out = []
+    for group, fields in DETAIL_GROUPS:
+        rows = []
+        for key, label, kind in fields:
+            v = _val(str(r.get(key) or ""), kind)
+            if v:
+                rows.append({"label": label, "value": v})
+        if group == "Двигун і батарея" and not r.get("DisplacementL") and _num(r.get("DisplacementCC")):
+            rows.insert(0, {"label": "Об’єм", "value": f"{_num(r.get('DisplacementCC')):.0f} см³"})
+        if rows:
+            out.append({"group": group, "rows": rows})
+    note = (r.get("Note") or "").strip()
+    if note:
+        out.append({"group": "Примітка NHTSA", "rows": [{"label": "", "value": note}]})
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The model's record in the US for that model year: recalls, owners' complaints and NHTSA star ratings (api.nhtsa.gov).
+
+COMPONENT_UA = {"AIR BAGS": "подушки безпеки", "ELECTRICAL SYSTEM": "електрика", "ENGINE": "двигун", "ENGINE AND ENGINE COOLING": "двигун і охолодження",
+                "POWER TRAIN": "трансмісія", "STEERING": "кермо", "SERVICE BRAKES": "гальма", "SERVICE BRAKES, HYDRAULIC": "гальма",
+                "SUSPENSION": "підвіска", "FUEL SYSTEM": "паливна система", "FUEL SYSTEM, GASOLINE": "паливна система", "FUEL SYSTEM, DIESEL": "паливна система",
+                "STRUCTURE": "кузов", "SEAT BELTS": "ремені", "SEATS": "сидіння", "TIRES": "шини", "WHEELS": "колеса", "VISIBILITY": "оглядовість",
+                "EXTERIOR LIGHTING": "зовнішнє світло", "BACK OVER PREVENTION": "камера / задній хід", "FORWARD COLLISION AVOIDANCE": "автогальмування",
+                "LANE DEPARTURE": "утримання смуги", "VEHICLE SPEED CONTROL": "круїз / дросель", "LATCHES/LOCKS/LINKAGES": "замки",
+                "EQUIPMENT": "обладнання", "UNKNOWN OR OTHER": "інше", "HYBRID PROPULSION SYSTEM": "гібридна установка",
+                "ELECTRONIC STABILITY CONTROL (ESC)": "ESC", "PARKING BRAKE": "стоянкове гальмо", "CHILD SEAT": "дитяче крісло"}
+HISTORY_URL = "https://api.nhtsa.gov"
+_HCACHE: dict[str, Any] = {}
+
+
+def component_ua(c: str, several: bool = True) -> str:
+    """'ELECTRICAL SYSTEM:ADAS:SOFTWARE' → 'електрика'. Complaints list several components separated by a bare comma
+    ('AIR BAGS,SERVICE BRAKES, HYDRAULIC'); a comma followed by a space belongs to the name itself."""
+    names = []
+    for part in (re.split(r",(?! )", c or "") if several else [c or ""]):
+        top = part.strip().split(":")[0].strip().upper()
+        if top:
+            ua = COMPONENT_UA.get(top, top.capitalize())
+            if ua not in names:
+                names.append(ua)
+    return ", ".join(names)
+
+
+def _get_json(path: str, timeout: float) -> Any:
+    if path in _HCACHE:
+        return _HCACHE[path]
+    try:
+        with urllib.request.urlopen(HISTORY_URL + path, timeout=timeout) as r:  # noqa: S310 (fixed https host)
+            data = json.loads(r.read().decode("utf-8"))
+    except Exception:  # noqa: BLE001 — the report goes on without this part
+        return None
+    if len(_HCACHE) > 3000:
+        _HCACHE.clear()
+    _HCACHE[path] = data
+    return data
+
+
+def _date(s: str) -> str | None:
+    """NHTSA dates come as DD/MM/YYYY or ISO."""
+    m = re.match(r"(\d{2})/(\d{2})/(\d{4})", s or "")
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    return (s or "")[:10] or None
+
+
+def parse_recalls(data: Any) -> list[dict[str, Any]]:
+    out = []
+    for x in (data or {}).get("results", []) or []:
+        out.append({"campaign": x.get("NHTSACampaignNumber"), "date": _date(x.get("ReportReceivedDate") or ""),
+                    "component": component_ua(x.get("Component") or "", several=False), "component_en": x.get("Component"),
+                    "summary": x.get("Summary"), "consequence": x.get("Consequence"), "remedy": x.get("Remedy"),
+                    "ota": str(x.get("overTheAirUpdate")).lower() == "true", "park_it": str(x.get("parkIt")).lower() == "true",
+                    "park_outside": str(x.get("parkOutSide")).lower() == "true"})
+    out.sort(key=lambda x: x["date"] or "", reverse=True)
+    return out
+
+
+def parse_complaints(data: Any) -> dict[str, Any] | None:
+    if not data or "results" not in data:
+        return None
+    res = data.get("results") or []
+    by: dict[str, int] = {}
+    crash = fire = injured = 0
+    for x in res:
+        for c in {component_ua(p, several=False) for p in re.split(r",(?! )", x.get("components") or "") if p.strip()}:
+            by[c] = by.get(c, 0) + 1
+        crash += bool(x.get("crash"))
+        fire += bool(x.get("fire"))
+        injured += int(x.get("numberOfInjuries") or 0)
+    top = sorted(by.items(), key=lambda t: -t[1])[:6]
+    return {"count": len(res), "top": [{"component": k, "count": n} for k, n in top], "crashes": crash, "fires": fire, "injuries": injured}
+
+
+def _stars(x: Any) -> int | None:
+    n = _num(x)
+    return int(n) if n else None
+
+
+def parse_rating(r: dict[str, Any]) -> dict[str, Any]:
+    return {"vehicle": r.get("VehicleDescription"), "overall": _stars(r.get("OverallRating")), "front": _stars(r.get("OverallFrontCrashRating")),
+            "side": _stars(r.get("OverallSideCrashRating")), "rollover": _stars(r.get("RolloverRating")),
+            "rollover_risk": _num(r.get("RolloverPossibility"))}
+
+
+def history(make: str, model: str, year: int, timeout: float = 8.0) -> dict[str, Any]:
+    """Recalls, complaints and star ratings NHTSA has for this make, model and model year (US-market cars)."""
+    q = urllib.parse.urlencode({"make": make, "model": model, "modelYear": year})
+    m, mo = urllib.parse.quote(make), urllib.parse.quote(model)
+    with ThreadPoolExecutor(3) as ex:
+        rec = ex.submit(_get_json, f"/recalls/recallsByVehicle?{q}", timeout)
+        com = ex.submit(_get_json, f"/complaints/complaintsByVehicle?{q}", timeout)
+        rat = ex.submit(_get_json, f"/SafetyRatings/modelyear/{year}/make/{m}/model/{mo}", timeout)
+        rec_d, com_d, rat_d = rec.result(), com.result(), rat.result()
+        ids = [x.get("VehicleId") for x in (rat_d or {}).get("Results", [])[:3] if x.get("VehicleId")]
+        rated = list(ex.map(lambda i: _get_json(f"/SafetyRatings/VehicleId/{i}", timeout), ids))
+    ratings = [parse_rating((x or {}).get("Results", [{}])[0]) for x in rated if x and x.get("Results")]
+    return {"make": make, "model": model, "year": year, "reachable": rec_d is not None or com_d is not None,
+            "recalls": parse_recalls(rec_d) if rec_d is not None else None, "complaints": parse_complaints(com_d),
+            "ratings": [x for x in ratings if x["overall"] or x["front"] or x["side"] or x["rollover"]]}
+

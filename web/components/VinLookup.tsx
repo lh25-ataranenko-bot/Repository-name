@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { BODY, DRIVE, FUEL, span, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -11,9 +12,12 @@ const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
 export const looksLikeVin = (s: string) => VIN_RE.test(s.replace(/[\s-]/g, "").toUpperCase());
 
 /** Type a VIN: the car is decoded and matched to catalogue modifications; pick one (or take the sure match at once). */
-export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, onValue, exclude = [], actionLabel = "Обрати" }: {
+export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, onValue, exclude = [], actionLabel = "Обрати",
+  onResult, initial, full = false }: {
   id: string; label?: string; onPick: (c: VinCandidate, r: VinResult) => void; autoPick?: boolean;
   value?: string; onValue?: (v: string) => void; exclude?: string[]; actionLabel?: string;
+  /** every answer (the full report page builds on it); initial: a VIN to look up at once; full: this is the report page */
+  onResult?: (r: VinResult | null) => void; initial?: string; full?: boolean;
 }) {
   useStore(); // prices follow the chosen currency
   const [own, setOwn] = useState("");
@@ -31,15 +35,22 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       const qs = new URLSearchParams(extra).toString();
       const r = await api<VinResult>(`/api/vin/${encodeURIComponent(v)}${qs ? "?" + qs : ""}`);
       setRes(r);
+      onResult?.(r);
       const best = r.best && r.candidates.find((c) => c.slug === r.best);
       if (autoPick && best && !exclude.includes(best.slug)) { onPick(best, r); setRes({ ...r, candidates: [] }); setRaw(""); }
     } catch (e) {
       setErr((e as Error).message);
+      onResult?.(null);
     } finally {
       setBusy(false);
     }
   };
   const d = res?.decoded;
+  // a VIN handed in (from the address) is looked up once, as soon as it is in the field
+  const ran = useRef<string | null>(null);
+  useEffect(() => {
+    if (initial && ran.current !== initial && raw.replace(/[\s-]/g, "").toUpperCase() === initial.toUpperCase()) { ran.current = initial; look(); }
+  });
 
   return (
     <div className="stack vin-box">
@@ -64,7 +75,8 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
             {d?.fuel ? ` · ${FUEL[d.fuel] ?? d.fuel}` : ""}{d?.body ? ` · ${BODY[d.body] ?? d.body}` : ""}{d?.drive ? ` · ${DRIVE[d.drive]} привід` : ""}
             <span className="muted"> · {SOURCE[res.source] ?? "розшифровано з VIN"}</span>
           </p>
-          <VinDetails res={res} />
+          {!full && <VinDetails res={res} />}
+          {!full && <p className="small"><Link href={`/vin?v=${res.vin}`}>Повний звіт за цим VIN →</Link> <span className="muted">комплектація, відкличні кампанії, скарги, краш-тести</span></p>}
           {res.notes.length > 0 && <p className="small muted">{res.notes.join(" ")}</p>}
           {res.choose_brand.length > 0 && (
             <div className="field"><label htmlFor={id + "-b"}>Цей код використовують кілька марок — оберіть</label>
@@ -93,7 +105,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
               <ul className="vin-list">
                 {res.candidates.map((c) => (
                   <li key={c.slug}>
-                    <span><b>{c.brand} {c.model} {c.generation}</b> · {c.name}
+                    <span><Link href={`/cars/${c.slug}`}><b>{c.brand} {c.model} {c.generation}</b> · {c.name}</Link>
                       <span className="small muted"> · {span(c.year_from, c.year_to)}{c.price != null ? ` · ${usd(c.price)}` : ""}{c.slug === res.best ? " · збіг за VIN" : ""}</span></span>
                     <button type="button" className="btn-sm" disabled={exclude.includes(c.slug)} onClick={() => onPick(c, res)}>
                       {exclude.includes(c.slug) ? "Уже обрано" : actionLabel}</button>

@@ -182,11 +182,23 @@ export interface VinCandidate {
 export interface VinResult {
   vin: string; valid: boolean; errors: string[]; notes: string[]; brands: string[]; country: string | null; model_year: number | null;
   check_digit_ok: boolean | null; north_american: boolean; source: "vin" | "nhtsa" | "vin_tables";
-  online: { make: string; model: string; trim: string | null; year: number | null; body: string | null; plant: string | null } | null;
+  online: { make: string; model: string; trim: string | null; year: number | null; body: string | null; plant: string | null;
+    details?: VinDetailGroup[]; error?: string | null } | null;
+  /** the VIN split into its sections, with what each says about this car */
+  parts?: { pos: string; code: string; part: "wmi" | "vds" | "check" | "year" | "plant" | "serial"; what: string; text: string }[];
   decoded: { brand: string; model: string | null; year: number | null; generation: string | null; displacement?: number | null;
     fuel?: string | null; hp?: number | null; drive?: string | null; trim?: string | null; body?: string | null } | null;
   candidates: VinCandidate[]; best: string | null; choose_model: string[]; choose_brand: string[]; model_options?: string[];
   descriptor?: VinDescriptor | null;
+}
+export interface VinDetailGroup { group: string; rows: { label: string; value: string }[] }
+/** NHTSA's record of the model in the US for one model year (api.nhtsa.gov). */
+export interface VinHistory {
+  make: string; model: string; year: number; reachable: boolean;
+  recalls: { campaign: string; date: string | null; component: string; component_en: string | null; summary: string | null;
+    consequence: string | null; remedy: string | null; ota: boolean; park_it: boolean; park_outside: boolean }[] | null;
+  complaints: { count: number; top: { component: string; count: number }[]; crashes: number; fires: number; injuries: number } | null;
+  ratings: { vehicle: string | null; overall: number | null; front: number | null; side: number | null; rollover: number | null; rollover_risk: number | null }[];
 }
 /** What the maker's code tables say about positions 4–9 of the VIN. */
 export interface VinDescriptor {

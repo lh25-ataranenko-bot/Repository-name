@@ -5,7 +5,7 @@ const axePath = require.resolve("axe-core/axe.min.js");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const PAGES = ["/", "/catalog", "/models", "/models/Toyota/Camry", "/models/Fiat", "/models/Fiat/Panda", "/cars/toyota-camry-xv70", "/compare", "/tco", "/customs", "/auction",
-  "/rating", "/check", "/assistant", "/account"];
+  "/rating", "/check", "/vin?v=WVWZZZ1KZ6W000001", "/assistant", "/account"];
 
 (async () => {
   const browser = await chromium.launch();
