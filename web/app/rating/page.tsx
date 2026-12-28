@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
+import { BrandMark } from "@/components/BrandMark";
 import { api } from "@/lib/api";
 import { BODY, DRIVE, FUEL, PRESETS, PRESET_FILTERS, catsFor, fxText, usd, years as yearsOf, nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -111,6 +112,7 @@ function Rating() {
               const c = r.car;
               return (
                 <article className="rank-item" key={c.slug}>
+                  <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
                   <span className="pos">{i + 1}</span>
                   <div style={{ minWidth: 0 }}>
                     <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>

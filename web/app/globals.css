@@ -280,6 +280,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* rating */
 .rank{display:grid;gap:12px}
 .rank-item{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;align-items:start}
+/* the make's emblem, large and faint, behind the card (left of the score dial; on phones the dial moves down) */
+.rank-item{position:relative;overflow:hidden;isolation:isolate}
+.rank-item > :not(.brand-mark){position:relative;z-index:1}
+.rank-item > .brand-mark{right:118px;width:min(30%,220px);height:min(70%,200px)}
+.rank-item:hover > .brand-mark{opacity:.24}
+@media (max-width:560px){.rank-item > .brand-mark{right:14px;top:auto;bottom:14px;transform:none;width:48%;height:110px;-webkit-mask-image:linear-gradient(to right,transparent,#000 35%);mask-image:linear-gradient(to right,transparent,#000 35%)}}
 .rank-item .pos{font-family:var(--f-display);font-size:24px;font-weight:800;color:var(--muted)}
 .rank-item:first-child{border-color:var(--needle)}
 .rank-item:first-child .pos{color:var(--needle)}

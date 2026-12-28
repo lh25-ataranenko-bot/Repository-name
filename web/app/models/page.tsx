@@ -6,6 +6,7 @@ import { MissingCar } from "@/components/MissingCar";
 import { api } from "@/lib/api";
 import { BODY, span, usd, nf } from "@/lib/format";
 import { Money } from "@/components/Money";
+import { BrandMark } from "@/components/BrandMark";
 
 export const metadata: Metadata = { title: "Марки", description: "Усі марки й моделі автомобілів, що випускалися з 1990 року: роки випуску, покоління, модифікації й ціни." };
 export const dynamic = "force-dynamic";
@@ -59,16 +60,6 @@ async function searchModels(q: string, specs: boolean): Promise<ModelRow[]> {
   return out.slice(0, 120);
 }
 
-/** A brand's emblem as a large, faint mark behind the tile's text (the light and dark variants follow the theme). */
-export function BrandMark({ logo, logoDark }: { logo?: string | null; logoDark?: string | null }) {
-  if (!logo) return null;
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <img className={logoDark ? "art-on-light" : undefined} src={logo} alt="" loading="lazy" />
-      {logoDark && <img className="art-on-dark" src={logoDark} alt="" loading="lazy" />}
-    </span>
-  );
-}
 
 export default async function Models({ searchParams }: { searchParams: Promise<{ q?: string; specs?: string }> }) {
   const { q = "", specs } = await searchParams;
