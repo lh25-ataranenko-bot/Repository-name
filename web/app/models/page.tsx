@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { BODY, span, usd, nf } from "@/lib/format";
 import { Money } from "@/components/Money";
 import { BrandMark } from "@/components/BrandMark";
+import { ModelSearch } from "@/components/ModelSearch";
 
 export const metadata: Metadata = { title: "Марки", description: "Усі марки й моделі автомобілів, що випускалися з 1990 року: роки випуску, покоління, модифікації й ціни." };
 export const dynamic = "force-dynamic";
@@ -73,11 +74,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
       <div className="page-head"><p className="eyebrow">Довідник · {nf(brands.length)} марок · {nf(totalModels)} моделей</p><h1>Марки</h1>
         <p>Оберіть марку, щоб побачити всі її моделі й покоління. Усі моделі, що випускалися з 1990 року. Для {nf(withSpecs)} моделей у каталозі вже є модифікації з характеристиками, цінами й надійністю;
           для решти показано роки випуску й тип кузова, характеристики додаються поступово.</p></div>
-      <form className="panel row" role="search" action="/models" style={{ marginBottom: 20, alignItems: "end" }}>
-        <div className="field" style={{ flex: "1 1 260px" }}><label htmlFor="m-q">Знайти марку чи модель</label><input id="m-q" name="q" defaultValue={q} placeholder="Українською чи латиницею: тойота прадо, хайлюкс, Octavia" autoComplete="off" /></div>
-        <label className="check"><input type="checkbox" name="specs" value="1" defaultChecked={!!specs} /> Лише з характеристиками</label>
-        <button className="btn-primary" type="submit">Знайти</button>
-      </form>
+      <ModelSearch q={q} specs={!!specs} />
       {found ? (
         <section className="stack">
           <div className="spread"><h2>Знайдено: {nf(found.length)}{found.length === 120 ? "+" : ""}</h2><Link href="/models">Усі марки</Link></div>
