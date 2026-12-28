@@ -118,9 +118,15 @@ label,.label{font-size:13px;color:var(--muted);font-weight:500}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
 .panel-tight{padding:14px 16px}
 .side-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:24px;align-items:start}
-.side-layout > aside{position:sticky;top:76px}
-/* a long filter panel scrolls on its own and stays in view while the cards scroll */
-@media (min-width:921px){.side-layout > aside.filters{max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+/* side panels stick just below the header (its height comes from Header.tsx) and move up with it when it hides;
+   a panel taller than the screen scrolls on its own and ends above the compare tray, so its last fields can always be reached */
+.side-layout > aside{position:sticky;top:calc(var(--top-h,76px) + 12px);transition:top .5s cubic-bezier(.16,1,.3,1),max-height .5s cubic-bezier(.16,1,.3,1)}
+:root:has(.top.hide) .side-layout > aside{top:12px}
+@media (min-width:921px){
+  .side-layout > aside{max-height:calc(100vh - var(--top-h,76px) - var(--tray-h,0px) - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  :root:has(.top.hide) .side-layout > aside{max-height:calc(100vh - var(--tray-h,0px) - 24px)}
+}
+@media (prefers-reduced-motion:reduce){.side-layout > aside{transition:none}}
 @media (max-width:920px){.side-layout{grid-template-columns:minmax(0,1fr)}.side-layout > aside{position:static}}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
 /* form on the left, a slightly wider result on the right (customs, listing check) */

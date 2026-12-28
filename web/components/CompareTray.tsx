@@ -9,6 +9,15 @@ import { useStore } from "@/lib/store";
 import type { Car } from "@/lib/types";
 import { CarSwatch } from "./CarSwatch";
 
+/** The tray's height as a CSS variable while it is shown, so side panels end above it. */
+function trayHeight(el: HTMLDivElement | null) {
+  if (!el) return;
+  const root = document.documentElement.style;
+  const set = () => root.setProperty("--tray-h", `${Math.round(el.offsetHeight)}px`);
+  set(); const ro = new ResizeObserver(set); ro.observe(el);
+  return () => { ro.disconnect(); root.removeProperty("--tray-h"); };
+}
+
 export function CompareTray() {
   const { compare, toggleCompare } = useStore();
   const path = usePathname();
@@ -26,7 +35,7 @@ export function CompareTray() {
 
   if (!compare.length || path.startsWith("/compare") || path.startsWith("/tco")) return null;
   return (
-    <div className="tray">
+    <div className="tray" ref={trayHeight}>
       <div className="wrap">
         <span className="label">До порівняння:</span>
         <div className="chips">

@@ -26,8 +26,16 @@ export function Header() {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   const toolOn = TOOLS.some(([h]) => active(h));
   const hidden = useHideOnScroll();
+  // the header's height as a CSS variable: side panels stick just below it (it is taller with the market/currency row)
+  const head = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = head.current; if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--top-h", `${Math.round(el.offsetHeight)}px`);
+    set(); const ro = new ResizeObserver(set); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <header className={`top${user ? " signed" : ""}${hidden ? " hide" : ""}`}>
+    <header ref={head} className={`top${user ? " signed" : ""}${hidden ? " hide" : ""}`}>
       <div className="wrap">
         <Link className="logo" href="/" aria-label="AutoWise — головна">
           <svg viewBox="0 0 32 32" aria-hidden="true">
