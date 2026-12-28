@@ -17,7 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from ..years import max_year
+from ..years import max_year, this_year
 
 YEAR_CODES = "ABCDEFGHJKLMNPRSTVWXY123456789"  # the 10th character repeats every 30 years
 TRANSLIT = {**{str(d): d for d in range(10)}, **dict(zip("ABCDEFGH", range(1, 9))), **dict(zip("JKLMN", range(1, 6))),
@@ -603,7 +603,7 @@ def parts(v: str, d: dict[str, Any]) -> list[dict[str, str]]:
     y = d.get("model_year")
     if y:
         alt = y - 30 if y - 30 >= 1980 else None
-        age = max_year() - y
+        age = this_year() - y
         out.append({"pos": "10", "code": v[9], "part": "year", "what": "Модельний рік",
                     "text": f"{y}" + (f" (вік ≈ {age} р.)" if age > 0 else "") + (f"; той самий символ означав і {alt} рік — код повторюється кожні 30 років" if alt else "")})
     else:
