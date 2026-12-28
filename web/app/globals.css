@@ -387,8 +387,12 @@ dialog::backdrop{background:rgba(8,12,18,.55)}
 .dlg-head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;z-index:2}
 .dlg-body{padding:20px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media (max-width:560px){.dlg-head{padding:12px 14px}.dlg-body{padding:14px}}
-.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
-.spec-grid table td,.spec-grid table th{padding:6px 0;font-size:13.5px}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px 28px}
+.spec-grid{min-width:0}
+.spec-grid > div{min-width:0}
+.spec-grid table{width:100%}
+.spec-grid table td,.spec-grid table th{padding:6px 0;font-size:13.5px;vertical-align:top}
+.spec-grid td.n{white-space:normal;overflow-wrap:break-word}
 .spec-grid table th{color:var(--muted);font-weight:400;padding-right:10px}
 .empty{border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600}
@@ -488,14 +492,25 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 
 /* header: market and currency switches on their own thin row, calculators in one drop-down */
 .subbar{border-top:1px solid var(--line);background:var(--surface-2)}
-.subbar .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;min-height:44px;padding-block:6px}
+.subbar .wrap{display:flex;align-items:center;gap:8px 36px;flex-wrap:wrap;min-height:44px;padding-block:6px}
 .seg-group{display:flex;align-items:center;gap:8px}
-.seg-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seg-label{font-size:13px;font-weight:600;color:var(--muted)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:2px}
 .seg button{border:0;background:transparent;border-radius:999px;padding:4px 12px;font-size:13px;color:var(--muted);font-weight:500}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.fx-note{margin-left:auto}
+.fx-note{margin-left:auto;display:inline-flex;align-items:center;gap:10px;padding:5px 14px 5px 12px;border-radius:999px;font-size:13px;color:var(--muted);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,var(--surface)),color-mix(in srgb,var(--accent) 5%,var(--surface)));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 9%,transparent),0 4px 16px color-mix(in srgb,var(--accent) 18%,transparent)}
+.fx-note b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.fx-cur{font-weight:600}
+.fx-sep{width:1px;height:14px;background:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.fx-src{font-size:11.5px;font-weight:600;color:var(--accent);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.fx-dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.fx-dot.live{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2);animation:fxpulse 2.4s ease-in-out infinite}
+@keyframes fxpulse{50%{box-shadow:0 0 0 6px rgba(34,197,94,0)}}
+@media (prefers-reduced-motion:reduce){.fx-dot.live{animation:none}}
 .theme-btn{padding:5px 7px}
 .theme-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:640px){.fx-note{display:none}.subbar .wrap{justify-content:space-between}.seg button{padding:4px 9px}}
