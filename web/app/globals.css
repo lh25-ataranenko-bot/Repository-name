@@ -609,10 +609,10 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
 :root{
   --g-fill:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.52));
   --g-rim:linear-gradient(135deg,#fff,rgba(200,205,215,.55) 35%,rgba(200,205,215,.35) 65%,#fff);
-  --g-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.10),0 8px 24px rgba(0,0,0,.12);
+  --g-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(0,0,0,.05),0 0 0 .5px rgba(0,0,0,.10),0 0 0 rgba(255,255,255,0),0 8px 24px rgba(0,0,0,.12);
   --g-fill-on:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.82));
   --g-rim-on:linear-gradient(135deg,#fff,rgba(210,215,225,.7) 40%,rgba(210,215,225,.5) 60%,#fff);
-  --g-shadow-on:inset 0 1px 2px #fff,0 0 0 .5px rgba(0,0,0,.08),0 0 22px rgba(255,255,255,.9),0 14px 34px rgba(0,0,0,.18);
+  --g-shadow-on:inset 0 1px 2px #fff,inset 0 -1px 1px rgba(0,0,0,0),0 0 0 .5px rgba(0,0,0,.08),0 0 22px rgba(255,255,255,.9),0 14px 34px rgba(0,0,0,.18);
   --g-shine:rgba(255,255,255,.95);
   --g-seg:rgba(0,0,0,.05);
   --g-pill:linear-gradient(180deg,#fff,rgba(255,255,255,.88));
@@ -620,10 +620,10 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
 :root[data-theme="dark"]{
   --g-fill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
   --g-rim:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 35%,rgba(255,255,255,.05) 65%,rgba(255,255,255,.4));
-  --g-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 0 0 .5px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.45);
+  --g-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 -1px 1px rgba(0,0,0,0),0 0 0 .5px rgba(0,0,0,.5),0 0 0 rgba(255,255,255,0),0 8px 24px rgba(0,0,0,.45);
   --g-fill-on:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14));
   --g-rim-on:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.15) 40%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.7));
-  --g-shadow-on:inset 0 1px 2px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.6);
+  --g-shadow-on:inset 0 1px 2px rgba(255,255,255,.4),inset 0 -1px 1px rgba(0,0,0,0),0 0 0 .5px rgba(0,0,0,.5),0 0 24px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.6);
   --g-shine:rgba(255,255,255,.3);
   --g-seg:rgba(255,255,255,.06);
   --g-pill:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1));
@@ -631,10 +631,10 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --g-fill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
   --g-rim:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 35%,rgba(255,255,255,.05) 65%,rgba(255,255,255,.4));
-  --g-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 0 0 .5px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.45);
+  --g-shadow:inset 0 1px 1px rgba(255,255,255,.25),inset 0 -1px 1px rgba(0,0,0,0),0 0 0 .5px rgba(0,0,0,.5),0 0 0 rgba(255,255,255,0),0 8px 24px rgba(0,0,0,.45);
   --g-fill-on:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14));
   --g-rim-on:linear-gradient(135deg,rgba(255,255,255,.8),rgba(255,255,255,.15) 40%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.7));
-  --g-shadow-on:inset 0 1px 2px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.6);
+  --g-shadow-on:inset 0 1px 2px rgba(255,255,255,.4),inset 0 -1px 1px rgba(0,0,0,0),0 0 0 .5px rgba(0,0,0,.5),0 0 24px rgba(255,255,255,.12),0 14px 34px rgba(0,0,0,.6);
   --g-shine:rgba(255,255,255,.3);
   --g-seg:rgba(255,255,255,.06);
   --g-pill:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1));
@@ -644,15 +644,16 @@ dialog{overflow-x:hidden;overscroll-behavior:contain}
   background:var(--g-fill) padding-box!important;
   -webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);
   box-shadow:var(--g-shadow)!important;color:var(--ink)!important;
-  transition:transform .35s cubic-bezier(.25,1.7,.45,1),box-shadow .35s,background .35s}
+  transition:transform .6s cubic-bezier(.22,1.3,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1)}
 .to-top{position:fixed} /* the glass rule above must not pull it out of its corner */
 /* the rim: only the ring itself catches the light (a gradient border under translucent glass would tint the whole button) */
 :is(.car-actions > *, nav.tabs a[aria-current="page"], .to-top, .theme-btn, .top .acct .btn, .seg, .seg button)::before{content:"";position:absolute;inset:-1.5px;
   border-radius:inherit;padding:1.5px;background:var(--g-rim);pointer-events:none;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 nav.tabs a, .seg button{position:relative}
-.seg button:not([aria-pressed="true"]):not(.pressing)::before{display:none}
-nav.tabs a:not([aria-current="page"]):not(.pressing)::before{display:none}
+.seg button:not([aria-pressed="true"]):not(.pressing)::before,nav.tabs a:not([aria-current="page"]):not(.pressing)::before{opacity:0}
+:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button)::before{transition:opacity .45s ease}
+nav.tabs a{transition:transform .6s cubic-bezier(.22,1.3,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1)}
 .car-actions > *{min-height:48px;font-size:16px;font-weight:600}
 .cards.compact .car .car-actions > *{min-height:46px}
 nav.tabs a[aria-current="page"]{font-weight:600}
@@ -660,23 +661,38 @@ nav.tabs a[aria-current="page"]{font-weight:600}
 /* segmented controls (market, currency): a glass track, the chosen option a brighter glass pill */
 .seg{padding:3px;gap:2px;background:linear-gradient(var(--g-seg),var(--g-seg)) padding-box!important;
   box-shadow:inset 0 1px 3px rgba(0,0,0,.08)!important}
-.seg button{min-height:34px;padding:4px 13px;border:1.5px solid transparent;transition:transform .35s cubic-bezier(.25,1.7,.45,1),box-shadow .35s,background .35s}
+.seg button{min-height:34px;padding:4px 13px;border:1.5px solid transparent;transition:transform .6s cubic-bezier(.22,1.3,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1)}
 .seg button[aria-pressed="true"]{background:var(--g-pill) padding-box!important;font-weight:600;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.14)!important}
 /* the main action stays blue, as a glass capsule */
 .tray .btn-primary{border-radius:999px;border:1.5px solid rgba(255,255,255,.45);min-height:42px;padding-inline:18px;font-size:15px;font-weight:600;
   background:linear-gradient(180deg,rgba(70,120,255,.95),rgba(30,85,235,.92));color:#fff;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 8px 22px rgba(30,80,220,.28);
-  transition:transform .35s cubic-bezier(.25,1.7,.45,1),box-shadow .35s}
-/* pressed: the bubble swells and lights up (the class is set by a tiny touch handler, :active alone is unreliable on iOS) */
-.pressing{transform:scale(1.12);z-index:5}
+  transition:transform .6s cubic-bezier(.22,1.3,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1)}
+/* pressed: the bubble swells and lights up (the class is set by a tiny touch handler, :active alone is unreliable on iOS).
+   Gradients cannot be animated, so the lit glass is a layer that fades in; the press is quick, the release a soft spring. */
+:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button)::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 0%,var(--g-shine),transparent 60%),var(--g-fill-on);opacity:0;transition:opacity .5s cubic-bezier(.22,1,.36,1)}
+.pressing{transform:scale(1.12);z-index:5;transition:transform .24s cubic-bezier(.2,.9,.3,1.1),box-shadow .2s ease-out!important}
 .car-actions > .pressing, .to-top.pressing, .theme-btn.pressing{transform:scale(1.2)}
-:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing{
-  background:var(--g-fill-on) padding-box!important;box-shadow:var(--g-shadow-on)!important}
-:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing::before{background:var(--g-rim-on)}
-:is(.car-actions > *, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
-  background:radial-gradient(120% 90% at 50% 0%,var(--g-shine),transparent 60%)}
+:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing{box-shadow:var(--g-shadow-on)!important}
+:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing::after{opacity:1;transition:opacity .16s ease-out}
+:is(.car-actions > *, nav.tabs a, .to-top, .theme-btn, .top .acct .btn, .seg button).pressing::before{opacity:1;transition:opacity .16s ease-out}
 .tray .btn-primary.pressing{transform:scale(1.1);box-shadow:inset 0 1px 2px rgba(255,255,255,.8),0 0 22px rgba(70,120,255,.45),0 14px 30px rgba(30,80,220,.35)}
-@media (prefers-reduced-motion:reduce){.pressing{transform:none!important}}
+/* the chosen tab or option: one glass drop that flows to the new choice (placed by the touch script) */
+.glide{position:relative}
+.glide > .glider{position:absolute;left:0;top:0;z-index:0;pointer-events:none;border-radius:999px;opacity:0;
+  transition:transform .55s cubic-bezier(.22,1.25,.36,1),width .55s cubic-bezier(.22,1.25,.36,1),height .55s cubic-bezier(.22,1.25,.36,1),opacity .3s}
+.glide > .glider.on{opacity:1}
+.glide > .glider.still{transition:opacity .3s}
+.glide > :is(a,button){position:relative;z-index:1}
+nav.tabs.glide > .glider{background:var(--g-fill);box-shadow:var(--g-shadow);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+nav.tabs.glide > .glider::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:var(--g-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.seg.glide > .glider{background:var(--g-pill);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 .5px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.14)}
+/* while the drop is shown, the chosen item itself is clear (its press still lights up) */
+nav.tabs.glide.ready a[aria-current="page"]:not(.pressing),.seg.glide.ready button[aria-pressed="true"]:not(.pressing){background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav.tabs.glide.ready a[aria-current="page"]:not(.pressing)::before,.seg.glide.ready button[aria-pressed="true"]:not(.pressing)::before{opacity:0}
+@media (prefers-reduced-motion:reduce){.pressing{transform:none!important}.glide > .glider{transition:opacity .2s!important}}
 
 /* long press on a link: a small window with the page it leads to */
 @media (hover:none){a,button,.btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}

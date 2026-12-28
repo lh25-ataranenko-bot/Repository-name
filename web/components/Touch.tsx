@@ -7,7 +7,8 @@ const PRESSABLE = "button, .btn, nav.tabs a, .car-actions > *";
 const NOPRESS = ".hint-term, .hint-close";
 const HOLDABLE = "button, a[href], .btn, [role='button']";
 const NOPEEK = ".hint-term, .hint-close, .info-btn, .peek, .peek-menu, [disabled], [aria-disabled='true']";
-const HOLD_MS = 450, MOVE_PX = 10, SWIPE_PX = 90;
+const HOLD_MS = 450, MOVE_PX = 10, SWIPE_PX = 90, MIN_PRESS_MS = 140;
+const GLIDE = "nav.tabs, .seg";
 
 type Peek =
   | { kind: "page"; href: string; title: string }
@@ -39,9 +40,64 @@ export function Touch() {
     n.stack.splice(n.idx + 1); n.stack.push(here); n.idx = n.stack.length - 1;
   }, [pathname]);
 
+  // the chosen tab or option is one glass drop that flows to the next choice, as on iOS
   useEffect(() => {
-    let pressed: Element | null = null, timer = 0, x = 0, y = 0, swallow = false, lastTouch = 0;
-    const release = () => { pressed?.classList.remove("pressing"); pressed = null; clearTimeout(timer); timer = 0; };
+    const place = (box: HTMLElement, instant: boolean, to?: HTMLElement) => {
+      let g = box.querySelector<HTMLElement>(":scope > .glider");
+      if (!g) {
+        g = document.createElement("span"); g.className = "glider still"; g.setAttribute("aria-hidden", "true");
+        box.classList.add("glide"); box.appendChild(g); instant = true;
+      }
+      const on = to ?? [...box.querySelectorAll<HTMLElement>(':scope > [aria-current="page"], :scope > [aria-pressed="true"]')].find((e) => e.offsetWidth > 0);
+      if (!on) { g.classList.remove("on"); box.classList.remove("ready"); return; }
+      if (instant || !g.classList.contains("on")) g.classList.add("still");
+      g.style.width = `${on.offsetWidth}px`; g.style.height = `${on.offsetHeight}px`;
+      g.style.transform = `translate(${on.offsetLeft}px,${on.offsetTop}px)`;
+      g.classList.add("on"); box.classList.add("ready");
+      const glider = g;
+      requestAnimationFrame(() => requestAnimationFrame(() => glider.classList.remove("still")));
+    };
+    const all = (instant: boolean) => document.querySelectorAll<HTMLElement>(GLIDE).forEach((b) => place(b, instant));
+    all(true);
+    const mo = new MutationObserver((list) => {
+      const boxes = new Set<HTMLElement>();
+      let added = false;
+      for (const m of list) {
+        if (m.type === "childList") { added = true; continue; }
+        const box = (m.target as Element).parentElement?.closest<HTMLElement>(GLIDE);
+        if (box) boxes.add(box);
+      }
+      boxes.forEach((b) => place(b, false));
+      // new boxes only: re-placing the others here would cut a drop that is still flowing
+      if (added) document.querySelectorAll<HTMLElement>(GLIDE).forEach((b) => { if (!b.querySelector(":scope > .glider")) { place(b, true); ro.observe(b); } });
+    });
+    // a tab that grows (a badge appears) or a box that is laid out again: the drop follows smoothly
+    const ro = new ResizeObserver((es) => es.forEach((e) => { const b = e.target.closest<HTMLElement>(GLIDE); if (b) place(b, false); }));
+    document.querySelectorAll<HTMLElement>(GLIDE).forEach((b) => { ro.observe(b); b.querySelectorAll(":scope > a, :scope > button").forEach((c) => ro.observe(c)); });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-current", "aria-pressed"] });
+    // a tab flows to where it was tapped at once, without waiting for the next page to load
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.<HTMLElement>("nav.tabs > a");
+      const box = a?.parentElement;
+      if (a && box && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey) place(box, false, a);
+    };
+    addEventListener("click", onClick, true); // capture: the link itself cancels the native click to route on its own
+    const onResize = () => all(true);
+    addEventListener("resize", onResize);
+    document.fonts?.ready.then(() => all(true));
+    return () => { mo.disconnect(); ro.disconnect(); removeEventListener("resize", onResize); removeEventListener("click", onClick, true); };
+  }, []);
+
+  useEffect(() => {
+    let pressed: Element | null = null, timer = 0, x = 0, y = 0, swallow = false, lastTouch = 0, pressedAt = 0;
+    // a quick tap still shows the whole swell (about a seventh of a second) before the glass springs back
+    const release = () => {
+      const el = pressed; pressed = null; clearTimeout(timer); timer = 0;
+      if (!el) return;
+      const left = MIN_PRESS_MS - (performance.now() - pressedAt);
+      if (left <= 0) el.classList.remove("pressing");
+      else window.setTimeout(() => { if (pressed !== el) el.classList.remove("pressing"); }, left);
+    };
     // what holding this element shows
     const target = (t: Element): (() => void) | null => {
       const el = t.closest<HTMLElement>(HOLDABLE);
@@ -69,6 +125,7 @@ export function Touch() {
       pressed = t.closest(PRESSABLE);
       if (pressed?.matches(NOPRESS)) pressed = null;
       pressed?.classList.add("pressing");
+      pressedAt = performance.now();
       x = cx; y = cy;
       const go = target(t);
       if (!go) return;
