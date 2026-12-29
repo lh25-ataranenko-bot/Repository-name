@@ -880,3 +880,31 @@ html{-webkit-tap-highlight-color:transparent}
 .card-link:focus-visible{outline:none}
 .card-link:focus-visible::after{outline:2px solid var(--needle);outline-offset:2px}
 .active-filters .btn-reset{padding:4px 12px;font-size:13px}
+
+/* the home page opens on a full-width picture (our own drawing: a mountain road at dusk with light trails) */
+.hero{position:relative;isolation:isolate;margin-top:-28px;padding:64px 0 56px;color:#f3f6fb}
+.hero::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);
+  background:linear-gradient(90deg,rgba(5,9,18,.62) 0%,rgba(5,9,18,.3) 42%,rgba(5,9,18,0) 70%),url(/hero-road.svg) 38% 78% / cover no-repeat}
+.hero h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.hero .lead{color:#d6deea}
+.hero .home-stats dt,.hero .smart .small.muted,.hero .smart .muted{color:#b8c3d3}
+.hero .home-stats dd{color:#fff}
+.hero .smart > label,.hero .smart .label{color:#e6ecf5}
+.hero .smart a{color:#9dbbff}
+.hero .quick{color:var(--ink)}
+.hero .quick{box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media (max-width:900px){.hero{padding:36px 0 32px}.hero::before{background:linear-gradient(180deg,rgba(5,9,18,.35),rgba(5,9,18,.75)),url(/hero-road.svg) 58% 80% / cover no-repeat}}
+.hero .quick{background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+
+/* VIN box: the full report and the character-by-character table as clear buttons */
+.vin-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.vin-cta .more-link{font-size:15px;padding:9px 16px 9px 18px}
+.vin-sum,.vin-others > summary{display:inline-flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-weight:600;font-size:14.5px;
+  padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);transition:border-color .2s,background .2s}
+.vin-sum::-webkit-details-marker,.vin-others > summary::-webkit-details-marker{display:none}
+.vin-sum::before,.vin-others > summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open] > .vin-sum::before,.vin-others[open] > summary::before{transform:rotate(45deg)}
+.vin-sum:hover,.vin-others > summary:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.vin-others{display:grid;gap:8px}
+.vin-list li:has(+ *), .vin-list li{min-height:52px}
+.notice.ok{border-left-color:#22c55e;background:color-mix(in srgb,#22c55e 12%,var(--surface))}

@@ -13,10 +13,12 @@ export interface Suggestion {
  * Cyrillic, Ukrainian or Russian, with typos or the wrong keyboard layout ("камри", "сфькн", "octvia").
  * Leaving the field with text that clearly names something selects it; an empty field clears the choice.
  */
-export function NameCombo({ id, label, value, placeholder, params, onPick, onClear, filter }: {
+export function NameCombo({ id, label, value, placeholder, params, onPick, onClear, filter, brandsOnly }: {
   id: string; label: string; value: string; placeholder: string;
   params: Record<string, string>; onPick: (s: Suggestion) => void; onClear: () => void;
   filter?: (s: Suggestion) => boolean;
+  /** list makes only: a typed model name («камрі») shows its make */
+  brandsOnly?: boolean;
 }) {
   const [text, setText] = useState(value);
   const [open, setOpen] = useState(false);
@@ -32,7 +34,7 @@ export function NameCombo({ id, label, value, placeholder, params, onPick, onCle
     if (!open) return;
     const q = typed.current ? text : "";
     const t = setTimeout(() => api<Suggestion[]>(`/api/suggest?${new URLSearchParams({ ...params, q, limit: q ? "30" : "300" })}`)
-      .then((h) => { setHits(filter ? h.filter(filter) : h); setActive(0); }).catch(() => setHits([])), q ? 120 : 0);
+      .then((h) => { setHits(brandsOnly ? toBrands(h) : filter ? h.filter(filter) : h); setActive(0); }).catch(() => setHits([])), q ? 120 : 0);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, open, JSON.stringify(params)]);
@@ -82,7 +84,7 @@ export function NameCombo({ id, label, value, placeholder, params, onPick, onCle
                 onMouseDown={(e) => { e.preventDefault(); pick(h); }} onMouseEnter={() => setActive(i)}>
                 <b>{h.type === "brand" ? h.brand : params.brand ? h.model : h.label}</b>
                 <span className="small muted">
-                  {h.type === "brand" ? `марка · моделей: ${h.models}` : [h.alias ? `також ${h.alias}` : "", h.years ?? ""].filter(Boolean).join(" · ")}
+                  {h.type === "brand" ? (h.models != null ? `марка · моделей: ${h.models}` : "марка") : [h.alias ? `також ${h.alias}` : "", h.years ?? ""].filter(Boolean).join(" · ")}
                 </span>
               </li>
             ))}
@@ -92,4 +94,15 @@ export function NameCombo({ id, label, value, placeholder, params, onPick, onCle
       </div>
     </div>
   );
+}
+
+/** makes first, then the makes of the models that matched, each once */
+function toBrands(h: Suggestion[]): Suggestion[] {
+  const seen = new Set<string>(), out: Suggestion[] = [];
+  for (const s of [...h.filter((x) => x.type === "brand"), ...h.filter((x) => x.type !== "brand")]) {
+    if (seen.has(s.brand)) continue;
+    seen.add(s.brand);
+    out.push(s.type === "brand" ? s : { ...s, type: "brand", model: undefined, label: s.brand, models: undefined, alias: undefined, years: undefined });
+  }
+  return out;
 }

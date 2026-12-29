@@ -11,6 +11,10 @@ from typing import Any
 from .scoring import PRESETS
 
 
+WORDS = {"два": 2, "двоє": 2, "три": 3, "троє": 3, "чотири": 4, "четверо": 4, "п'ять": 5, "пятеро": 5, "п'ятеро": 5,
+         "шість": 6, "шестеро": 6, "сім": 7, "семеро": 7, "вісім": 8, "восьмеро": 8, "дев'ять": 9, "дев'ятеро": 9}
+
+
 def parse_query(text: str, usd_rate: float) -> dict[str, Any]:
     q = (text or "").lower().replace("’", "'").replace("ʼ", "'")
     f: dict[str, Any] = {}
@@ -57,13 +61,34 @@ def parse_query(text: str, usd_rate: float) -> dict[str, Any]:
             tags.append(tag)
             break
 
+    # how many people: «8 чоловік», «сім осіб», «7-місний». The catalogue has no seat count, so the number picks
+    # the body that seats that many (8+: a minivan) and says so, rather than promising an exact seat filter.
+    people = None
+    pm = re.search(r"(\d{1,2}|" + "|".join(WORDS) + r")\s*-?\s*(?:чол|люд|ос[іо]б|пасаж|місн|місц|мест|сидін|seat)", q)
+    if pm:
+        w = pm.group(1)
+        people = int(w) if w.isdigit() else WORDS[w]
+    elif re.search(r"семиміс|7\s*-?\s*міс", q):
+        people = 7
+    if people and 2 <= people <= 20:
+        if people >= 8 and "body" not in f:
+            f["body"] = "minivan"
+            tags.append(f"{people} людей: мінівен")
+        elif people >= 6:
+            tags.append(f"{people} людей: мінівен або великий кросовер з третім рядом")
+        else:
+            tags.append(f"{people} людей: підійде звичайний салон")
+
     preset = None
     for pattern, key in [
-        (r"сім'|сімей|діт", "family"), (r"міст|міськ", "city"), (r"трас|далек", "highway"),
+        (r"сім'?[яїюєе]|сімь|сімей|семь|семей|діт|дитин|people|family", "family"), (r"міст|міськ", "city"), (r"трас|далек", "highway"),
         (r"динам|швидк|активн|спорт", "sport"), (r"економ|дешев|мало витрат|мінімальн", "budget"),
     ]:
         if re.search(pattern, q):
             preset = key
             tags.append("пріоритет: " + PRESETS[key]["name"].lower())
             break
+    if preset is None and people and people >= 5:
+        preset = "family"
+        tags.append("пріоритет: " + PRESETS["family"]["name"].lower())
     return {"filters": f, "preset": preset, "tags": tags}

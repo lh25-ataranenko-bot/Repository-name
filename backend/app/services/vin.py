@@ -453,13 +453,20 @@ def parse_nhtsa(r: dict[str, Any]) -> dict[str, Any] | None:
         fuel = "hybrid"
     disp = _num(r.get("DisplacementCC")) or ((_num(r.get("DisplacementL")) or 0) * 1000 or None)
     drive = (r.get("DriveType") or "").upper()
+    hp = _num(r.get("EngineHP")) or ((_num(r.get("EngineKW")) or 0) * 1.36 or None)
+    if not hp and fuel == "electric":  # "Front Motor: 1XM 150kW, Rear Motor: 1YM 80 kW" → the motors together
+        kw = [float(k) for k in re.findall(r"(\d{2,3}(?:\.\d)?)\s*kw", (r.get("OtherEngineInfo") or "").lower())]
+        hp = sum(kw) * 1.36 if kw else None
+    ts = (r.get("TransmissionStyle") or "").lower()
+    trans = "manual" if ts.startswith("manual") else "automatic" if ts else None
     return {
         "make": make, "model": model, "trim": (r.get("Trim") or "").strip() or None,
         "year": int(_num(r.get("ModelYear")) or 0) or None, "displacement": round(disp) if disp else None, "fuel": fuel,
-        "hp": round(_num(r.get("EngineHP"))) if _num(r.get("EngineHP")) else None,
+        "hp": round(hp) if hp else None, "trans": trans, "series": (r.get("Series") or "").strip() or None,
+        "battery": _num(r.get("BatteryKWh")),
         "drive": "AWD" if any(k in drive for k in ("AWD", "4WD", "4X4", "ALL")) else "RWD" if "RWD" in drive or "REAR" in drive
         else "FWD" if "FWD" in drive or "FRONT" in drive else None,
-        "body": (r.get("BodyClass") or "").strip() or None, "cylinders": int(_num(r.get("EngineCylinders")) or 0) or None,
+        "body": _val(r.get("BodyClass") or "", "body"), "cylinders": int(_num(r.get("EngineCylinders")) or 0) or None,
         "plant": ", ".join(x for x in (r.get("PlantCity"), r.get("PlantCountry")) if x) or None,
         "error": (r.get("ErrorText") or "").strip() or None,
         "details": details(r),
@@ -478,12 +485,18 @@ def brand_of(make: str, brands: list[str]) -> str | None:
     return None
 
 
+TRIM_WORDS = {"xdrive", "sdrive", "4matic", "quattro", "4motion", "awd", "fwd", "rwd", "4wd", "hybrid", "phev", "turbo", "gti", "amg", "rs"}
+
+
 def match(cars: list[dict[str, Any]], *, brand: str, model: str | None, year: int | None, generation: str | None = None,
           displacement: int | None = None, fuel: str | None = None, hp: int | None = None, drive: str | None = None,
           north_american: bool = False, exact_model: bool = False, years_hint: list[int | None] | None = None,
-          body: str | None = None, limit: int = 8) -> list[tuple[int, dict[str, Any]]]:
+          body: str | None = None, trim: str | None = None, trans: str | None = None, battery: float | None = None,
+          limit: int = 8) -> list[tuple[int, dict[str, Any]]]:
     """Catalogue modifications that fit the decoded VIN, best first, with a 0–100 score."""
     nm = _norm(model or "")
+    # the trim names the version: «450e Luxury/Premium» → 450e, «320i xDrive» → 320i, xdrive; words like Luxury say nothing
+    tokens = {t for t in re.findall(r"[a-z0-9.]+", (trim or "").lower()) if re.search(r"\d", t) or t in TRIM_WORDS}
     out: list[tuple[int, dict[str, Any]]] = []
     for c in cars:
         if c["brand"] != brand:
@@ -524,7 +537,14 @@ def match(cars: list[dict[str, Any]], *, brand: str, model: str | None, year: in
         if hp and c.get("hp"):
             s += 6 if abs(c["hp"] - hp) <= max(10, hp * 0.08) else 0
         if drive and c.get("drive"):
-            s += 4 if c["drive"] == drive else -2
+            s += 6 if c["drive"] == drive else -10  # the VIN's drive is reliable: a front-drive version is not this car
+        if tokens:
+            name = set(re.findall(r"[a-z0-9.]+", (c.get("name") or "").lower()))
+            s += min(24, 14 * len(tokens & name))
+        if trans and c.get("trans_type"):
+            s += 3 if (c["trans_type"] == "manual") == (trans == "manual") else -8
+        if battery and c.get("battery"):
+            s += 8 if abs(c["battery"] - battery) <= 3 else -4
         if c.get("market"):
             s += 6 if (c["market"] in ("us", "both")) == north_american else 0
         out.append((max(0, min(100, s)), c))
@@ -616,24 +636,29 @@ def parts(v: str, d: dict[str, Any]) -> list[dict[str, str]]:
 
 # NHTSA vPIC fields worth showing, in groups: (field, label, kind). Values come in English; common ones are translated.
 DETAIL_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
-    ("Загальне", [("Manufacturer", "Виробник", ""), ("Series", "Серія", ""), ("Trim", "Комплектація", ""), ("Trim2", "Комплектація (2)", ""),
+    ("Загальне", [("Manufacturer", "Виробник", ""), ("Series", "Серія", ""), ("Series2", "Серія (2)", ""), ("Trim", "Комплектація", ""), ("Trim2", "Комплектація (2)", ""),
                   ("VehicleType", "Тип", "type"), ("BodyClass", "Кузов", "body"), ("Doors", "Дверей", ""), ("Seats", "Місць", ""),
-                  ("SeatRows", "Рядів сидінь", ""), ("SteeringLocation", "Кермо", "steer"), ("GVWR", "Повна маса", "gvwr")]),
+                  ("SeatRows", "Рядів сидінь", ""), ("SteeringLocation", "Кермо", "steer"), ("GVWR", "Повна маса", "gvwr"), ("GVWR_to", "Повна маса (до)", "gvwr"),
+                  ("CabType", "Кабіна", ""), ("BedType", "Кузов пікапа", ""), ("BedLengthIN", "Довжина кузова пікапа", "in"),
+                  ("Axles", "Осей", ""), ("Wheels", "Коліс", ""), ("TopSpeedMPH", "Макс. швидкість", "mph")]),
     ("Розміри й маса", [("CurbWeightLB", "Споряджена маса", "lb"), ("WheelBaseShort", "Колісна база", "in"), ("TrackWidth", "Колія", "in"),
                         ("WheelSizeFront", "Колеса спереду", "wheel"), ("WheelSizeRear", "Колеса ззаду", "wheel")]),
     ("Двигун і батарея", [("EngineModel", "Модель двигуна", ""), ("EngineConfiguration", "Компонування", "cfg"), ("EngineCylinders", "Циліндрів", ""),
                           ("DisplacementL", "Об’єм", "litre"), ("EngineHP", "Потужність", "hp"), ("EngineKW", "Потужність, кВт", ""),
-                          ("Turbo", "Турбонаддув", "yn"), ("FuelInjectionType", "Упорскування", ""), ("ValveTrainDesign", "ГРМ", ""),
+                          ("EngineManufacturer", "Виробник двигуна", "title"), ("Turbo", "Турбонаддув", "yn"), ("EngineCycles", "Тактів", ""), ("CoolingType", "Охолодження", "cool"), ("FuelInjectionType", "Упорскування", ""), ("ValveTrainDesign", "ГРМ", ""),
                           ("FuelTypePrimary", "Паливо", "fuel"), ("FuelTypeSecondary", "Друге паливо", "fuel"),
-                          ("ElectrificationLevel", "Електрифікація", "elec"), ("BatteryKWh", "Батарея", "kwh"), ("BatteryType", "Тип батареї", ""),
+                          ("ElectrificationLevel", "Електрифікація", "elec"), ("EVDriveUnit", "Електромотори", "motor"), ("BatteryKWh", "Батарея", "kwh"), ("BatteryType", "Тип батареї", ""),
                           ("ChargerLevel", "Зарядка", ""), ("ChargerPowerKW", "Потужність зарядки, кВт", ""), ("OtherEngineInfo", "Інше про двигун", "")]),
     ("Трансмісія", [("TransmissionStyle", "Коробка", "trans"), ("TransmissionSpeeds", "Передач", ""), ("DriveType", "Привід", "drive")]),
+    ("Гальма", [("BrakeSystemType", "Гальмівна система", "brake"), ("BrakeSystemDesc", "Опис гальм", "")]),
     ("Пасивна безпека", [("AirBagLocFront", "Фронтальні подушки", "rows"), ("AirBagLocSide", "Бічні подушки", "rows"),
                          ("AirBagLocCurtain", "Шторки", "rows"), ("AirBagLocKnee", "Колінні подушки", "rows"),
                          ("AirBagLocSeatCushion", "Подушки в сидіннях", "rows"), ("SeatBeltsAll", "Ремені", "belt"),
                          ("Pretensioner", "Переднатягувачі", "yn"), ("OtherRestraintSystemInfo", "Інше", "")]),
     ("Активна безпека", [("ABS", "ABS", "opt"), ("ESC", "Система стабілізації (ESC)", "opt"), ("TractionControl", "Антибуксувальна", "opt"),
-                         ("TPMS", "Датчики тиску в шинах", "tpms"), ("EDR", "Реєстратор подій (EDR)", "opt")]),
+                         ("TPMS", "Датчики тиску в шинах", "tpms"), ("EDR", "Реєстратор подій (EDR)", "opt"),
+                         ("CAN_AACN", "Автовиклик допомоги після аварії", "opt"), ("AutoReverseSystem", "Захист від затискання вікнами", "opt"),
+                         ("SAEAutomationLevel", "Рівень автоматизації (SAE)", ""), ("ActiveSafetySysNote", "Примітка про системи безпеки", "")]),
     ("Асистенти водія", [("ForwardCollisionWarning", "Попередження про зіткнення", "opt"), ("CIB", "Автоматичне гальмування", "opt"),
                          ("PedestrianAutomaticEmergencyBraking", "Гальмування перед пішоходом", "opt"), ("DynamicBrakeSupport", "Підсилення гальмування", "opt"),
                          ("LaneDepartureWarning", "Попередження про виїзд зі смуги", "opt"), ("LaneKeepSystem", "Утримання в смузі", "opt"),
@@ -642,8 +667,9 @@ DETAIL_GROUPS: list[tuple[str, list[tuple[str, str, str]]]] = [
                          ("RearCrossTrafficAlert", "Попередження при виїзді заднім ходом", "opt"), ("RearAutomaticEmergencyBraking", "Автогальмування заднім ходом", "opt"),
                          ("RearVisibilitySystem", "Камера заднього виду", "opt"), ("ParkAssist", "Паркувальний асистент", "opt"),
                          ("AdaptiveDrivingBeam", "Адаптивне дальнє світло", "opt"), ("SemiautomaticHeadlampBeamSwitching", "Автоперемикання дальнього", "opt"),
-                         ("DaytimeRunningLight", "Денні ходові вогні", "opt"), ("KeylessIgnition", "Безключовий запуск", "opt"),
+                         ("DaytimeRunningLight", "Денні ходові вогні", "opt"), ("LowerBeamHeadlampLightSource", "Ближнє світло", "lamp"), ("KeylessIgnition", "Безключовий запуск", "opt"),
                          ("AutomaticPedestrianAlertingSound", "Звук для пішоходів (електро)", "opt")]),
+    ("Мультимедіа", [("EntertainmentSystem", "Аудіосистема", "")]),
     ("Завод", [("PlantCompanyName", "Компанія", ""), ("PlantCity", "Місто", "title"), ("PlantState", "Штат / регіон", "title"),
                ("PlantCountry", "Країна", "country")]),
 ]
@@ -652,6 +678,7 @@ VAL = {
     "type": {"passenger car": "легковий", "multipurpose passenger vehicle (mpv)": "позашляховик / кросовер / мінівен", "truck": "вантажний (пікап)",
              "bus": "автобус", "motorcycle": "мотоцикл", "incomplete vehicle": "шасі (некомплектний)"},
     "body": {"sedan/saloon": "седан", "hatchback/liftback/notchback": "хетчбек / ліфтбек", "sport utility vehicle (suv)/multi-purpose vehicle (mpv)": "позашляховик / кросовер",
+             "sport utility vehicle [suv]/multipurpose vehicle [mpv]": "позашляховик / кросовер",
              "crossover utility vehicle (cuv)": "кросовер", "coupe": "купе", "convertible/cabriolet": "кабріолет", "wagon": "універсал",
              "minivan": "мінівен", "pickup": "пікап", "van": "фургон", "cargo van": "вантажний фургон"},
     "steer": {"left-hand drive (lhd)": "ліве", "right-hand drive (rhd)": "праве"},
@@ -668,6 +695,10 @@ VAL = {
     "cfg": {"in-line": "рядний", "v-shaped": "V-подібний", "horizontally opposed (boxer)": "опозитний (боксер)", "w-shaped": "W-подібний", "rotary": "роторний"},
     "tpms": {"direct": "прямий (датчики в колесах)", "indirect": "непрямий (через ABS)"},
     "belt": {"manual": "звичайні", "automatic": "автоматичні"},
+    "cool": {"water": "рідинне", "air": "повітряне"},
+    "motor": {"single motor": "один", "dual motor": "два (передній і задній)", "triple motor": "три", "quad motor": "чотири"},
+    "lamp": {"led": "світлодіодне (LED)", "halogen": "галогенне", "hid": "ксенон (HID)", "halogen, led": "галогенне / LED", "led, halogen": "LED / галогенне"},
+    "brake": {"hydraulic": "гідравлічна", "air": "пневматична", "electric": "електрична"},
 }
 ROWS_UA = [("1st and 2nd Rows", "1-й і 2-й ряди"), ("All Rows", "усі ряди"), ("1st Row", "1-й ряд"), ("2nd Row", "2-й ряд"), ("3rd Row", "3-й ряд"),
            ("Driver and Passenger", "водій і пасажир"), ("Driver Seat Only", "лише водій"), ("Passenger Seat Only", "лише пасажир")]
@@ -694,6 +725,8 @@ def _val(raw: str, kind: str) -> str | None:
         return f"{round(n * 0.4536):,} кг".replace(",", " ")
     if kind == "in" and n:
         return f"{round(n * 25.4):,} мм".replace(",", " ")
+    if kind == "mph" and n:
+        return f"{round(n * 1.609)} км/год"
     if kind == "wheel" and n:
         return f"R{n:g}"
     if kind == "litre" and n:

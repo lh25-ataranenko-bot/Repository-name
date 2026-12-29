@@ -12,7 +12,7 @@ const loadFacets = () => (cached ??= api<Facets>("/api/catalog/facets").catch((e
 
 /**
  * Brand → model → production years from–to. Brand and model can be picked from the full list (▾) or typed
- * in any spelling ("тойота", "камри", "octvia"); a model chosen without a brand also sets the brand.
+ * in any spelling ("тойота", "камри", "octvia"). The brand box lists only makes; a model chosen without a brand also sets the brand.
  */
 export function ModelYearFields({ value, onChange, idPrefix }: { value: ModelYear; onChange: (v: ModelYear) => void; idPrefix: string }) {
   const [facets, setFacets] = useState<Facets | null>(null);
@@ -23,8 +23,8 @@ export function ModelYearFields({ value, onChange, idPrefix }: { value: ModelYea
   return (
     <>
       <NameCombo id={`${idPrefix}-brand`} label="Марка" value={value.brand} placeholder="Усі марки, напр. Тойота"
-        params={{}} onClear={() => onChange({ ...value, brand: "", model: "" })}
-        onPick={(s) => onChange({ ...value, brand: s.brand, model: s.type === "model" ? s.model ?? "" : "" })} />
+        params={{}} brandsOnly onClear={() => onChange({ ...value, brand: "", model: "" })}
+        onPick={(s) => onChange({ ...value, brand: s.brand, model: value.brand === s.brand ? value.model : "" })} />
       <NameCombo id={`${idPrefix}-model`} label="Модель" value={value.model}
         placeholder={value.brand ? `Усі моделі ${value.brand}` : "Усі моделі, напр. Камрі"}
         params={value.brand ? { brand: value.brand } : {}} filter={(s) => s.type === "model"}

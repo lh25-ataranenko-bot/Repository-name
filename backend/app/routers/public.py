@@ -802,6 +802,8 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
     spec = {"displacement": engine.get("cc"), "fuel": engine.get("fuel"), "hp": engine.get("hp"), "drive": vds.get("drive")}
     if online:
         spec = {k: online.get(k) or spec.get(k) for k in ("displacement", "fuel", "hp", "drive")}
+        spec |= {"trim": " ".join(x for x in (online.get("trim"), online.get("series")) if x) or None,
+                 "trans": online.get("trans"), "battery": online.get("battery")}
     body = vds.get("body")
     hint = next((x["years"] for x in vds.get("models", []) if x["model"] == m), None)
     # several models share the code (VW 1K = Golf or Jetta): those the catalogue has, market of the VIN first
@@ -819,7 +821,8 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
             found += vin.match(cars, brand=b, model=x["model"], year=y, generation=x["generation"], north_american=d["north_american"],
                                exact_model=True, years_hint=x["years"], body=body, **spec)
         found.sort(key=lambda t: (-t[0], -(t[1].get("year_ref") or 0)))
-        out["decoded"] = {"brand": b, "model": None, "year": y, "generation": None, **spec, "trim": None, "body": body}
+        out["decoded"] = {"brand": b, "model": None, "year": y, "generation": None, **{k: spec.get(k) for k in ("displacement", "fuel", "hp", "drive")},
+                          "trim": None, "body": body}
         out["choose_model"] = out["model_options"]
         out["candidates"] = [_brief(c, s) for s, c in found[:8]]
         return out
@@ -831,7 +834,7 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
                           years_hint=hint, body=body, **spec)
     if not found and m and not model:
         m = None  # the decoder's model name is not in the catalogue: let the user choose
-    out["decoded"] = {"brand": b, "model": m, "year": y, "generation": gen, **spec,
+    out["decoded"] = {"brand": b, "model": m, "year": y, "generation": gen, **{k: spec.get(k) for k in ("displacement", "fuel", "hp", "drive")},
                       "trim": online.get("trim") if online else None, "body": (online or {}).get("body") or body}
     if not m:
         out["choose_model"] = vin.models_for(cars, b, y)

@@ -143,3 +143,16 @@ def test_mileage_drives_service_and_repairs():
 def test_typed_figures_are_taken_as_they_are():
     r = tco(CAR, env(), Overrides(repair=500, maint=300, dep_pct=8), age=12)
     assert r.R == 500 * 5 and r.M == 300 * 5 and abs(r.S - 20000 * 0.92 ** 5) < 1e-6
+
+
+def test_parse_family_spellings_and_people():
+    from app.services.query_parser import parse_query
+    for t in ("сімя", "сімья", "семья", "для сім'ї", "сім’я з дітьми"):
+        assert parse_query(t, 41.6)["preset"] == "family", t
+    r = parse_query("бензин, сімя 8 чоловік", 41.6)
+    assert r["filters"] == {"fuel": "petrol", "body": "minivan"} and "8 людей: мінівен" in r["tags"]
+    assert "max_price" not in r["filters"]  # the 8 is people, not money
+    r = parse_query("сім осіб", 41.6)
+    assert r["preset"] == "family" and "body" not in r["filters"] and any("7 людей" in t for t in r["tags"])
+    assert parse_query("вісім пасажирів", 41.6)["filters"]["body"] == "minivan"
+    assert parse_query("седан, 8 місць", 41.6)["filters"]["body"] == "sedan"  # the body asked for wins

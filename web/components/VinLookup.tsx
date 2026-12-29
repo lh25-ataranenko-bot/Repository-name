@@ -26,6 +26,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   const [res, setRes] = useState<VinResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [picked, setPicked] = useState<VinCandidate | null>(null); // the sure match, already taken
 
   const look = async (extra: Record<string, string> = {}) => {
     const v = raw.replace(/[\s-]/g, "").toUpperCase();
@@ -37,7 +38,8 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       setRes(r);
       onResult?.(r);
       const best = r.best && r.candidates.find((c) => c.slug === r.best);
-      if (autoPick && best && !exclude.includes(best.slug)) { onPick(best, r); setRes({ ...r, candidates: [] }); setRaw(""); }
+      setPicked(null);
+      if (autoPick && best && !exclude.includes(best.slug)) { onPick(best, r); setPicked(best); setRes({ ...r, candidates: [] }); setRaw(""); }
     } catch (e) {
       setErr((e as Error).message);
       onResult?.(null);
@@ -76,7 +78,8 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
             <span className="muted"> · {SOURCE[res.source] ?? "розшифровано з VIN"}</span>
           </p>
           {!full && <VinDetails res={res} />}
-          {!full && <p className="small"><Link href={`/vin?v=${res.vin}`}>Повний звіт за цим VIN →</Link> <span className="muted">комплектація, відкличні кампанії, скарги, краш-тести</span></p>}
+          {!full && <div className="vin-cta"><Link className="more-link" href={`/vin?v=${res.vin}`}>Повний звіт за цим VIN <span aria-hidden="true">→</span></Link>
+            <span className="small muted">комплектація, відкличні кампанії, скарги, краш-тести</span></div>}
           {res.notes.length > 0 && <p className="small muted">{res.notes.join(" ")}</p>}
           {res.choose_brand.length > 0 && (
             <div className="field"><label htmlFor={id + "-b"}>Цей код використовують кілька марок — оберіть</label>
@@ -98,12 +101,17 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
               <select id={id + "-m"} defaultValue="" onChange={(e) => e.target.value && look({ model: e.target.value, ...(d?.brand ? { brand: d.brand } : {}) })}>
                 <option value="">Модель…</option>{res.choose_model.map((m) => <option key={m}>{m}</option>)}</select></div>
           )}
-          {d && !res.choose_model.length && !res.candidates.length && <p className="small muted">У каталозі немає модифікацій, що підходять під цей VIN.</p>}
+          {picked && <p className="notice ok small">✓ Точний збіг за VIN: <b>{picked.brand} {picked.model} {picked.generation} · {picked.name}</b> — уже {actionLabel.replace(/^\+\s*/, "").toLowerCase().startsWith("до порівняння") ? "в порівнянні" : "обрано"}.</p>}
+          {d && !picked && !res.choose_model.length && !res.candidates.length && <p className="small muted">У каталозі немає модифікацій, що підходять під цей VIN.</p>}
           {res.candidates.length > 0 && (
             <>
-              <p className="small muted">{res.best ? "Найімовірніша модифікація — перша. " : "Кілька версій підходять однаково — оберіть свою за двигуном і коробкою. "}</p>
+              {res.best
+                ? <p className="small"><b>Ваша версія за VIN</b> <span className="muted">· дані NHTSA про комплектацію, привід і двигун збіглися з однією модифікацією каталогу</span></p>
+                : <div className="notice info small">Один VIN — це одне конкретне авто. Але {res.north_american ? "у цьому VIN" : "у європейських VIN"} виробник
+                  не завжди записує двигун і комплектацію{res.north_american ? "" : " (на їхньому місці часто стоїть «ZZZ»)"}, тож
+                  з самого номера не видно, яка саме це версія. Звірте об’єм і потужність двигуна з техпаспортом і оберіть свою.</div>}
               <ul className="vin-list">
-                {res.candidates.map((c) => (
+                {(res.best ? res.candidates.filter((c) => c.slug === res.best) : res.candidates).map((c) => (
                   <li key={c.slug}>
                     <span><Link href={`/cars/${c.slug}`}><b>{c.brand} {c.model} {c.generation}</b> · {c.name}</Link>
                       <span className="small muted"> · {span(c.year_from, c.year_to)}{c.price != null ? ` · ${usd(c.price)}` : ""}{c.slug === res.best ? " · збіг за VIN" : ""}</span></span>
@@ -112,6 +120,21 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
                   </li>
                 ))}
               </ul>
+              {res.best && res.candidates.length > 1 && (
+                <details className="vin-others">
+                  <summary className="small">Інші версії {d?.brand} {d?.model} ({res.candidates.length - 1})</summary>
+                  <ul className="vin-list">
+                    {res.candidates.filter((c) => c.slug !== res.best).map((c) => (
+                      <li key={c.slug}>
+                        <span><Link href={`/cars/${c.slug}`}><b>{c.brand} {c.model} {c.generation}</b> · {c.name}</Link>
+                          <span className="small muted"> · {span(c.year_from, c.year_to)}</span></span>
+                        <button type="button" className="btn-sm" disabled={exclude.includes(c.slug)} onClick={() => onPick(c, res)}>
+                          {exclude.includes(c.slug) ? "Уже обрано" : actionLabel}</button>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </>
           )}
         </div>
@@ -129,7 +152,7 @@ function VinDetails({ res }: { res: VinResult }) {
   const v = res.vin;
   return (
     <details className="vin-details">
-      <summary className="small">Що каже VIN, символ за символом</summary>
+      <summary className="vin-sum">Що каже VIN, символ за символом</summary>
       <table className="small">
         <tbody>
           <tr><td className="mono">1–3 · {v.slice(0, 3)}</td><td>Виробник: {res.brands.join(" / ") || "невідомий"}{res.country ? `, ${res.country}` : ""}</td></tr>

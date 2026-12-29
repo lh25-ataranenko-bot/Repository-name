@@ -170,3 +170,28 @@ def test_auction_estimate(client):
     high_bid = client.post("/api/auction", json={**base, "bid": 900000 / 10}).json()
     assert high_bid["verdict"]["tone"] == "bad" and high_bid["current"]["total"] > 90000
     assert client.post("/api/auction", json={**base, "lot": "12 34"}).status_code == 422
+
+
+def test_match_uses_trim_and_drive():
+    from app.services import vin
+    cars = [
+        {"slug": "a", "brand": "Lexus", "model": "RZ", "name": "450e AWD 71 кВт·год", "year_from": 2022, "year_to": None, "drive": "AWD", "fuel": "electric"},
+        {"slug": "b", "brand": "Lexus", "model": "RZ", "name": "Base 65,1 кВт·год", "year_from": 2023, "year_to": None, "drive": "AWD", "fuel": "electric"},
+        {"slug": "c", "brand": "Lexus", "model": "RZ", "name": "300e FWD 71,4 кВт·год", "year_from": 2023, "year_to": None, "drive": "FWD", "fuel": "electric"},
+    ]
+    found = vin.match(cars, brand="Lexus", model="RZ", year=2023, drive="AWD", fuel="electric", trim="450e Luxury/Premium 15 Series")
+    assert [c["slug"] for _, c in found][0] == "a"
+    assert found[0][0] - found[1][0] >= 6  # clear enough to be the sure match
+    assert found[-1][1]["slug"] == "c"  # front drive is not this car
+
+
+def test_nhtsa_extra_fields():
+    from app.services import vin
+    r = {"Make": "LEXUS", "Model": "RZ", "ModelYear": "2023", "FuelTypePrimary": "Electric", "DriveType": "4WD/4-Wheel Drive/4x4",
+         "OtherEngineInfo": "Front Motor: 1XM 150kW, Rear Motor: 1YM 80 kW", "EVDriveUnit": "Dual Motor", "LowerBeamHeadlampLightSource": "LED",
+         "CAN_AACN": "Standard", "BodyClass": "Sport Utility Vehicle [SUV]/Multipurpose Vehicle [MPV]", "Trim": "450e Luxury/Premium"}
+    p = vin.parse_nhtsa(r)
+    assert p["hp"] == 313 and p["drive"] == "AWD" and p["body"] == "позашляховик / кросовер"
+    rows = {x["label"]: x["value"] for g in p["details"] for x in g["rows"]}
+    assert rows["Електромотори"].startswith("два") and rows["Ближнє світло"].startswith("світлодіодне")
+    assert rows["Автовиклик допомоги після аварії"] == "стандарт"
