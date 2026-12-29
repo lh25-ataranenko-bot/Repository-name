@@ -339,16 +339,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rank-item .pos{font-family:var(--f-display);font-size:24px;font-weight:800;color:var(--muted)}
 .rank-item.top1{border-color:var(--needle);box-shadow:0 0 0 1px var(--needle),0 12px 32px color-mix(in srgb,var(--needle) 16%,transparent)}
 .rank-item.top1 .pos{color:var(--needle)}
-.rank-item.top3{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 32px color-mix(in srgb,var(--accent) 16%,transparent)}
-.rank-item.top3 .pos{color:var(--accent)}
-.rank-item.top10{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 8px 22px color-mix(in srgb,var(--accent) 8%,transparent)}
-.rank-item.top10 .pos{color:color-mix(in srgb,var(--accent) 70%,var(--muted))}
-/* the heading over the best pick */
-.rank-tier{display:flex;align-items:center;gap:12px;margin:10px 0 -2px;font-size:13px;font-weight:700}
+.rank-item.top3,.rank-item.top10{--medal:#a9b4c2}
+.rank-item.top10{--medal:#c27c3e}
+.rank-item.top3,.rank-item.top10{border-color:var(--medal);box-shadow:0 0 0 1px var(--medal),0 12px 32px color-mix(in srgb,var(--medal) 16%,transparent)}
+.rank-item.top3 .pos,.rank-item.top10 .pos{color:var(--medal)}
+/* the tier headings, centred between two lines: best pick, top three, top ten */
+.rank-tier{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 -2px;font-size:13px;font-weight:700}
 .rank-tier:first-child{margin-top:0}
-.rank-tier::after{content:"";flex:1;height:1px;background:var(--line)}
-.rank-tier span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.rank-tier.gold span{border-color:var(--needle);color:var(--ink);background:color-mix(in srgb,var(--needle) 18%,var(--surface))}
+.rank-tier::before,.rank-tier::after{content:"";flex:1;height:1px;background:var(--line)}
+.rank-tier span{padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.rank-tier.gold span{border-color:var(--needle);background:color-mix(in srgb,var(--needle) 18%,var(--surface))}
+.rank-tier.silver span{border-color:#a9b4c2;background:color-mix(in srgb,#a9b4c2 18%,var(--surface))}
+.rank-tier.bronze span{border-color:#c27c3e;background:color-mix(in srgb,#c27c3e 18%,var(--surface))}
+.rank-tier.gold::before,.rank-tier.gold::after{background:linear-gradient(90deg,transparent,var(--needle))}
+.rank-tier.gold::after,.rank-tier.silver::after,.rank-tier.bronze::after{transform:scaleX(-1)}
+.rank-tier.silver::before,.rank-tier.silver::after{background:linear-gradient(90deg,transparent,#a9b4c2)}
+.rank-tier.bronze::before,.rank-tier.bronze::after{background:linear-gradient(90deg,transparent,#c27c3e)}
 .score-dial{text-align:center}
 .score-dial svg{width:84px;height:56px;display:block;margin:0 auto}
 .score-dial .arc{fill:none;stroke:var(--surface-2);stroke-width:8;stroke-linecap:round}
@@ -430,9 +436,13 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 }
 .picker{position:relative;min-width:260px;max-width:100%}
 .field .picker{min-width:0}
-.picker-list{position:absolute;z-index:15;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:320px;overflow-y:auto}
-.picker-list li{display:grid;gap:1px;padding:7px 10px;border-radius:6px;cursor:pointer;font-size:14px}
-.picker-list li.on{background:var(--accent-soft)}
+.picker-list{position:absolute;z-index:15;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 18px 48px rgba(0,0,0,.28);max-height:360px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.picker-list li{color:var(--ink);text-align:left;display:grid;gap:2px;padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px;border-left:3px solid transparent;transition:background .12s}
+.picker-list li + li{margin-top:2px}
+.picker-list li b{font-weight:650}
+.picker-list li .small{font-size:12.5px}
+.picker-list li.on{background:var(--accent-soft);border-left-color:var(--accent)}
 .combo-caret{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:14px;line-height:1;padding:6px 8px;min-height:0;color:var(--muted);cursor:pointer}
 .combo-clear{position:absolute;right:30px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;line-height:1;padding:4px 8px;min-height:0;color:var(--muted);cursor:pointer}
 .picker input[role=combobox]{padding-right:56px}
@@ -926,3 +936,23 @@ details[open] > .vin-sum::before,.vin-others[open] > summary::before{transform:r
 .vin-others{display:grid;gap:8px}
 .vin-list li:has(+ *), .vin-list li{min-height:52px}
 .notice.ok{border-left-color:#22c55e;background:color-mix(in srgb,#22c55e 12%,var(--surface))}
+
+/* VIN: wipe the field in one click, keep a VIN for later */
+.vin-input{position:relative}
+.vin-input input{padding-right:40px}
+.vin-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:50%;
+  background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.vin-clear:hover{background:var(--surface-2);color:var(--ink)}
+.btn-save{display:inline-flex;align-items:center;gap:8px}
+.btn-save svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.btn-save.on{border-color:var(--needle);color:var(--ink);background:color-mix(in srgb,var(--needle) 14%,var(--surface))}
+.btn-save.on svg{fill:var(--needle);stroke:var(--needle)}
+.vin-saved{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.vin-chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--surface);overflow:hidden}
+.vin-chip button{border:0;background:none;min-height:0;padding:5px 4px 5px 12px;font-size:13px;color:var(--ink);cursor:pointer}
+.vin-chip button .mono{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.vin-chip button.x{padding:5px 10px 5px 6px;font-size:16px;line-height:1;color:var(--muted)}
+.vin-chip:hover{border-color:var(--accent)}
+.vin-chip button.x:hover{color:#e5484d}
+/* an open search list in the table header stays above the sticky rows below it */
+thead th:focus-within{z-index:6}

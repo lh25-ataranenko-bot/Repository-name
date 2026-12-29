@@ -9,6 +9,10 @@ import type { VinCandidate, VinDescriptor, VinResult } from "@/lib/types";
 
 const SOURCE: Record<string, string> = { nhtsa: "дані NHTSA (США)", vin_tables: "розшифровано з VIN за таблицями виробника", vin: "розшифровано з VIN" };
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
+/** VINs the user chose to keep, in this browser: one click looks them up again */
+const SAVED = "autowise.vins";
+type SavedVin = { vin: string; title: string };
+const readSaved = (): SavedVin[] => { try { return JSON.parse(localStorage.getItem(SAVED) || "[]"); } catch { return []; } };
 export const looksLikeVin = (s: string) => VIN_RE.test(s.replace(/[\s-]/g, "").toUpperCase());
 
 /** Type a VIN: the car is decoded and matched to catalogue modifications; pick one (or take the sure match at once). */
@@ -27,9 +31,13 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [picked, setPicked] = useState<VinCandidate | null>(null); // the sure match, already taken
+  const [saved, setSaved] = useState<SavedVin[]>([]);
+  useEffect(() => setSaved(readSaved()), []);
+  const keep = (list: SavedVin[]) => { setSaved(list); localStorage.setItem(SAVED, JSON.stringify(list)); };
+  const clear = () => { setRaw(""); setRes(null); setErr(null); setPicked(null); onResult?.(null); };
 
-  const look = async (extra: Record<string, string> = {}) => {
-    const v = raw.replace(/[\s-]/g, "").toUpperCase();
+  const look = async (extra: Record<string, string> = {}, given?: string) => {
+    const v = (given ?? raw).replace(/[\s-]/g, "").toUpperCase();
     if (!v) return;
     setBusy(true); setErr(null);
     try {
@@ -39,7 +47,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       onResult?.(r);
       const best = r.best && r.candidates.find((c) => c.slug === r.best);
       setPicked(null);
-      if (autoPick && best && !exclude.includes(best.slug)) { onPick(best, r); setPicked(best); setRes({ ...r, candidates: [] }); setRaw(""); }
+      if (autoPick && best && !exclude.includes(best.slug)) { onPick(best, r); setPicked(best); setRes({ ...r, candidates: [] }); }
     } catch (e) {
       setErr((e as Error).message);
       onResult?.(null);
@@ -48,6 +56,14 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
     }
   };
   const d = res?.decoded;
+  const shownVin = res?.vin ?? "";
+  const isSaved = !!shownVin && saved.some((x) => x.vin === shownVin);
+  const toggleSave = () => {
+    if (!res?.valid) return;
+    if (isSaved) return keep(saved.filter((x) => x.vin !== shownVin));
+    const title = d ? `${d.brand}${d.model ? ` ${d.model}` : ""}${d.year ? `, ${d.year}` : ""}` : res.brands.join(" / ") || "Авто";
+    keep([{ vin: shownVin, title }, ...saved.filter((x) => x.vin !== shownVin)].slice(0, 12));
+  };
   // a VIN handed in (from the address) is looked up once, as soon as it is in the field
   const ran = useRef<string | null>(null);
   useEffect(() => {
@@ -59,11 +75,32 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       <form className="row" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); look(); }}>
         <div className="field" style={{ flex: "1 1 240px" }}>
           <label htmlFor={id}>{label}</label>
-          <input id={id} value={raw} maxLength={20} autoComplete="off" spellCheck={false} placeholder="17 символів, напр. WVWZZZ1KZ6W000001"
-            style={{ fontFamily: "var(--f-mono)", textTransform: "uppercase" }} onChange={(e) => setRaw(e.target.value)} />
+          <div className="vin-input">
+            <input id={id} value={raw} maxLength={20} autoComplete="off" spellCheck={false} placeholder="17 символів, напр. WVWZZZ1KZ6W000001"
+              style={{ fontFamily: "var(--f-mono)", textTransform: "uppercase" }} onChange={(e) => setRaw(e.target.value)} />
+            {raw && <button type="button" className="vin-clear" onClick={clear} aria-label="Стерти VIN" title="Стерти VIN">×</button>}
+          </div>
         </div>
         <button type="submit" className="btn-primary" disabled={busy || !raw.trim()}>{busy ? "Визначаю…" : "Визначити авто"}</button>
+        {res?.valid && (
+          <button type="button" className={`btn-save${isSaved ? " on" : ""}`} onClick={toggleSave} aria-pressed={isSaved}
+            title={isSaved ? "Прибрати зі збережених" : "Зберегти цей VIN, щоб не вводити знову"}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" /></svg>
+            <span>{isSaved ? "Збережено" : "Зберегти"}</span></button>
+        )}
       </form>
+      {saved.length > 0 && (
+        <div className="vin-saved" aria-label="Збережені VIN">
+          <span className="small muted">Збережені:</span>
+          {saved.map((x) => (
+            <span className="vin-chip" key={x.vin}>
+              <button type="button" onClick={() => { setRaw(x.vin); look({}, x.vin); }} title={`Визначити ${x.vin}`}>
+                <b>{x.title}</b> <span className="mono">{x.vin}</span></button>
+              <button type="button" className="x" onClick={() => keep(saved.filter((y) => y.vin !== x.vin))} aria-label={`Прибрати ${x.vin} зі збережених`}>×</button>
+            </span>
+          ))}
+        </div>
+      )}
       {err && <p className="err">{err}</p>}
       {res && !res.valid && <div className="notice">{res.errors.join(" ")}</div>}
       {res?.valid && (

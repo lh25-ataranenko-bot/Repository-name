@@ -20,8 +20,8 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 /** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
 const RANK_STEP = 10;
-/** the best pick gets a heading; it, the rest of the top three and the top ten are framed, each a little quieter */
-const TIERS: Record<number, [string, string]> = { 0: ["Найкращий вибір", "gold"] };
+/** gold for the best pick, silver for the rest of the top three, bronze for the top ten; each tier has a heading */
+const TIERS: Record<number, [string, string]> = { 0: ["Найкращий вибір", "gold"], 1: ["Топ-3", "silver"], 3: ["Топ-10", "bronze"] };
 const tierOf = (i: number) => (i === 0 ? "top1" : i < 3 ? "top3" : i < 10 ? "top10" : "");
 const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
 
