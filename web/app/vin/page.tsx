@@ -48,7 +48,7 @@ function VinReport() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head art art-tools">
         <p className="eyebrow">Перевірка VIN</p>
         <h1>Що можна дізнатися з VIN</h1>
         <p>Розшифруємо всі 17 символів, підтягнемо комплектацію з бази NHTSA (США), відкличні кампанії, скарги власників і краш-тести моделі за цей рік, а також підберемо модифікацію з каталогу.</p>

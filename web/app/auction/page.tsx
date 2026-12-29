@@ -60,7 +60,7 @@ export default function AuctionPage() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head art art-tools">
         <p className="eyebrow">Аукціони США · Copart, IAAI</p>
         <h1>Скільки ставити на аукціоні і скільки авто коштуватиме в Україні</h1>
         <p>Введіть VIN і дані з картки лоту: порахуємо очікувану ціну виграшу, рекомендовану максимальну ставку, доставку, розмитнення і повну вартість авто в Україні без ремонту.</p>

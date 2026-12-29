@@ -78,7 +78,7 @@ function Tco() {
 
   return (
     <>
-      <div className="page-head"><p className="eyebrow">Калькулятор вартості володіння</p><h1>Скільки насправді коштує авто</h1>
+      <div className="page-head art art-tools"><p className="eyebrow">Калькулятор вартості володіння</p><h1>Скільки насправді коштує авто</h1>
         <p>Розрахунок за однакових умов для всіх автомобілів зі списку порівняння. Усі припущення можна змінити.</p></div>
       <div className="formula">TCO = P + F + M + R + I + O{loanOn ? " + К" : ""} − S &nbsp;·&nbsp; F = (D × C / 100) × Q</div>
       <p className="small muted" style={{ marginTop: 6 }}>P — ціна купівлі; F — пальне; D — пробіг за період; C — витрата; Q — ціна пального; M — ТО; R — ремонти; I — страхування; O — інші витрати; S — прогнозована ціна перепродажу.</p>

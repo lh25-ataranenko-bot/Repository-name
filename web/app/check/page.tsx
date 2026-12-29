@@ -57,7 +57,7 @@ function Check() {
 
   return (
     <>
-      <div className="page-head"><p className="eyebrow">Аналіз автомобіля перед купівлею</p><h1>Перевірте оголошення</h1>
+      <div className="page-head art art-tools"><p className="eyebrow">Аналіз автомобіля перед купівлею</p><h1>Перевірте оголошення</h1>
         <p>{showPrices ? "Оберіть модифікацію з оголошення й вкажіть рік, пробіг і ціну. Сервіс зіставить ціну з аналогами, покаже типові проблеми й складе чекліст огляду." : "Оберіть модифікацію з оголошення й вкажіть рік і пробіг. Сервіс перевірить VIN, покаже типові проблеми й складе чекліст огляду."}</p></div>
       <div className="split split-result">
         <form className="panel stack" onSubmit={(e) => e.preventDefault()}>

@@ -112,7 +112,7 @@ function Customs() {
 
   return (
     <>
-      <div className="page-head"><p className="eyebrow">Розмитнення і доставка</p><h1>Скільки коштує пригнати авто</h1>
+      <div className="page-head art art-tools"><p className="eyebrow">Розмитнення і доставка</p><h1>Скільки коштує пригнати авто</h1>
         <p>Орієнтовний розрахунок для легкового авто з Європи чи США: доставка до кордону, мито, акциз, ПДВ і збір до Пенсійного фонду при першій реєстрації. Суми — у доларах, євро й гривнях.</p></div>
 
       <div className="origin-switch" role="group" aria-label="Звідки їде авто">

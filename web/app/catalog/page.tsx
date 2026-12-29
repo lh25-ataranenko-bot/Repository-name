@@ -138,7 +138,7 @@ function Catalog() {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head art art-catalog">
         <h1>Каталог автомобілів</h1>
       </div>
       <div className="side-layout">

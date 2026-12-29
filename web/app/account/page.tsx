@@ -205,7 +205,7 @@ export default function Account() {
   if (!ready) return <p className="loading">Завантаження…</p>;
   return (
     <>
-      <div className="page-head"><p className="eyebrow">Особистий кабінет</p><h1>Кабінет</h1>
+      <div className="page-head art art-account"><p className="eyebrow">Особистий кабінет</p><h1>Кабінет</h1>
         <p>{user ? <>Ви увійшли як <b>{user.email}</b>. <button className="btn-sm btn-ghost" onClick={signOut}>Вийти</button></> : "Увійдіть, щоб зберігати порівняння, синхронізувати обране між пристроями та вести гараж."}</p></div>
       <div className="stack-lg">
         {!user && <AuthForm />}

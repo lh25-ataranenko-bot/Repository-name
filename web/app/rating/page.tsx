@@ -80,7 +80,7 @@ function Rating() {
 
   return (
     <>
-      <div className="page-head"><p className="eyebrow">Рейтинги та рекомендації</p><h1>Рейтинг під ваші пріоритети</h1>
+      <div className="page-head art art-rating"><p className="eyebrow">Рейтинги та рекомендації</p><h1>Рейтинг під ваші пріоритети</h1>
         <p>Обов’язкові умови працюють як фільтри: {showPrices ? "висока оцінка комфорту не компенсує перевищення бюджету" : "авто з іншою коробкою, приводом чи паливом не потрапить у список, хоч би який мало бал"}. Решта рахується зваженою сумою Score = Σ(wᵢ × sᵢ) / Σwᵢ.</p></div>
       {tags.length > 0 && <div className="chips" style={{ marginBottom: 16 }}><span className="label">З вашого запиту:</span>{tags.map((t) => <span className="chip on" key={t}>{t}</span>)}</div>}
       <div className="side-layout">

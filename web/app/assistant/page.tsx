@@ -55,7 +55,7 @@ export default function Assistant() {
 
   return (
     <>
-      <div className="page-head"><p className="eyebrow">AI-помічник</p><h1>Запитайте про вибір авто</h1>
+      <div className="page-head art art-assistant"><p className="eyebrow">AI-помічник</p><h1>Запитайте про вибір авто</h1>
         <p>Помічник відповідає лише на основі каталогу AutoWise: характеристик, цін, витрат і типових несправностей. Якщо даних немає, він так і скаже.</p></div>
       <div className="stack" style={{ maxWidth: 860 }}>
         {turns.length === 0 && (
