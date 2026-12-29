@@ -32,7 +32,6 @@ export default async function Home() {
     <>
       <section className="hero">
         <div>
-          <p className="eyebrow">Порівняння конкретних модифікацій</p>
           <h1>Оберіть авто за фактами, а не за враженнями</h1>
           <p className="lead">Порівнюйте конкретні версії з точним двигуном, коробкою передач і роками випуску. Рахуйте повну вартість володіння та дізнавайтеся, які вузли саме цієї модифікації ламаються найчастіше.</p>
           {brands.length > 0 && (
@@ -49,13 +48,13 @@ export default async function Home() {
       </section>
 
       <section className="stack" style={{ marginTop: 44 }}>
-        <div className="spread"><h2>Популярне зараз</h2><Link href="/catalog">Весь каталог →</Link></div>
+        <div className="spread"><h2>Популярне зараз</h2><Link className="more-link" href="/catalog">Весь каталог <span aria-hidden="true">→</span></Link></div>
         <div className="cards">{cars.map((c) => <CarCard key={c.slug} car={c} />)}</div>
       </section>
 
       {makes.length > 0 && (
         <section className="stack" style={{ marginTop: 44 }}>
-          <div className="spread"><h2>Популярні марки</h2><Link href="/models">Усі {nf(brands.length)} марок →</Link></div>
+          <div className="spread"><h2>Популярні марки</h2><Link className="more-link" href="/models">Усі {nf(brands.length)} марок <span aria-hidden="true">→</span></Link></div>
           <div className="make-row">
             {makes.map((b) => (
               <Link key={b.brand} className="make" href={brandHref(b.brand)} title={`${b.brand}: ${nf(b.models)} моделей`}>

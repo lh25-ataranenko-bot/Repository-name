@@ -43,7 +43,7 @@ export function MissingCar({ prefill = {}, label = "Не знайшли авто
   }
 
   if (!open) {
-    return <button type="button" className={compact ? "btn-ghost btn-sm" : "btn-sm"} onClick={start}>{label}</button>;
+    return <button type="button" className={`btn-missing${compact ? " compact" : ""}`} onClick={start}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg><span>{label}</span></button>;
   }
 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });

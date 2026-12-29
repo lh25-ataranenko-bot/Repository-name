@@ -73,7 +73,7 @@ export function Header() {
             <Link className="btn btn-sm btn-ghost" href="/admin" aria-current={active("/admin") ? "page" : undefined}>Адмінпанель</Link>
           )}
           {user ? <Link className="btn btn-sm btn-ghost" href="/account">{user.name || user.email}</Link>
-                : <Link className="btn btn-sm" href="/account">Увійти</Link>}
+                : <Link className="btn btn-login" href="/account">Увійти</Link>}
         </div>
       </div>
       <div className="subbar">

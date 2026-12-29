@@ -10,6 +10,7 @@ import { BODY, DRIVE, PRESETS, PRESET_FILTERS, nf, plural, usd } from "@/lib/for
 import { FuelFields, type Fuel } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
 import { useStore } from "@/lib/store";
+import { ResetFilters } from "@/components/ResetFilters";
 
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
 
@@ -48,6 +49,8 @@ export function SmartSearch() {
   );
 }
 
+const QUICK = "autowise.quickpick";
+
 export function QuickPick() {
   const router = useRouter();
   const [budget, setBudget] = useState(25000);
@@ -61,6 +64,29 @@ export function QuickPick() {
   const [my, setMy] = useState<ModelYear>({ brand: "", model: "", year_from: "", year_to: "" });
   const [count, setCount] = useState<number | null>(null);
   const { market, showPrices } = useStore();
+  // the choices are remembered, so leaving the page and coming back keeps them; the bin clears them
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(QUICK) || "null");
+      if (v) {
+        if (typeof v.budget === "number") setBudget(v.budget);
+        if (v.body) setBody(v.body); if (v.fuelF) setFuelF(v.fuelF); if (v.drive) setDrive(v.drive);
+        if (v.gear) setGear(v.gear); if (v.preset) setPreset(v.preset); if (typeof v.clearance === "string") setClearance(v.clearance);
+        if (v.my) setMy(v.my);
+      }
+    } catch { /* storage off or old data */ }
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try { localStorage.setItem(QUICK, JSON.stringify({ budget, body, fuelF, drive, gear, preset, clearance, my })); } catch { /* storage off */ }
+  }, [loaded, budget, body, fuelF, drive, gear, preset, clearance, my]);
+  const reset = () => {
+    setBudget(25000); setBody("any"); setFuelF({ fuel: "any", hybrid_type: "" }); setDrive("any");
+    setGear({ trans: "any", trans_type: "" }); setPreset("family"); setClearance(""); setMy({ brand: "", model: "", year_from: "", year_to: "" });
+  };
+  const dirty = budget !== 25000 || body !== "any" || fuelF.fuel !== "any" || drive !== "any" || gear.trans !== "any" || preset !== "family" || !!clearance || Object.values(my).some(Boolean);
   const params = () => {
     const p = new URLSearchParams({ trans: gear.trans });
     if (gear.trans_type) p.set("trans_type", gear.trans_type);
@@ -95,7 +121,7 @@ export function QuickPick() {
   };
   return (
     <form className="quick" onSubmit={submit}>
-      <div className="spread"><h3>Швидкий підбір</h3></div>
+      <div className="spread"><h3>Швидкий підбір</h3>{dirty && <ResetFilters onClick={reset} iconOnly />}</div>
       {showPrices && <BudgetField id="qBudget" label="Бюджет" value={budget} onChange={setBudget} />}
       <div className="fields">
         <ModelYearFields idPrefix="q" value={my} onChange={setMy} />

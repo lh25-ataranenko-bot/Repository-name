@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { AUTO_TYPES, BODY, DRIVE, FUEL, HYBRID_TYPES, curSign, nf, plural, toUsd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { MissingCar } from "@/components/MissingCar";
+import { ResetFilters } from "@/components/ResetFilters";
 import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
 import { FuelFields } from "@/components/FuelFields";
@@ -15,6 +16,7 @@ import { optList, useOptions } from "@/lib/options";
 import type { Car } from "@/lib/types";
 
 const PAGE = 48;
+const SAVED = "autowise.catalog";
 /** phones get a smaller first part, so the page opens light; the rest loads as you scroll */
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? 12 : PAGE);
 const INIT = {
@@ -68,8 +70,16 @@ function Catalog() {
     return p;
   };
 
+  // the filters are remembered: opening «Каталог» from the menu brings back the last ones (the bin clears them)
+  useEffect(() => {
+    if (sp.toString()) return;
+    try { const saved = localStorage.getItem(SAVED); if (saved) setF(fromParams(new URLSearchParams(saved))); } catch { /* storage off */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const qs = toParams(f).toString();
+    try { localStorage.setItem(SAVED, qs); } catch { /* storage off */ }
     if (qs !== sp.toString()) router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
     const p = query();
     let stale = false; // an older, slower answer must not overwrite a newer one
@@ -129,10 +139,7 @@ function Catalog() {
   return (
     <>
       <div className="page-head">
-        <p className="eyebrow">Каталог · {data ? nf(data.total) : "…"} модифікацій{market !== "all" && ` · ринок: ${market === "eu" ? "Європа" : "Америка"}`}</p>
         <h1>Каталог автомобілів</h1>
-        <p className="page-lead">Марка → модель → покоління → модифікація. Різні двигуни й коробки однієї моделі показані окремо, бо можуть суттєво відрізнятися за витратами й надійністю.</p>
-        <p className="page-lead-short">Кожен двигун і коробка — окремою карткою.</p>
       </div>
       <div className="side-layout">
         <aside id="cat-filters" className={`panel stack filters${open ? " open" : ""}`}>
@@ -148,7 +155,7 @@ function Catalog() {
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
           {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
-          <button className="btn-ghost" onClick={reset}>Скинути фільтри</button>
+          <ResetFilters onClick={reset} />
           <button type="button" className="btn-primary filters-done" onClick={() => { setOpen(false); window.scrollTo({ top: 0 }); }}>
             {data ? `Показати ${nf(data.count)} ${grouped ? plural(data.count, "покоління", "покоління", "поколінь") : plural(data.count, "модифікацію", "модифікації", "модифікацій")}` : "Показати"}</button>
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to, query: f.q }} />
@@ -165,7 +172,7 @@ function Catalog() {
               {chips.map(([l, patch]) => (
                 <button key={l} type="button" className="chip on" aria-label={`Прибрати умову: ${l}`} onClick={() => setF({ ...f, ...patch })}>{l} <span aria-hidden="true">×</span></button>
               ))}
-              <button type="button" className="link-btn small" onClick={reset}>Скинути все</button>
+              <ResetFilters onClick={reset} label="Скинути все" />
             </div>
           )}
           <div className="spread cat-bar">
@@ -190,7 +197,7 @@ function Catalog() {
             {data?.items.map((c) => <CarCard key={c.slug} car={c}
               onAll={grouped && (c.group_count ?? 1) > 1 ? () => setF({ ...INIT, sort: f.sort, brand: c.brand, model: c.model, q: c.generation, group: "0" }) : undefined} />)}
             {data && !data.items.length && (
-              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри{showPrices ? " або збільште максимальну ціну" : ""}.</span><button onClick={reset}>Скинути фільтри</button>
+              <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри{showPrices ? " або збільште максимальну ціну" : ""}.</span><ResetFilters onClick={reset} />
                 <MissingCar key={`${f.brand}|${f.model}|${f.year_from}|${f.year_to}|${f.q}`} prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to, query: f.q }} /></div>
             )}
           </div>

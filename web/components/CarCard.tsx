@@ -41,7 +41,7 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
         ? <img className="car-photo" src={c.photo.url} alt={`${c.brand} ${c.model} ${c.generation}`} loading="lazy" width={c.photo.width} height={c.photo.height} />
         : <CarArt body={c.body} brand={c.brand} model={c.model} logo={c.brand_logo} logoDark={c.brand_logo_dark} car={c.car_art} />}
       <div>
-        <h3>{c.name}</h3>
+        <h3><Link className="card-link" href={c.for_year ? `/cars/${c.slug}?year=${c.for_year}` : `/cars/${c.slug}`}>{c.name}</Link></h3>
         <p className="sub">{years(c)} · {FUEL[c.fuel]} · {BODY[c.body]} · {DRIVE[c.drive]} привід</p>
       </div>
       <dl className="kv">
