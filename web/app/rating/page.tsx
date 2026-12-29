@@ -82,6 +82,8 @@ function Rating() {
   };
   const dirty = (Object.keys(DEFAULT_F) as (keyof typeof f)[]).some((k) => (k === "max_price" ? showPrices && f.max_price !== DEFAULT_F.max_price : f[k] !== DEFAULT_F[k]));
   const reset = () => setF({ ...DEFAULT_F });
+  // one make and model chosen: the list is that model's versions, no medals for the best of them
+  const oneModel = !!(f.brand && f.model);
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
     <div className="field"><label htmlFor={`rt-${id}`}>{label}</label>
       <select id={`rt-${id}`} value={f[id]} onChange={(e) => setF({ ...f, [id]: e.target.value })}>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -122,11 +124,11 @@ function Rating() {
           <div className="rank">
             {data?.ranked.slice(0, shown).map((r, i) => {
               const c = r.car;
-              const tier = TIERS[i];
+              const tier = oneModel ? undefined : TIERS[i];
               return (
                 <Fragment key={c.slug}>
                 {tier && <p className={`rank-tier ${tier[1]}`}><span>{tier[0]}</span></p>}
-                <article className={`rank-item ${tierOf(i)}`}>
+                <article className={`rank-item ${oneModel ? "" : tierOf(i)}`}>
                   <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
                   <span className="pos">{i + 1}</span>
                   <div style={{ minWidth: 0 }}>
