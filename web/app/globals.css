@@ -881,42 +881,28 @@ html{-webkit-tap-highlight-color:transparent}
 .card-link:focus-visible::after{outline:2px solid var(--needle);outline-offset:2px}
 .active-filters .btn-reset{padding:4px 12px;font-size:13px}
 
-/* every tab opens on its own full-width picture: a dark navy band, the picture at the right at full band height,
-   its plain left side fading into the band so the heading reads on it */
-.hero,.page-head.art{position:relative;isolation:isolate;margin-top:-28px;color:#f3f6fb;--band:#0c1f36}
-.hero{padding:64px 0 56px;--art:url(/art/home.webp)}
-.hero::before,.page-head.art::before{content:"";position:absolute;z-index:-2;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);background:var(--band)}
-.hero::after,.page-head.art::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:calc(50% - 50vw);aspect-ratio:16/9;max-width:100vw;
-  background:var(--art) right center / cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 32%);mask-image:linear-gradient(90deg,transparent,#000 32%)}
-.page-head.art{max-width:none;min-height:clamp(260px,26vw,340px);align-content:center;padding:44px 0 40px;margin-bottom:28px}
-.page-head.art > *{max-width:min(620px,56%);margin:0}
-.page-head.art h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.45)}
-.page-head.art p{color:#d0d9e6}
-.page-head.art .eyebrow{color:#9fc0ff}
-.page-head.art a,.page-head.art .btn-ghost{color:#cfe0ff}
-.art-catalog{--art:url(/art/catalog.webp)}
-.art-brands{--art:url(/art/brands.webp)}
-.art-compare{--art:url(/art/compare.webp)}
-.art-rating{--art:url(/art/rating.webp)}
-.art-tools{--art:url(/art/tools.webp)}
-.art-assistant{--art:url(/art/assistant.webp)}
-.art-account{--art:url(/art/account.webp)}
-@media (max-width:900px){
-  .hero{padding:36px 0 32px}
-  .hero::after,.page-head.art::after{aspect-ratio:auto;width:100vw;background-position:78% 60%;opacity:.42;
-    -webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35),#000 60%)}
-  .page-head.art > *{max-width:none}
-  .page-head.art{min-height:170px;padding:30px 0 26px}
-}
-.hero h1{color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.45)}
-.hero .lead{color:#d6deea}
-.hero .home-stats dt,.hero .smart .small.muted,.hero .smart .muted{color:#b8c3d3}
-.hero .home-stats dd{color:#fff}
-.hero .smart > label,.hero .smart .label{color:#e6ecf5}
-.hero .smart a{color:#9dbbff}
-.hero .quick{color:var(--ink)}
-.hero .quick{box-shadow:0 20px 60px rgba(0,0,0,.45)}
-.hero .quick{background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
+/* every tab sits on its own picture across the whole page: the picture is fixed behind everything, the panels and
+   cards stay solid on top of it, and a veil in the theme's colour keeps the text between them readable */
+body:has(.hero){--art:url(/art/home.webp)}
+body:has(.art-catalog){--art:url(/art/catalog.webp)}
+body:has(.art-brands){--art:url(/art/brands.webp)}
+body:has(.art-compare){--art:url(/art/compare.webp)}
+body:has(.art-rating){--art:url(/art/rating.webp)}
+body:has(.art-tools){--art:url(/art/tools.webp)}
+body:has(.art-assistant){--art:url(/art/assistant.webp)}
+body:has(.art-account){--art:url(/art/account.webp)}
+body{--veil:linear-gradient(90deg,rgba(236,239,243,.9) 0%,rgba(236,239,243,.8) 45%,rgba(236,239,243,.5) 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{--veil:linear-gradient(90deg,rgba(9,16,26,.8) 0%,rgba(9,16,26,.6) 45%,rgba(9,16,26,.2) 100%)}}
+:root[data-theme="dark"] body{--veil:linear-gradient(90deg,rgba(9,16,26,.8) 0%,rgba(9,16,26,.6) 45%,rgba(9,16,26,.2) 100%)}
+body:has(.hero,.page-head.art)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:var(--veil),var(--art) right center / cover no-repeat,#0c1f36}
+@media (max-width:900px){body:has(.hero,.page-head.art)::after{background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 70%,transparent)),var(--art) 78% 30% / cover no-repeat,#0c1f36}}
+.hero{padding:40px 0 36px}
+.page-head.art{max-width:760px;padding-top:12px}
+.page-head.art h1,.hero h1{text-shadow:0 1px 18px color-mix(in srgb,var(--bg) 70%,transparent)}
+.page-head.art p,.hero .lead{color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.hero .quick{box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.hero .quick{background:color-mix(in srgb,var(--surface) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 
 /* VIN box: the full report and the character-by-character table as clear buttons */
 .vin-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
