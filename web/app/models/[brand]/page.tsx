@@ -22,7 +22,7 @@ export default async function Brand({ params }: { params: Params }) {
   const now = rows.filter((r) => r.in_production), past = rows.filter((r) => !r.in_production);
   return (
     <div className="stack-lg">
-      <div className="page-head" style={{ marginBottom: 0 }}>
+      <div className="page-head art art-brands" style={{ marginBottom: 0 }}>
         <p className="crumb"><Link href="/models">Марки</Link> › {b.brand}</p>
         <h1><Hint info={b.hint}>{b.brand}</Hint></h1>
         <p>{b.country ?? ""}{b.alias ? ` · також ${b.alias}` : ""} · моделей з 1990 року: {nf(b.models)} · з характеристиками в каталозі: {nf(b.models_with_specs)} · модифікацій: {nf(b.modifications)}</p>

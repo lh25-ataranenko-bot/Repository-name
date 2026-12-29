@@ -4,7 +4,7 @@ import { CompareLabel } from "@/components/CompareLabel";
 import { BudgetField } from "@/components/BudgetField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Fragment, Suspense, useEffect, useRef, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { BrandMark } from "@/components/BrandMark";
 import { api } from "@/lib/api";
@@ -14,10 +14,17 @@ import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
 import { FuelFields } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
+import { ResetFilters } from "@/components/ResetFilters";
+import { MissingCar } from "@/components/MissingCar";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 /** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
 const RANK_STEP = 10;
+/** the list is split into tiers: the best pick, the top three, the top ten and the rest */
+const TIERS: Record<number, [string, string]> = { 0: ["Найкращий вибір", "gold"], 1: ["Топ-3", "silver"], 3: ["Топ-10", "blue"], 10: ["Решта рейтингу", "plain"] };
+const tierOf = (i: number) => (i === 0 ? "top1" : i < 3 ? "top3" : i < 10 ? "top10" : "");
+const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
+
 const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? RANK_STEP : Infinity);
 
 function Rating() {
@@ -73,6 +80,8 @@ function Rating() {
     const pf = PRESET_FILTERS[k]; // "Бездоріжжя": all-wheel drive and 180 mm+ clearance, editable in the form
     if (pf) setF((cur) => ({ ...cur, drive: pf.drive ?? cur.drive, min_clearance: pf.min_clearance ? String(pf.min_clearance) : cur.min_clearance }));
   };
+  const dirty = (Object.keys(DEFAULT_F) as (keyof typeof f)[]).some((k) => (k === "max_price" ? showPrices && f.max_price !== DEFAULT_F.max_price : f[k] !== DEFAULT_F[k]));
+  const reset = () => setF({ ...DEFAULT_F });
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
     <div className="field"><label htmlFor={`rt-${id}`}>{label}</label>
       <select id={`rt-${id}`} value={f[id]} onChange={(e) => setF({ ...f, [id]: e.target.value })}>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
@@ -85,7 +94,8 @@ function Rating() {
       {tags.length > 0 && <div className="chips" style={{ marginBottom: 16 }}><span className="label">З вашого запиту:</span>{tags.map((t) => <span className="chip on" key={t}>{t}</span>)}</div>}
       <div className="side-layout">
         <aside className="panel stack">
-          <h3>Обов’язкові умови</h3>
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}><h3>Обов’язкові умови</h3>
+            {dirty && <ResetFilters iconOnly label="Скинути умови" onClick={reset} />}</div>
           {showPrices && <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />}
           <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
           <GearFields idPrefix="rt" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
@@ -95,6 +105,8 @@ function Rating() {
           <div className="field"><label htmlFor="rt-clr">Кліренс від, мм</label>
             <input id="rt-clr" type="number" min={0} max={400} step={10} placeholder="Без обмеження" value={f.min_clearance}
               onChange={(e) => setF({ ...f, min_clearance: e.target.value })} /></div>
+          {dirty && <ResetFilters label="Скинути умови" onClick={reset} />}
+          <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} />
           <hr />
           <h3>Пріоритети</h3>
           <div className="chips">{Object.entries(PRESETS).map(([k, n]) => <button key={k} className="chip" aria-pressed={preset === k} onClick={() => choose(k)}>{n}</button>)}</div>
@@ -110,8 +122,11 @@ function Rating() {
           <div className="rank">
             {data?.ranked.slice(0, shown).map((r, i) => {
               const c = r.car;
+              const tier = TIERS[i];
               return (
-                <article className="rank-item" key={c.slug}>
+                <Fragment key={c.slug}>
+                {tier && <p className={`rank-tier ${tier[1]}`}><span>{tier[0]}</span></p>}
+                <article className={`rank-item ${tierOf(i)}`}>
                   <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
                   <span className="pos">{i + 1}</span>
                   <div style={{ minWidth: 0 }}>
@@ -129,9 +144,12 @@ function Rating() {
                   </div>
                   <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span></div>
                 </article>
+                </Fragment>
               );
             })}
-            {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span></div>}
+            {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span>
+              <div className="row" style={{ justifyContent: "center" }}><ResetFilters label="Скинути умови" onClick={reset} />
+                <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} /></div></div>}
           </div>
           {data && shown < data.ranked.length && (
             <div className="list-more" ref={sentinel}><span className="small muted" aria-live="polite">Показано {shown} з {data.ranked.length}</span>
