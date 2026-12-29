@@ -34,6 +34,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # healthy once migrations and the catalogue check are done and the server answers (the first start takes a few minutes)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      start_period: 600s
+      start_interval: 3s
     ports:
       - "8000:8000"
 
@@ -45,8 +52,10 @@ services:
     environment:
       API_URL_INTERNAL: http://api:8000
       SITE_URL: ${SITE_URL:-http://localhost:3000}
+    # the site starts once the API is ready, so «web-1 | ✓ Ready» means the whole site can be opened
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     ports:
       - "3000:3000"
 
