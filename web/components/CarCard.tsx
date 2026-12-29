@@ -35,7 +35,8 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
             {c.market && <span className={`mkt mkt-${c.market}`}>{MARKET_OF[c.market]}</span>}
           </span>
         </div>
-        <button className="icon-btn" aria-pressed={fav} aria-label="Обране" onClick={() => toggleFav(c.slug)}>{fav ? "★" : "☆"}</button>
+        <button className="icon-btn fav-btn" aria-pressed={fav} aria-label="Обране" title={fav ? "Прибрати з обраного" : "В обране"} onClick={() => toggleFav(c.slug)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg></button>
       </div>
       {c.photo
         ? <img className="car-photo" src={c.photo.url} alt={`${c.brand} ${c.model} ${c.generation}`} loading="lazy" width={c.photo.width} height={c.photo.height} />

@@ -135,6 +135,16 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
     mc = f.get("min_clearance")
     if mc and car.get("clearance") is not None and car["clearance"] < mc:
         reasons.append(f"кліренс {car['clearance']} мм, потрібно від {mc} мм")
+    lo_hp, hi_hp = f.get("hp_from"), f.get("hp_to")
+    if (lo_hp or hi_hp) and car.get("hp") is not None and ((lo_hp and car["hp"] < lo_hp) or (hi_hp and car["hp"] > hi_hp)):
+        reasons.append(f"потужність {car['hp']} к.с.")
+    mx = f.get("max_cons")
+    if mx:  # litres (or kWh for electric cars) per 100 km: the real figure when known, else the official one
+        cons = car.get("cons_real") if car.get("cons_real") is not None else car.get("cons_pass")
+        if cons is None:
+            reasons.append("немає даних про витрату")
+        elif cons > mx:
+            reasons.append(f"витрата {cons:g} на 100 км, потрібно до {mx:g}")
     if f.get("drive") not in (None, "", "any") and car["drive"] != f["drive"]:
         reasons.append("інший привід")
     if f.get("in_production") and not car.get("in_production"):

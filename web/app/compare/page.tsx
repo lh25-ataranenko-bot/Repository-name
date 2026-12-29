@@ -1,11 +1,13 @@
 "use client";
 
 import { CarSwatch } from "@/components/CarSwatch";
+import { Eyebrow } from "@/components/Eyebrow";
 import Link from "next/link";
 import { Hint } from "@/components/Hint";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type RefObject } from "react";
 import { CarPicker } from "@/components/CarPicker";
+import { BestForMe } from "@/components/BestForMe";
 import { PrintButton } from "@/components/PrintButton";
 import { ScoreBars } from "@/components/ScoreBars";
 import { VinLookup } from "@/components/VinLookup";
@@ -53,6 +55,10 @@ function Compare() {
   const share = async () => {
     const y = compare.filter((s) => years[s]).map((s) => `${s}:${years[s]}`).join(",");
     const url = `${location.origin}/compare?add=${compare.join(",")}&years=${y}`;
+    // phones: the system share sheet (messengers, mail); elsewhere the link goes to the clipboard
+    if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: "Порівняння авто — AutoWise", url }); return; } catch { /* closed: fall back to copying */ }
+    }
     try {
       await navigator.clipboard.writeText(url);
       toast("Посилання на порівняння скопійовано");
@@ -81,7 +87,7 @@ function Compare() {
     </details>
   );
   const head = (
-    <div className="page-head art art-compare"><p className="eyebrow">Порівняння · обрано {compare.length} / 5</p><h1>Порівняння модифікацій</h1>
+    <div className="page-head art art-compare"><Eyebrow label="Порівняння" stats={[[`${compare.length} з 5`, "обрано"]]} /><h1>Порівняння модифікацій</h1>
       <p>Найкраще значення в рядку виділене. Якщо характеристики немає, показано «Немає даних»: значення іншої версії ми не підставляємо.</p></div>
   );
   if (ready && compare.length < 2) {
@@ -107,6 +113,7 @@ function Compare() {
           const ws = data.summary.find((s) => s.slug === data.winner)!;
           return <div className="notice info">За рівних ваг категорій найвищий загальний бал у <b>{nameOf(w)}</b>: {ws.score}/100. Змінити пріоритети можна в розділі <Link href="/rating">Рейтинг</Link>.</div>;
         })()}
+        <BestForMe cars={cars} colors={COLORS} />
         <div className="cmp-sum-grid">
           {data.summary.map((s, i) => (
             <div className="stack" style={{ gap: 4 }} key={s.slug}>
@@ -172,7 +179,7 @@ function Compare() {
             </tbody>
           </table>
         </div>
-        <div className="row" style={{ justifyContent: "flex-end" }}><div className="row"><button onClick={share}>Поділитися</button><PrintButton /><button onClick={save}>Зберегти порівняння</button><Link className="btn" href="/tco">Порахувати витрати →</Link></div></div>
+        <div className="row" style={{ justifyContent: "flex-end" }}><div className="row"><button onClick={share} className="share-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></svg>Поділитися</button><PrintButton /><button onClick={save}>Зберегти порівняння</button><Link className="btn" href="/tco">Порахувати витрати →</Link></div></div>
         {shared && <div className="field"><label htmlFor="share-url">Скопіюйте посилання</label><input id="share-url" readOnly value={shared} onFocus={(e) => e.target.select()} /></div>}
       </div>
       <section style={{ marginTop: 36 }}>

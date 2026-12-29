@@ -156,3 +156,14 @@ def test_parse_family_spellings_and_people():
     assert r["preset"] == "family" and "body" not in r["filters"] and any("7 людей" in t for t in r["tags"])
     assert parse_query("вісім пасажирів", 41.6)["filters"]["body"] == "minivan"
     assert parse_query("седан, 8 місць", 41.6)["filters"]["body"] == "sedan"  # the body asked for wins
+
+
+def test_power_and_consumption_filters():
+    from app.services.scoring import passes
+    car = {"brand": "X", "model": "Y", "body": "suv", "fuel": "petrol", "trans_type": "automatic", "drive": "FWD",
+           "hp": 150, "cons_pass": 7.5, "cons_real": None}
+    assert not passes(car, {"hp_from": 120, "hp_to": 200, "max_cons": 8})
+    assert passes(car, {"hp_from": 160})
+    assert passes(car, {"hp_to": 140})
+    assert passes(car, {"max_cons": 7})
+    assert passes({**car, "cons_pass": None}, {"max_cons": 7})

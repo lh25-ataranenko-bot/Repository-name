@@ -28,6 +28,7 @@ export interface Car {
   torque: number | null;
   transmission: string | null;
   trans_type: string;
+  hybrid_type?: string | null;
   drive: "FWD" | "RWD" | "AWD";
   acc: number | null;
   vmax: number | null;

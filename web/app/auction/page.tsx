@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Eyebrow } from "@/components/Eyebrow";
 import { CarPicker } from "@/components/CarPicker";
 import { VinLookup } from "@/components/VinLookup";
 import { api } from "@/lib/api";
@@ -61,7 +62,7 @@ export default function AuctionPage() {
   return (
     <>
       <div className="page-head art art-tools">
-        <p className="eyebrow">Аукціони США · Copart, IAAI</p>
+        <Eyebrow label="Аукціони США" stats={[["Copart", ""], ["IAAI", " "]]} />
         <h1>Скільки ставити на аукціоні і скільки авто коштуватиме в Україні</h1>
         <p>Введіть VIN і дані з картки лоту: порахуємо очікувану ціну виграшу, рекомендовану максимальну ставку, доставку, розмитнення і повну вартість авто в Україні без ремонту.</p>
       </div>

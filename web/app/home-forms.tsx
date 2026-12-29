@@ -11,14 +11,29 @@ import { FuelFields, type Fuel } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
 import { useStore } from "@/lib/store";
 import { ResetFilters } from "@/components/ResetFilters";
+import Link from "next/link";
+import type { Meta, RatingResponse } from "@/lib/types";
 
 interface Parsed { filters: Record<string, string | number>; preset: string | null; tags: string[] }
 
 export function SmartSearch() {
   const router = useRouter();
   const [q, setQ] = useState("");
-  const { showPrices } = useStore();
+  const { showPrices, market } = useStore();
   const [p, setP] = useState<Parsed | null>(null);
+  const [presets, setPresets] = useState<Meta["presets"] | null>(null);
+  const [top, setTop] = useState<RatingResponse["ranked"] | null>(null);
+  useEffect(() => { api<Meta>("/api/meta").then((m) => setPresets(m.presets)).catch(() => null); }, []);
+  // the three best matches show right under the search, before going to the full ranking
+  useEffect(() => {
+    if (!p?.tags.length || !presets) { setTop(null); return; }
+    let stale = false;
+    const w = (presets[p.preset ?? "balanced"] ?? presets.balanced).w;
+    const filters = { ...p.filters, max_price: showPrices ? p.filters.max_price ?? null : null, market };
+    api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } })
+      .then((d) => { if (!stale) setTop(d.ranked.slice(0, 3)); }).catch(() => { if (!stale) setTop(null); });
+    return () => { stale = true; };
+  }, [p, presets, showPrices, market]);
   useEffect(() => {
     const t = setTimeout(() => api<Parsed>("/api/search/parse", { method: "POST", json: { q } }).then(setP).catch(() => setP(null)), 250);
     return () => clearTimeout(t);
@@ -42,6 +57,21 @@ export function SmartSearch() {
         {p?.tags.length ? <><span className="label">Розпізнано:</span>{p.tags.map((t) => <span className="chip on" key={t}>{t}</span>)}</>
           : <span className="small muted">{q.trim() ? "Поки нічого не розпізнано" : "Напишіть кількома словами: кузов, паливо, коробку, марку чи для чого авто"}</span>}
       </div>
+      {top && (top.length
+        ? <div className="smart-top" aria-live="polite">
+            <p className="small muted">Найкраще підходять:</p>
+            <ol>
+              {top.map((r, i) => (
+                <li key={r.car.slug}><Link href={`/cars/${r.car.slug}`}>
+                  <span className={`st-pos p${i + 1}`}>{i + 1}</span>
+                  <span className="st-name"><b>{r.car.brand} {r.car.model}</b> <span className="muted">{r.car.name}</span></span>
+                  {r.score != null && <span className="st-score">{Math.round(r.score)}</span>}
+                </Link></li>
+              ))}
+            </ol>
+            <button type="submit" className="btn-ghost btn-sm">Увесь рейтинг за цим запитом</button>
+          </div>
+        : <p className="small muted">За цим описом авто не знайшлося — спробуйте м’якші умови.</p>)}
       <p className="small muted">{showPrices
         ? <>Пошук розпізнає бюджет, паливо, КПП, привід, кузов, кількість людей і призначення авто. Приклади: «дизель до 20000$ повний привід», «сім'я, 7 людей», «економне авто для міста до 16 тис».</>
         : <>Пошук розпізнає паливо, КПП, привід, кузов, марку, кількість людей і призначення авто. Приклади: «дизель повний привід», «сім'я, 7 людей», «тойота гібрид».</>} Маєте складніше запитання? <a href="/assistant">Запитайте AI-помічника</a>.</p>

@@ -18,6 +18,43 @@ interface ModelPage extends ModelRow {
   other_models: string[];
 }
 
+type Gen = ModelPage["generations_list"][number];
+const nums = (g: Gen, f: (c: Car) => number | null | undefined) => g.modifications.map(f).filter((v): v is number => v != null);
+const fuels = (g: Gen) => new Set(g.modifications.map((c) => c.fuel));
+const FUEL_GAIN: Record<string, string> = { hybrid: "з’явився гібрид", electric: "з’явилась електроверсія", diesel: "з’явився дизель", lpg: "з’явилось ГБО" };
+const FUEL_LOSS: Record<string, string> = { diesel: "без дизеля", petrol: "без бензинових версій", hybrid: "без гібрида" };
+
+/** What a generation changed against the one before it, from the versions in the catalogue: power, economy, fuels, gearbox, reliability. */
+function changes(prev: Gen, cur: Gen): string[] {
+  const out: string[] = [];
+  const hp0 = nums(prev, (c) => c.hp), hp1 = nums(cur, (c) => c.hp);
+  if (hp0.length && hp1.length) {
+    const a = Math.max(...hp0), b = Math.max(...hp1);
+    if (b - a >= 10) out.push(`потужніше: до ${b} к.с. (було ${a})`);
+    else if (a - b >= 10) out.push(`слабше: до ${b} к.с. (було ${a})`);
+  }
+  const fp = fuels(prev), fc = fuels(cur);
+  fc.forEach((f) => { if (!fp.has(f) && FUEL_GAIN[f]) out.push(FUEL_GAIN[f]); });
+  fp.forEach((f) => { if (!fc.has(f) && FUEL_LOSS[f] && fc.size) out.push(FUEL_LOSS[f]); });
+  // plug-in hybrids' official figures count the battery, so only cars that burn fuel all the time are compared
+  const ice = (c: Car) => (c.fuel === "electric" || c.hybrid_type === "phev" || c.hybrid_type === "erev" ? null : c.cons_real ?? c.cons_pass);
+  const l0 = nums(prev, ice), l1 = nums(cur, ice);
+  if (l0.length && l1.length) {
+    const a = Math.min(...l0), b = Math.min(...l1);
+    if (a - b >= 0.3) out.push(`економніше: від ${b.toFixed(1)} л (було ${a.toFixed(1)})`);
+    else if (b - a >= 0.3) out.push(`більша витрата: від ${b.toFixed(1)} л (було ${a.toFixed(1)})`);
+  }
+  const man0 = prev.modifications.some((c) => c.trans_type === "manual"), man1 = cur.modifications.some((c) => c.trans_type === "manual");
+  if (man0 && !man1 && cur.modifications.length) out.push("лише автомат");
+  const r0 = nums(prev, (c) => c.reliability), r1 = nums(cur, (c) => c.reliability);
+  if (r0.length && r1.length) {
+    const a = r0.reduce((x, y) => x + y, 0) / r0.length, b = r1.reduce((x, y) => x + y, 0) / r1.length;
+    if (b - a >= 3) out.push(`надійніше в середньому (${Math.round(b)}/100 проти ${Math.round(a)})`);
+    else if (a - b >= 3) out.push(`менш надійне в середньому (${Math.round(b)}/100 проти ${Math.round(a)})`);
+  }
+  return out;
+}
+
 async function load(brand: string, model: string): Promise<ModelPage> {
   try {
     return await api<ModelPage>(`/api/models/${encodeURIComponent(brand)}/${encodeURIComponent(model)}`);
@@ -74,7 +111,10 @@ export default async function Model({ params }: { params: Params }) {
       <section className="panel stack">
         <h3>Покоління на шкалі років</h3>
         <div className="timeline" role="list">
-          {d.generations_list.map((g) => (
+          {d.generations_list.map((g, gi) => {
+            const prev = gi > 0 ? d.generations_list[gi - 1] : null;
+            const diff = prev && prev.modifications.length && g.modifications.length ? changes(prev, g) : [];
+            return (
             <div key={g.generation} className="tl-row" role="listitem">
               <a className="small" href={`#gen-${g.generation.replace(/\W+/g, "-")}`}><b>{g.generation}</b></a>
               <div className="tl-track">
@@ -82,8 +122,10 @@ export default async function Model({ params }: { params: Params }) {
                   {span(g.year_from, g.year_to, g.in_production)}
                 </span>
               </div>
+              {diff.length > 0 && <p className="tl-diff"><span className="muted">Порівняно з {prev!.generation}:</span> {diff.map((t) => <span key={t} className="tl-chip">{t}</span>)}</p>}
             </div>
-          ))}
+            );
+          })}
           <div className="tl-row"><span /><div className="tl-axis"><span>{d.year_from}</span><span>{d.in_production ? "досі" : d.year_to}</span></div></div>
         </div>
       </section>

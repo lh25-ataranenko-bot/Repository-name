@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Arrow } from "@/components/Arrow";
 import { nf } from "@/lib/format";
 import { CarCard } from "@/components/CarCard";
 import { api } from "@/lib/api";
 import type { Car } from "@/lib/types";
 import { brandHref, type BrandRow } from "./models/page";
 import { QuickPick, SmartSearch } from "./home-forms";
+import { RecentCars } from "@/components/RecentCars";
 
 // Makes most common on Ukrainian roads, shown as a row of emblems.
 const MAKES = ["Toyota", "Volkswagen", "Skoda", "Renault", "Hyundai", "Kia", "BMW", "Mercedes-Benz", "Audi", "Nissan", "Ford", "Mazda"];
@@ -48,13 +50,15 @@ export default async function Home() {
       </section>
 
       <section className="stack" style={{ marginTop: 44 }}>
-        <div className="spread"><h2>Популярне зараз</h2><Link className="more-link" href="/catalog">Весь каталог <span aria-hidden="true">→</span></Link></div>
+        <div className="spread"><h2>Популярне зараз</h2><Link className="more-link" href="/catalog">Весь каталог <Arrow /></Link></div>
         <div className="cards">{cars.map((c) => <CarCard key={c.slug} car={c} />)}</div>
       </section>
 
+      <RecentCars />
+
       {makes.length > 0 && (
         <section className="stack" style={{ marginTop: 44 }}>
-          <div className="spread"><h2>Популярні марки</h2><Link className="more-link" href="/models">Усі {nf(brands.length)} марок <span aria-hidden="true">→</span></Link></div>
+          <div className="spread"><h2>Популярні марки</h2><Link className="more-link" href="/models">Усі {nf(brands.length)} марок <Arrow /></Link></div>
           <div className="make-row">
             {makes.map((b) => (
               <Link key={b.brand} className="make" href={brandHref(b.brand)} title={`${b.brand}: ${nf(b.models)} моделей`}>

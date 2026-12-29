@@ -7,6 +7,7 @@ import { CarCard } from "@/components/CarCard";
 import { CarPicker } from "@/components/CarPicker";
 import { Notifications } from "@/components/Notifications";
 import { ServiceDue } from "@/components/ServiceDue";
+import { SavedVins } from "@/components/SavedVins";
 import { api } from "@/lib/api";
 import { nf } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -229,6 +230,7 @@ export default function Account() {
             ) : <div className="empty"><b>Збережених порівнянь поки немає</b><span>У розділі «Порівняння» натисніть «Зберегти порівняння».</span></div>}
           </section>
         )}
+        <SavedVins />
         {user && <Garage />}
         {user && <Notifications />}
         {user && <MyReviews />}

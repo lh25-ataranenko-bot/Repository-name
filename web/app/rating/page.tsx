@@ -20,8 +20,8 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 /** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
 const RANK_STEP = 10;
-/** the best pick is gold; the top ten sit in one frame */
-const tierOf = (i: number) => (i === 0 ? "top1" : "");
+/** the first three places are framed gold, silver and bronze */
+const tierOf = (i: number) => ["gold", "silver", "bronze"][i] ?? "";
 const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
 
 const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? RANK_STEP : Infinity);
@@ -92,10 +92,10 @@ function Rating() {
               const c = r.car;
               return (
                 <article key={c.slug} className={`rank-item ${oneModel ? "" : tierOf(i)}`}>
+                  {!oneModel && i === 0 && <span className="best-badge">Найкращий вибір</span>}
                   <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
                   <span className="pos">{i + 1}</span>
                   <div style={{ minWidth: 0 }}>
-                    {!oneModel && i === 0 && <span className="best-badge">Найкращий вибір</span>}
                     <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>
                     <h3>{c.brand} {c.model} {c.name}</h3>
                     <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
@@ -108,7 +108,9 @@ function Rating() {
                       <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
                     </div>
                   </div>
-                  <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span></div>
+                  <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span>
+                    {(() => { const lead = data?.ranked[0]?.score; const gap = i > 0 && lead != null && r.score != null ? Math.round(lead) - Math.round(r.score) : null;
+                      return gap != null && <span className={`gap-first${gap === 0 ? " even" : ""}`} title="Різниця з першим місцем">{gap === 0 ? "як у 1-го" : `−${gap} від 1-го`}</span>; })()}</div>
                 </article>
               );
   };
@@ -146,18 +148,7 @@ function Rating() {
         <section className="stack" style={{ minWidth: 0 }}>
           <p className="muted">{data ? `Підходить: ${data.matched} з ${data.matched + data.excluded_total}${data.matched > data.ranked.length ? `, показано найкращі ${nf(data.ranked.length)}` : ""}. Пріоритет: ${(PRESETS[preset] ?? "власні ваги").toLowerCase()}.` : "Рахуємо рейтинг…"}</p>
           <div className="rank">
-            {(() => {
-              const list = data?.ranked.slice(0, shown) ?? [];
-              if (oneModel || list.length < 4) return list.map(card);
-              // one frame round the top ten; the best pick inside it is gold
-              return <>
-                <section className="tier tier-10" aria-label="Топ-10">
-                  <p className="rank-tier"><span>Топ-10</span></p>
-                  {list.slice(0, 10).map((r, i) => card(r, i))}
-                </section>
-                {list.slice(10).map((r, i) => card(r, i + 10))}
-              </>;
-            })()}
+            {(data?.ranked.slice(0, shown) ?? []).map((r, i) => card(r, i))}
             {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span>
               <div className="row" style={{ justifyContent: "center" }}><ResetFilters label="Скинути умови" onClick={reset} />
                 <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} /></div></div>}

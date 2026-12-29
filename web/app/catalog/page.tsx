@@ -21,7 +21,7 @@ const SAVED = "autowise.catalog";
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? 12 : PAGE);
 const INIT = {
   q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", hybrid_type: "", trans: "any", trans_type: "", drive: "any",
-  max_price: "", in_production: "", sort: "recommended", group: "1",
+  max_price: "", in_production: "", sort: "recommended", group: "1", hp_from: "", hp_to: "", max_cons: "", view: "grid",
 };
 type F = typeof INIT;
 type Data = { total: number; count: number; versions?: number; items: Car[] };
@@ -59,7 +59,7 @@ function Catalog() {
   const query = (offset = 0) => {
     const p = new URLSearchParams();
     Object.entries(f).forEach(([k, v]) => {
-      if (!v || v === "any" || k === "group" || (k === "max_price" && !showPrices)) return;
+      if (!v || v === "any" || k === "group" || k === "view" || (k === "max_price" && !showPrices)) return;
       p.set(k, k === "max_price" ? String(Math.round(toUsd(Number(v), currency))) : v);
     });
     if (f.group === "1") p.set("group", "true");
@@ -127,9 +127,11 @@ function Catalog() {
   if (f.trans_type) chips.push([(AUTO_TYPES[f.trans_type] ?? f.trans_type).replace(/ \(.*\)$/, ""), { trans_type: "" }]);
   if (f.drive !== "any") chips.push([`${DRIVE[f.drive] ?? f.drive} привід`, { drive: "any" }]);
   if (showPrices && f.max_price) chips.push([`до ${curSign(currency)}${nf(Number(f.max_price))}`, { max_price: "" }]);
+  if (f.hp_from || f.hp_to) chips.push([f.hp_from && f.hp_to ? `${f.hp_from}–${f.hp_to} к.с.` : f.hp_from ? `від ${f.hp_from} к.с.` : `до ${f.hp_to} к.с.`, { hp_from: "", hp_to: "" }]);
+  if (f.max_cons) chips.push([`витрата до ${f.max_cons} на 100 км`, { max_cons: "" }]);
   if (f.in_production) chips.push(["Випускаються зараз", { in_production: "" }]);
   const opts = useOptions(f);
-  const reset = () => setF({ ...INIT, sort: f.sort, group: f.group });
+  const reset = () => setF({ ...INIT, sort: f.sort, group: f.group, view: f.view });
 
   const grouped = f.group === "1";
   const found = data ? (grouped
@@ -153,6 +155,16 @@ function Catalog() {
           <FuelFields idPrefix="f" opts={opts} value={{ fuel: f.fuel, hybrid_type: f.hybrid_type }} onChange={(v) => setF({ ...f, ...v })} />
           <GearFields idPrefix="f" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
+          <fieldset className="field range-field"><legend>Потужність, к.с.</legend>
+            <div className="range-pair">
+              <input id="f-hp-from" type="number" inputMode="numeric" min={0} step={10} placeholder="від" aria-label="Потужність від, к.с." value={f.hp_from} onChange={set("hp_from")} />
+              <span aria-hidden="true">–</span>
+              <input id="f-hp-to" type="number" inputMode="numeric" min={0} step={10} placeholder="до" aria-label="Потужність до, к.с." value={f.hp_to} onChange={set("hp_to")} />
+            </div>
+          </fieldset>
+          <div className="field"><label htmlFor="f-cons">Витрата до, на 100 км</label>
+            <input id="f-cons" type="number" inputMode="decimal" min={0} step={0.5} placeholder="л або кВт·год" value={f.max_cons} onChange={set("max_cons")} />
+            <span className="small muted">Реальна витрата, якщо відома, інакше паспортна. Для електромобілів — кВт·год.</span></div>
           {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
           <ResetFilters onClick={reset} />
@@ -181,6 +193,12 @@ function Catalog() {
               <button type="button" className="filters-toggle" aria-expanded={open} aria-controls="cat-filters" onClick={() => setOpen(!open)}>
                 {open ? "Сховати фільтри" : "Фільтри"}{chips.length > 0 && <span className="badge">{chips.length}</span>}
               </button>
+              <div className="view-seg" role="group" aria-label="Вигляд списку">
+                <button type="button" aria-pressed={f.view !== "list"} title="Плитка" aria-label="Плитка" onClick={() => setF({ ...f, view: "grid" })}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg></button>
+                <button type="button" aria-pressed={f.view === "list"} title="Список" aria-label="Список" onClick={() => setF({ ...f, view: "list" })}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1.5" /><rect x="4" y="11" width="16" height="4" rx="1.5" /><rect x="4" y="17" width="16" height="3" rx="1.5" /></svg></button>
+              </div>
               <label className="check small"><input type="checkbox" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /> <span className="grp-long">Групувати за поколінням</span><span className="grp-short">Групувати</span></label>
               <label htmlFor="f-sort" className="sort-label">Сортувати</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
@@ -193,7 +211,7 @@ function Catalog() {
           </div>
           {f.sort === "recommended" && hint && <p id="sort-hint" className="small muted" style={{ marginTop: -8 }}>Рекомендовані: за надійністю, але з різних марок і моделей, щоб перший екран не займала одна марка.</p>}
           {error && <p className="err">{error}</p>}
-          <div className="cards compact">
+          <div className={`cards compact${f.view === "list" ? " list" : ""}`}>
             {data?.items.map((c) => <CarCard key={c.slug} car={c}
               onAll={grouped && (c.group_count ?? 1) > 1 ? () => setF({ ...INIT, sort: f.sort, brand: c.brand, model: c.model, q: c.generation, group: "0" }) : undefined} />)}
             {data && !data.items.length && (

@@ -1,4 +1,5 @@
 import { Hint } from "@/components/Hint";
+import { Eyebrow } from "@/components/Eyebrow";
 import type { HintInfo } from "@/lib/types";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -71,7 +72,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
   const withSpecs = brands.reduce((n, b) => n + b.models_with_specs, 0);
   return (
     <>
-      <div className="page-head art art-brands"><p className="eyebrow">Довідник · {nf(brands.length)} марок · {nf(totalModels)} моделей</p><h1>Марки</h1>
+      <div className="page-head art art-brands"><Eyebrow label="Довідник" stats={[[nf(brands.length), "марок"], [nf(totalModels), "моделей"]]} /><h1>Марки</h1>
         <p>Оберіть марку, щоб побачити всі її моделі й покоління. Усі моделі, що випускалися з 1990 року. Для {nf(withSpecs)} моделей у каталозі вже є модифікації з характеристиками, цінами й надійністю;
           для решти показано роки випуску й тип кузова, характеристики додаються поступово.</p></div>
       <ModelSearch q={q} specs={!!specs} />

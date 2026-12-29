@@ -1,18 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { Arrow } from "./Arrow";
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { BODY, DRIVE, FUEL, span, usd } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { VinCandidate, VinDescriptor, VinResult } from "@/lib/types";
+import { copyText, readVins, writeVins, type SavedVin } from "@/lib/vins";
 
 const SOURCE: Record<string, string> = { nhtsa: "дані NHTSA (США)", vin_tables: "розшифровано з VIN за таблицями виробника", vin: "розшифровано з VIN" };
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
-/** VINs the user chose to keep, in this browser: one click looks them up again */
-const SAVED = "autowise.vins";
-type SavedVin = { vin: string; title: string };
-const readSaved = (): SavedVin[] => { try { return JSON.parse(localStorage.getItem(SAVED) || "[]"); } catch { return []; } };
 export const looksLikeVin = (s: string) => VIN_RE.test(s.replace(/[\s-]/g, "").toUpperCase());
 
 /** Type a VIN: the car is decoded and matched to catalogue modifications; pick one (or take the sure match at once). */
@@ -23,7 +21,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   /** every answer (the full report page builds on it); initial: a VIN to look up at once; full: this is the report page */
   onResult?: (r: VinResult | null) => void; initial?: string; full?: boolean;
 }) {
-  useStore(); // prices follow the chosen currency
+  const { toast } = useStore(); // prices follow the chosen currency
   const [own, setOwn] = useState("");
   const raw = value ?? own;
   const setRaw = onValue ?? setOwn;
@@ -32,8 +30,8 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   const [err, setErr] = useState<string | null>(null);
   const [picked, setPicked] = useState<VinCandidate | null>(null); // the sure match, already taken
   const [saved, setSaved] = useState<SavedVin[]>([]);
-  useEffect(() => setSaved(readSaved()), []);
-  const keep = (list: SavedVin[]) => { setSaved(list); localStorage.setItem(SAVED, JSON.stringify(list)); };
+  useEffect(() => setSaved(readVins()), []);
+  const keep = (list: SavedVin[]) => { setSaved(list); writeVins(list); };
   const clear = () => { setRaw(""); setRes(null); setErr(null); setPicked(null); onResult?.(null); };
 
   const look = async (extra: Record<string, string> = {}, given?: string) => {
@@ -62,7 +60,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
     if (!res?.valid) return;
     if (isSaved) return keep(saved.filter((x) => x.vin !== shownVin));
     const title = d ? `${d.brand}${d.model ? ` ${d.model}` : ""}${d.year ? `, ${d.year}` : ""}` : res.brands.join(" / ") || "Авто";
-    keep([{ vin: shownVin, title }, ...saved.filter((x) => x.vin !== shownVin)].slice(0, 12));
+    keep([{ vin: shownVin, title, at: new Date().toISOString() }, ...saved.filter((x) => x.vin !== shownVin)].slice(0, 12));
   };
   // a VIN handed in (from the address) is looked up once, as soon as it is in the field
   const ran = useRef<string | null>(null);
@@ -87,6 +85,11 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
             title={isSaved ? "Прибрати зі збережених" : "Зберегти цей VIN, щоб не вводити знову"}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" /></svg>
             <span>{isSaved ? "Збережено" : "Зберегти"}</span></button>
+        )}
+        {res?.valid && (
+          <button type="button" className="btn-save" onClick={async () => toast(await copyText(shownVin) ? "VIN скопійовано" : "Не вдалося скопіювати")} title="Скопіювати VIN">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
+            <span>Копіювати</span></button>
         )}
       </form>
       {saved.length > 0 && (
@@ -115,7 +118,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
             <span className="muted"> · {SOURCE[res.source] ?? "розшифровано з VIN"}</span>
           </p>
           {!full && <VinDetails res={res} />}
-          {!full && <div className="vin-cta"><Link className="more-link" href={`/vin?v=${res.vin}`}>Повний звіт за цим VIN <span aria-hidden="true">→</span></Link>
+          {!full && <div className="vin-cta"><Link className="more-link" href={`/vin?v=${res.vin}`}>Повний звіт за цим VIN <Arrow /></Link>
             <span className="small muted">комплектація, відкличні кампанії, скарги, краш-тести</span></div>}
           {res.notes.length > 0 && <p className="small muted">{res.notes.join(" ")}</p>}
           {res.choose_brand.length > 0 && (
