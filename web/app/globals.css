@@ -1062,3 +1062,19 @@ thead th:focus-within{z-index:6}
 .vin-help ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
 .vin-help .bad{color:var(--bad)}
 .vin-help .btn-sm{margin-top:4px}
+/* «Розширений пошук»: technical limits folded behind one button */
+.adv{border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.adv.open{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.adv-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border:0;border-radius:16px;background:transparent;color:var(--ink);font-weight:700;text-align:left;box-shadow:none}
+.adv-toggle > span:first-of-type{flex:1}
+.adv-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+.adv-toggle .chev{transition:transform .2s}
+.adv.open .adv-toggle .chev{transform:rotate(180deg)}
+.adv-toggle .badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 8px;font-size:12px;line-height:20px}
+.adv-body{padding:2px 14px 14px;gap:12px}
+.country-chips .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.country-chips .chip[aria-pressed="true"] .muted{color:inherit;opacity:.8}
+.country-filter .cf-head{gap:8px}
+.country-filter .cf-head .adv-toggle{width:auto;flex:1}
+.cf-chosen{padding:0 14px 12px}
+.country-filter .country-chips .chip{cursor:pointer}

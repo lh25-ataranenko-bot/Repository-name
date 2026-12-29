@@ -99,6 +99,13 @@ def weighted(score: dict[str, int | None], weights: dict[str, float]) -> tuple[i
     return (round(s / ws) if ws else None), used
 
 
+def range_km(car: Car) -> int | None:
+    """Worked-out range on a full tank or charge (the same figure the catalogue shows)."""
+    from .calc import real_range_km
+    r = car.get("range_km") if "range_km" in car else real_range_km(car)
+    return round(r) if r else None
+
+
 def passes(car: Car, f: dict[str, Any]) -> list[str]:
     """Mandatory filters. Returns the reasons a car is excluded (empty list = passes)."""
     reasons: list[str] = []
@@ -145,6 +152,35 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
             reasons.append("немає даних про об’єм двигуна (або електромобіль)")
         elif (d_lo and cc < d_lo * 1000 - 50) or (d_hi and cc > d_hi * 1000 + 50):
             reasons.append(f"об’єм {cc / 1000:.1f} л")
+    def at_least(key: str, field: str, what: str, unit: str) -> None:
+        need = f.get(key)
+        if need:
+            v = car.get(field)
+            if v is None:
+                reasons.append(f"немає даних: {what}")
+            elif v < need:
+                reasons.append(f"{what} {v:g} {unit}, потрібно від {need:g}")
+    at_least("trunk_from", "trunk", "багажник", "л")
+    at_least("torque_from", "torque", "крутний момент", "Н·м")
+    at_least("ncap_from", "ncap", "Euro NCAP", "★")
+    if f.get("acc_to"):
+        v = car.get("acc")
+        if v is None:
+            reasons.append("немає даних про розгін")
+        elif v > f["acc_to"]:
+            reasons.append(f"розгін {v:g} с, потрібно до {f['acc_to']:g} с")
+    if f.get("length_to"):
+        v = car.get("length")
+        if v is None:
+            reasons.append("немає даних про довжину")
+        elif v > f["length_to"]:
+            reasons.append(f"довжина {v} мм, потрібно до {f['length_to']} мм")
+    if f.get("range_from"):
+        v = range_km(car)
+        if v is None:
+            reasons.append("немає даних для запасу ходу")
+        elif v < f["range_from"]:
+            reasons.append(f"запас ходу ≈{v} км, потрібно від {f['range_from']} км")
     mx = f.get("max_cons")
     if mx:  # litres (or kWh for electric cars) per 100 km: the real figure when known, else the official one
         cons = car.get("cons_real") if car.get("cons_real") is not None else car.get("cons_pass")

@@ -9,6 +9,7 @@ import { BODY, span, usd, nf, plural } from "@/lib/format";
 import { Money } from "@/components/Money";
 import { BrandMark } from "@/components/BrandMark";
 import { ModelSearch } from "@/components/ModelSearch";
+import { CountryFilter } from "@/components/CountryFilter";
 
 export const metadata: Metadata = { title: "Марки", description: "Усі марки й моделі автомобілів, що випускалися з 1990 року: роки випуску, покоління, модифікації й ціни." };
 export const dynamic = "force-dynamic";
@@ -69,7 +70,8 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
   // countries with their number of makes, the biggest first: a row of chips above the makes
   const countries = Object.entries(brands.reduce<Record<string, number>>((m, b) => { if (b.country) m[b.country] = (m[b.country] ?? 0) + 1; return m; }, {}))
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "uk"));
-  const shownBrands = country ? brands.filter((b) => b.country === country) : brands;
+  const chosen = country.split(",").map((c) => c.trim()).filter((c) => countries.some(([k]) => k === c));
+  const shownBrands = chosen.length ? brands.filter((b) => b.country && chosen.includes(b.country)) : brands;
   const query = q.trim();
   const found = query ? await searchModels(query, !!specs) : null;
   const totalModels = brands.reduce((n, b) => n + b.models, 0);
@@ -89,13 +91,8 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
         </section>
       ) : (
         <section className="stack">
-        <nav className="chips country-chips" aria-label="Країна марки">
-          <Link className="chip" href="/models" aria-current={!country ? "true" : undefined}>Усі країни <span className="muted">{nf(brands.length)}</span></Link>
-          {countries.map(([c, n]) => (
-            <Link key={c} className="chip" href={`/models?country=${encodeURIComponent(c)}`} aria-current={country === c ? "true" : undefined}>{c} <span className="muted">{n}</span></Link>
-          ))}
-        </nav>
-        {country && <p className="muted">{country}: {nf(shownBrands.length)} {plural(shownBrands.length, "марка", "марки", "марок")}. Країна — де марку засновано або де її головний офіс.</p>}
+        <CountryFilter countries={countries} chosen={chosen} total={brands.length} />
+        {chosen.length > 0 && <p className="muted">{chosen.join(", ")}: {nf(shownBrands.length)} {plural(shownBrands.length, "марка", "марки", "марок")}.</p>}
         <div className="brand-grid">
           {shownBrands.map((b) => (
             <div key={b.brand} className="tile-wrap"><Link className="model-tile brand-tile" href={brandHref(b.brand)}>

@@ -13,6 +13,7 @@ import { ModelYearFields } from "@/components/ModelYearFields";
 import { GearFields } from "@/components/GearFields";
 import { FuelFields } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
+import { ADV_EMPTY, ADV_KEYS, AdvancedFilters, advChips, type Adv } from "@/components/AdvancedFilters";
 import type { Car } from "@/lib/types";
 
 const PAGE = 48;
@@ -21,7 +22,7 @@ const SAVED = "autowise.catalog";
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? 12 : PAGE);
 const INIT = {
   q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", hybrid_type: "", trans: "any", trans_type: "", drive: "any",
-  max_price: "", in_production: "", sort: "recommended", group: "1", hp_from: "", hp_to: "", max_cons: "", disp_from: "", disp_to: "", view: "grid",
+  max_price: "", in_production: "", sort: "recommended", group: "1", ...ADV_EMPTY, view: "grid",
 };
 type F = typeof INIT;
 type Data = { total: number; count: number; versions?: number; items: Car[] };
@@ -135,9 +136,7 @@ function Catalog() {
   if (f.trans_type) chips.push([(AUTO_TYPES[f.trans_type] ?? f.trans_type).replace(/ \(.*\)$/, ""), { trans_type: "" }]);
   if (f.drive !== "any") chips.push([`${DRIVE[f.drive] ?? f.drive} привід`, { drive: "any" }]);
   if (showPrices && f.max_price) chips.push([`до ${curSign(currency)}${nf(Number(f.max_price))}`, { max_price: "" }]);
-  if (f.hp_from || f.hp_to) chips.push([f.hp_from && f.hp_to ? `${f.hp_from}–${f.hp_to} к.с.` : f.hp_from ? `від ${f.hp_from} к.с.` : `до ${f.hp_to} к.с.`, { hp_from: "", hp_to: "" }]);
-  if (f.disp_from || f.disp_to) chips.push([f.disp_from && f.disp_to ? `${f.disp_from}–${f.disp_to} л` : f.disp_from ? `від ${f.disp_from} л` : `до ${f.disp_to} л`, { disp_from: "", disp_to: "" }]);
-  if (f.max_cons) chips.push([`витрата до ${f.max_cons} на 100 км`, { max_cons: "" }]);
+  advChips(f).forEach(([l, patch]) => chips.push([l, patch as Partial<F>]));
   if (f.in_production) chips.push(["Випускаються зараз", { in_production: "" }]);
   const opts = useOptions(f);
   const reset = () => setF({ ...INIT, sort: f.sort, group: f.group, view: f.view });
@@ -164,25 +163,9 @@ function Catalog() {
           <FuelFields idPrefix="f" opts={opts} value={{ fuel: f.fuel, hybrid_type: f.hybrid_type }} onChange={(v) => setF({ ...f, ...v })} />
           <GearFields idPrefix="f" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
           {sel("f-drive", "Привід", "drive", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
-          <fieldset className="field range-field"><legend>Потужність, к.с.</legend>
-            <div className="range-pair">
-              <input id="f-hp-from" type="number" inputMode="numeric" min={0} step={10} placeholder="від" aria-label="Потужність від, к.с." value={f.hp_from} onChange={set("hp_from")} />
-              <span aria-hidden="true">–</span>
-              <input id="f-hp-to" type="number" inputMode="numeric" min={0} step={10} placeholder="до" aria-label="Потужність до, к.с." value={f.hp_to} onChange={set("hp_to")} />
-            </div>
-          </fieldset>
-          <fieldset className="field range-field"><legend>Об’єм двигуна, л</legend>
-            <div className="range-pair">
-              <input id="f-disp-from" type="number" inputMode="decimal" min={0} max={10} step={0.1} placeholder="від" aria-label="Об’єм двигуна від, л" value={f.disp_from} onChange={set("disp_from")} />
-              <span aria-hidden="true">–</span>
-              <input id="f-disp-to" type="number" inputMode="decimal" min={0} max={10} step={0.1} placeholder="до" aria-label="Об’єм двигуна до, л" value={f.disp_to} onChange={set("disp_to")} />
-            </div>
-          </fieldset>
-          <div className="field"><label htmlFor="f-cons">Витрата до, на 100 км</label>
-            <input id="f-cons" type="number" inputMode="decimal" min={0} step={0.5} placeholder="л або кВт·год" value={f.max_cons} onChange={set("max_cons")} />
-            <span className="small muted">Реальна витрата, якщо відома, інакше паспортна. Для електромобілів — кВт·год.</span></div>
           {showPrices && <div className="field"><label htmlFor="f-max">Максимальна ціна, {curSign(currency)}</label><input id="f-max" type="number" min={0} step={500} placeholder="Без обмеження" value={f.max_price} onChange={set("max_price")} /></div>}
           <label className="check"><input type="checkbox" checked={f.in_production === "true"} onChange={(e) => setF({ ...f, in_production: e.target.checked ? "true" : "" })} /> Лише ті, що випускаються зараз</label>
+          <AdvancedFilters idPrefix="f" value={Object.fromEntries(ADV_KEYS.map((k) => [k, f[k]])) as Adv} onChange={(p) => setF({ ...f, ...p })} />
           <ResetFilters onClick={reset} />
           <button type="button" className="btn-primary filters-done" onClick={() => { setOpen(false); window.scrollTo({ top: 0 }); }}>
             {data ? `Показати ${nf(data.count)} ${grouped ? plural(data.count, "покоління", "покоління", "поколінь") : plural(data.count, "модифікацію", "модифікації", "модифікацій")}` : "Показати"}</button>

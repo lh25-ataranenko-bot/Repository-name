@@ -65,8 +65,8 @@ def test_vin_lookup_by_tables(client):
     d = client.get("/api/vin/TMAD381ABHJ123456").json()  # Hyundai D = Elantra or i30; engine A in 2017 = the 1.4 turbo
     assert set(d["model_options"]) == {"Elantra", "i30"} and d["decoded"]["displacement"] == 1353
     assert d["candidates"][0]["model"] == "i30" and "1.4" in d["candidates"][0]["name"]
-    d = client.get("/api/vin/VF1BM0B0H35123456").json()  # Renault M = Megane II or Scenic II; B = hatchback, no year
-    assert set(d["model_options"]) == {"Megane", "Scenic"} and d["candidates"][0]["model"] == "Megane"
+    d = client.get("/api/vin/VF1BM0B0H35123456").json()  # Renault M = Megane II or Scenic II; B = hatchback, so Megane; no year
+    assert d["decoded"]["model"] == "Megane" and d["candidates"][0]["model"] == "Megane"  # the hatchback letter rules out Scenic (MPV)
     assert d["candidates"][0]["generation"].startswith("II")
 
 

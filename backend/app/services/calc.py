@@ -123,8 +123,14 @@ def cost_per_100km(car: Car, env: Env) -> float | None:
 
 
 def real_range_km(car: Car) -> float | None:
-    c = consumption(car)
+    """Range on a full tank or charge: tank (l) or battery (kWh) × 100 ÷ consumption per 100 km.
+    Plug-in hybrids count fuel only, and only with a real-world figure: their official one includes
+    the battery and would promise thousands of kilometres."""
     cap = car.get("battery") if is_ev(car) else car.get("tank")
+    if not is_ev(car) and car.get("hybrid_type") in ("phev", "erev"):
+        real = car.get("cons_real")
+        return cap * 100 / real if cap and real and real >= 3 else None
+    c = consumption(car)
     return None if c is None or not cap else cap * 100 / c[0]
 
 

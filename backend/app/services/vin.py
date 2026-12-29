@@ -287,6 +287,9 @@ def descriptor(v: str, brands: list[str], year: int | None) -> dict[str, Any] | 
             continue
         if not set(sec["brands"]) & set(brands):
             continue
+        w = sec.get("when")  # the table holds only when another position has one of these characters
+        if w and v[w["pos"] - 1] not in w["in"]:
+            continue
         a, b = sec["pos"]
         items = sec["codes"].get(v[a - 1:b])
         if not items:

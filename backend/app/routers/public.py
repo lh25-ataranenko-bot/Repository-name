@@ -162,6 +162,12 @@ def list_cars(
     max_cons: float | None = Query(None, ge=0, le=100),
     disp_from: float | None = Query(None, ge=0, le=10),
     disp_to: float | None = Query(None, ge=0, le=10),
+    range_from: int | None = Query(None, ge=0, le=3000),
+    acc_to: float | None = Query(None, ge=0, le=60),
+    trunk_from: int | None = Query(None, ge=0, le=5000),
+    length_to: int | None = Query(None, ge=0, le=8000),
+    torque_from: int | None = Query(None, ge=0, le=3000),
+    ncap_from: int | None = Query(None, ge=1, le=5),
     in_production: bool = False,
     market: Literal["all", "eu", "us"] = "all",
     sort: Literal["recommended", "reliability", "price", "hp", "acc", "cost", "tco", "newest"] = "recommended",
@@ -175,7 +181,8 @@ def list_cars(
          "drive": drive, "max_price": max_price, "in_production": in_production, "market": market,
          "year_from": year_from, "year_to": year_to, "trans_type": trans_type, "hybrid_type": hybrid_type,
          "min_clearance": min_clearance, "hp_from": hp_from, "hp_to": hp_to, "max_cons": max_cons,
-         "disp_from": disp_from, "disp_to": disp_to}
+         "disp_from": disp_from, "disp_to": disp_to, "range_from": range_from, "acc_to": acc_to, "trunk_from": trunk_from,
+         "length_to": length_to, "torque_from": torque_from, "ncap_from": ncap_from}
     found = [c for c in cars if not passes(c, f)]
     if year:
         found = [with_year(c, year) for c in found]
@@ -820,6 +827,12 @@ def identify(db: Session, raw: str, model: str | None = None, year: int | None =
             mk = c.get("market") or "eu"
             fit[c["model"]] = max(fit.get(c["model"], 0), 2 if mk == home else 1 if mk == "both" else 0)
     options = sorted((x for x in vds.get("models", []) if x["brand"] == b and x["model"] in fit), key=lambda x: -fit[x["model"]])
+    if body and len(options) > 1:  # the body letter tells Megane (hatch, estate) from Scenic (MPV) and Fluence (sedan)
+        shaped = [x for x in options if any(c["brand"] == b and c["model"] == x["model"] and c.get("body") == body for c in cars)]
+        if shaped:
+            options = shaped
+    if not m and len(options) == 1:
+        m, hint = options[0]["model"], options[0]["years"]
     if not m and len(options) > 1:
         out["model_options"] = [x["model"] for x in options]
         found = []

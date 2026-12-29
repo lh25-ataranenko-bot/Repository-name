@@ -15,6 +15,9 @@ import { GearFields } from "@/components/GearFields";
 import { FuelFields } from "@/components/FuelFields";
 import { optList, useOptions } from "@/lib/options";
 import { ResetFilters } from "@/components/ResetFilters";
+import { ADV_EMPTY, ADV_KEYS, AdvancedFilters, advNums, type Adv } from "@/components/AdvancedFilters";
+/** every advanced field sent as null unless set, so an emptied field stops filtering */
+const ADV_NULL = Object.fromEntries(ADV_KEYS.map((k) => [k, null]));
 import { MissingCar } from "@/components/MissingCar";
 import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
@@ -22,7 +25,7 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 const RANK_STEP = 10;
 /** the first three places are framed gold, silver and bronze */
 const tierOf = (i: number) => ["gold", "silver", "bronze"][i] ?? "";
-const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
+const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", drive: "any", fuel: "any", hybrid_type: "", body: "any", ...ADV_EMPTY };
 
 const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? RANK_STEP : Infinity);
 
@@ -36,7 +39,8 @@ function Rating() {
   const [f, setF] = useState({
     max_price: Number(p.get("max_price") ?? 25000), brand: p.get("brand") ?? "", model: p.get("model") ?? "",
     year_from: p.get("year_from") ?? p.get("year") ?? "", year_to: p.get("year_to") ?? p.get("year") ?? "",
-    trans: p.get("trans") ?? "any", trans_type: p.get("trans_type") ?? "", min_clearance: p.get("min_clearance") ?? "",
+    trans: p.get("trans") ?? "any", trans_type: p.get("trans_type") ?? "",
+    ...(Object.fromEntries(ADV_KEYS.map((k) => [k, p.get(k) ?? ""])) as Adv),
     drive: p.get("drive") ?? "any", fuel: p.get("fuel") ?? "any", hybrid_type: p.get("hybrid_type") ?? "", body: p.get("body") ?? "any",
   });
   const opts = useOptions(f);
@@ -67,7 +71,7 @@ function Rating() {
     const filters = {
       ...f, max_price: showPrices ? f.max_price : null, brand: f.brand || null, model: f.model || null, market,
       year_from: n(f.year_from), year_to: n(f.year_to), year: f.year_from && f.year_from === f.year_to ? Number(f.year_from) : null,
-      trans_type: f.trans_type || null, hybrid_type: f.hybrid_type || null, min_clearance: n(f.min_clearance),
+      trans_type: f.trans_type || null, hybrid_type: f.hybrid_type || null, ...ADV_NULL, ...advNums(f),
     };
     const t = setTimeout(() => api<RatingResponse>("/api/rating", { method: "POST", json: { weights: w, filters } }).then(setData), 150);
     return () => clearTimeout(t);
@@ -159,9 +163,7 @@ function Rating() {
           {sel("drive", "Привід", [["any", "Будь-який"], ...optList(Object.entries(DRIVE), opts?.drives, f.drive)])}
           <FuelFields idPrefix="rt" opts={opts} value={{ fuel: f.fuel, hybrid_type: f.hybrid_type }} onChange={(v) => setF({ ...f, ...v })} />
           {sel("body", "Кузов", [["any", "Будь-який"], ...optList(Object.entries(BODY), opts?.bodies, f.body)])}
-          <div className="field"><label htmlFor="rt-clr">Кліренс від, мм</label>
-            <input id="rt-clr" type="number" min={0} max={400} step={10} placeholder="Без обмеження" value={f.min_clearance}
-              onChange={(e) => setF({ ...f, min_clearance: e.target.value })} /></div>
+          <AdvancedFilters idPrefix="rt" value={Object.fromEntries(ADV_KEYS.map((k) => [k, f[k]])) as Adv} onChange={(pp) => setF({ ...f, ...pp })} />
           <ResetFilters label="Скинути умови" onClick={reset} />
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} />
           <hr />

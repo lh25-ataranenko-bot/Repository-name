@@ -73,6 +73,18 @@ class Filters(BaseModel):
     year_from: Year | None = None
     year_to: Year | None = None
     min_clearance: int | None = Field(None, ge=0, le=500)  # mm; "Бездоріжжя" asks for 180+
+    # «Розширений пошук»
+    hp_from: int | None = Field(None, ge=0, le=3000)
+    hp_to: int | None = Field(None, ge=0, le=3000)
+    disp_from: float | None = Field(None, ge=0, le=10)  # litres
+    disp_to: float | None = Field(None, ge=0, le=10)
+    max_cons: float | None = Field(None, ge=0, le=100)
+    range_from: int | None = Field(None, ge=0, le=3000)  # km on a full tank / charge (worked out)
+    acc_to: float | None = Field(None, ge=0, le=60)  # 0–100 km/h, s
+    trunk_from: int | None = Field(None, ge=0, le=5000)  # litres
+    length_to: int | None = Field(None, ge=0, le=8000)  # mm
+    torque_from: int | None = Field(None, ge=0, le=3000)  # N·m
+    ncap_from: int | None = Field(None, ge=1, le=5)  # Euro NCAP stars
     drive: str | None = None
     in_production: bool = False
     market: Literal["all", "eu", "us"] = "all"

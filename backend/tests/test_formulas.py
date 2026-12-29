@@ -175,3 +175,24 @@ def test_displacement_filter():
     assert not passes(car, {"disp_from": 1.6, "disp_to": 2.0})  # 1598 cm³ is a 1.6
     assert passes(car, {"disp_from": 2.0})
     assert passes({**car, "displacement": None}, {"disp_to": 2.0})
+
+
+def test_advanced_filters_and_range():
+    from app.services.scoring import passes, range_km
+    car = {"brand": "X", "model": "Y", "body": "suv", "fuel": "petrol", "trans_type": "automatic", "drive": "FWD",
+           "tank": 60, "cons_pass": 7.5, "cons_real": 8.0, "acc": 9.5, "trunk": 500, "length": 4600, "torque": 250, "ncap": 5}
+    assert range_km(car) == 750
+    assert range_km({"fuel": "electric", "battery": 75, "cons_pass": 15, "cons_real": None}) == 500
+    assert range_km({"fuel": "hybrid", "hybrid_type": "phev", "tank": 50, "cons_pass": 1.2, "cons_real": None}) is None
+    ok = {"range_from": 700, "acc_to": 10, "trunk_from": 450, "length_to": 4700, "torque_from": 200, "ncap_from": 5}
+    assert not passes(car, ok)
+    for k, v in {"range_from": 800, "acc_to": 9, "trunk_from": 600, "length_to": 4500, "torque_from": 300}.items():
+        assert passes(car, {k: v}), k
+
+
+def test_renault_vin_layouts():
+    from app.services.vin import decode
+    models = lambda v: [m["model"] for m in (decode(v)["descriptor"] or {}).get("models", [])]
+    assert models("VF1RJA00X61234567") == ["Clio"]  # CMF layout: project in 4–6, the older table must not add Vel Satis
+    assert models("VF1AG000X64123456") == ["Zoe"]
+    assert decode("VF1JZ1B0H42123456")["descriptor"]["body"] == "minivan"  # older layout: body letter in 4
