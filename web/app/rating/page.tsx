@@ -20,8 +20,8 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 /** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
 const RANK_STEP = 10;
-/** gold for the best pick, silver for the rest of the top three, bronze for the rest of the top ten */
-const tierOf = (i: number) => (i === 0 ? "top1" : i < 3 ? "top3" : i < 10 ? "top10" : "");
+/** the best pick is gold; the top ten sit in one frame */
+const tierOf = (i: number) => (i === 0 ? "top1" : "");
 const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
 
 const firstPart = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? RANK_STEP : Infinity);
@@ -149,15 +149,11 @@ function Rating() {
             {(() => {
               const list = data?.ranked.slice(0, shown) ?? [];
               if (oneModel || list.length < 4) return list.map(card);
-              // nested frames: the top ten holds the top three, which opens with the best pick
+              // one frame round the top ten; the best pick inside it is gold
               return <>
                 <section className="tier tier-10" aria-label="Топ-10">
-                  <p className="rank-tier bronze"><span>Топ-10</span></p>
-                  <section className="tier tier-3" aria-label="Топ-3">
-                    <p className="rank-tier silver"><span>Топ-3</span></p>
-                    {list.slice(0, 3).map((r, i) => card(r, i))}
-                  </section>
-                  {list.slice(3, 10).map((r, i) => card(r, i + 3))}
+                  <p className="rank-tier"><span>Топ-10</span></p>
+                  {list.slice(0, 10).map((r, i) => card(r, i))}
                 </section>
                 {list.slice(10).map((r, i) => card(r, i + 10))}
               </>;

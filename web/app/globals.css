@@ -339,22 +339,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rank-item .pos{font-family:var(--f-display);font-size:24px;font-weight:800;color:var(--muted)}
 .rank-item.top1{border-color:var(--needle);box-shadow:0 0 0 1px var(--needle),0 12px 32px color-mix(in srgb,var(--needle) 16%,transparent)}
 .rank-item.top1 .pos{color:var(--needle)}
-.rank-item.top3,.rank-item.top10{--medal:#a9b4c2}
-.rank-item.top10{--medal:#c27c3e}
-.rank-item.top3,.rank-item.top10{border-color:var(--medal);box-shadow:0 0 0 1px var(--medal),0 12px 32px color-mix(in srgb,var(--medal) 16%,transparent)}
-.rank-item.top3 .pos,.rank-item.top10 .pos{color:var(--medal)}
-/* the tier headings, centred between two lines: best pick, top three, top ten */
-.rank-tier{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 -2px;font-size:13px;font-weight:700}
-.rank-tier:first-child{margin-top:0}
-.rank-tier::before,.rank-tier::after{content:"";flex:1;height:1px;background:var(--line)}
+/* the heading over the top ten */
+.rank-tier{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
 .rank-tier span{padding:4px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.rank-tier.gold span{border-color:var(--needle);background:color-mix(in srgb,var(--needle) 18%,var(--surface))}
-.rank-tier.silver span{border-color:#a9b4c2;background:color-mix(in srgb,#a9b4c2 18%,var(--surface))}
-.rank-tier.bronze span{border-color:#c27c3e;background:color-mix(in srgb,#c27c3e 18%,var(--surface))}
-.rank-tier.gold::before,.rank-tier.gold::after{background:linear-gradient(90deg,transparent,var(--needle))}
-.rank-tier.gold::after,.rank-tier.silver::after,.rank-tier.bronze::after{transform:scaleX(-1)}
-.rank-tier.silver::before,.rank-tier.silver::after{background:linear-gradient(90deg,transparent,#a9b4c2)}
-.rank-tier.bronze::before,.rank-tier.bronze::after{background:linear-gradient(90deg,transparent,#c27c3e)}
 .score-dial{text-align:center}
 .score-dial svg{width:84px;height:56px;display:block;margin:0 auto}
 .score-dial .arc{fill:none;stroke:var(--surface-2);stroke-width:8;stroke-linecap:round}
@@ -957,15 +944,12 @@ details[open] > .vin-sum::before,.vin-others[open] > summary::before{transform:r
 /* an open search list in the table header stays above the sticky rows below it */
 thead th:focus-within{z-index:6}
 
-/* rating frames: the top ten (bronze) holds the top three (silver), whose first card is the best pick (gold);
-   each frame's name sits in the middle of its top edge */
-.tier{position:relative;display:grid;gap:12px;border-radius:20px;padding:34px 14px 14px;border:1.5px solid var(--tier);
-  background:color-mix(in srgb,var(--tier) 6%,transparent);margin-top:12px}
-.tier-10{--tier:color-mix(in srgb,#c27c3e 70%,transparent)}
-.tier-3{--tier:color-mix(in srgb,#a9b4c2 75%,transparent);margin-top:4px;padding-inline:12px}
+/* rating: one frame round the top ten, its name in the middle of the top edge; the best pick inside is gold */
+.tier{position:relative;display:grid;gap:12px;border-radius:20px;padding:30px 14px 14px;margin-top:12px;
+  border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .tier > .rank-tier{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap}
-.tier > .rank-tier::before,.tier > .rank-tier::after{display:none}
-.tier > .rank-tier span{padding:5px 16px;font-size:13.5px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tier > .rank-tier span{padding:5px 18px;font-size:13.5px;border-color:color-mix(in srgb,var(--accent) 60%,var(--line));
+  background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .best-badge{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;
   border:1px solid var(--needle);background:color-mix(in srgb,var(--needle) 18%,var(--surface));color:var(--ink)}
-@media (max-width:560px){.tier{padding:24px 8px 8px;border-radius:16px}.tier-3{padding-inline:6px}}
+@media (max-width:560px){.tier{padding:26px 8px 8px;border-radius:16px}}
