@@ -167,3 +167,11 @@ def test_power_and_consumption_filters():
     assert passes(car, {"hp_to": 140})
     assert passes(car, {"max_cons": 7})
     assert passes({**car, "cons_pass": None}, {"max_cons": 7})
+
+
+def test_displacement_filter():
+    from app.services.scoring import passes
+    car = {"brand": "X", "model": "Y", "body": "suv", "fuel": "petrol", "trans_type": "automatic", "drive": "FWD", "displacement": 1598}
+    assert not passes(car, {"disp_from": 1.6, "disp_to": 2.0})  # 1598 cm³ is a 1.6
+    assert passes(car, {"disp_from": 2.0})
+    assert passes({**car, "displacement": None}, {"disp_to": 2.0})

@@ -21,7 +21,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   /** every answer (the full report page builds on it); initial: a VIN to look up at once; full: this is the report page */
   onResult?: (r: VinResult | null) => void; initial?: string; full?: boolean;
 }) {
-  const { toast } = useStore(); // prices follow the chosen currency
+  useStore(); // prices follow the chosen currency
   const [own, setOwn] = useState("");
   const raw = value ?? own;
   const setRaw = onValue ?? setOwn;
@@ -32,6 +32,12 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
   const [saved, setSaved] = useState<SavedVin[]>([]);
   useEffect(() => setSaved(readVins()), []);
   const keep = (list: SavedVin[]) => { setSaved(list); writeVins(list); };
+  const [copied, setCopied] = useState<string | null>(null);
+  const copyVin = async () => {
+    const ok = await copyText(raw.replace(/[\s-]/g, "").toUpperCase());
+    setCopied(ok ? "VIN скопійовано" : "Не вдалося скопіювати");
+    setTimeout(() => setCopied(null), 1800);
+  };
   const clear = () => { setRaw(""); setRes(null); setErr(null); setPicked(null); onResult?.(null); };
 
   const look = async (extra: Record<string, string> = {}, given?: string) => {
@@ -73,10 +79,16 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       <form className="row" style={{ alignItems: "end" }} onSubmit={(e) => { e.preventDefault(); look(); }}>
         <div className="field" style={{ flex: "1 1 240px" }}>
           <label htmlFor={id}>{label}</label>
-          <div className="vin-input">
+          <div className={`vin-input${looksLikeVin(raw) ? " has-copy" : ""}`}>
             <input id={id} value={raw} maxLength={20} autoComplete="off" spellCheck={false} placeholder="17 символів, напр. WVWZZZ1KZ6W000001"
               style={{ fontFamily: "var(--f-mono)", textTransform: "uppercase" }} onChange={(e) => setRaw(e.target.value)} />
+            {looksLikeVin(raw) && (
+              <button type="button" className="vin-copy" onClick={copyVin} aria-label="Скопіювати VIN" title="Скопіювати VIN">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
+              </button>
+            )}
             {raw && <button type="button" className="vin-clear" onClick={clear} aria-label="Стерти VIN" title="Стерти VIN">×</button>}
+            {copied && <span className="vin-copied" role="status">{copied}</span>}
           </div>
         </div>
         <button type="submit" className="btn-primary" disabled={busy || !raw.trim()}>{busy ? "Визначаю…" : "Визначити авто"}</button>
@@ -86,11 +98,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" /></svg>
             <span>{isSaved ? "Збережено" : "Зберегти"}</span></button>
         )}
-        {res?.valid && (
-          <button type="button" className="btn-save" onClick={async () => toast(await copyText(shownVin) ? "VIN скопійовано" : "Не вдалося скопіювати")} title="Скопіювати VIN">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
-            <span>Копіювати</span></button>
-        )}
+
       </form>
       {saved.length > 0 && (
         <div className="vin-saved" aria-label="Збережені VIN">
@@ -106,6 +114,7 @@ export function VinLookup({ id, label = "VIN", onPick, autoPick = false, value, 
       )}
       {err && <p className="err">{err}</p>}
       {res && !res.valid && <div className="notice">{res.errors.join(" ")}</div>}
+      {((res && !res.valid) || err) && <VinHelp raw={raw} onFix={(v) => { setRaw(v); look({}, v); }} />}
       {res?.valid && (
         <div className="stack" style={{ gap: 8 }} aria-live="polite">
           <p className="small">
@@ -211,5 +220,26 @@ function VinDetails({ res }: { res: VinResult }) {
       </table>
       {!x?.lines.length && !x?.models.length && <p className="small muted">Для цього виробника таблиць кодів моделі в нас немає: модель оберіть зі списку.</p>}
     </details>
+  );
+}
+
+/** When a VIN is not recognised: where to find it on the car and in the papers, and the usual typing slips. */
+function VinHelp({ raw, onFix }: { raw: string; onFix: (v: string) => void }) {
+  const v = raw.replace(/[\s-]/g, "").toUpperCase();
+  // I, O and Q never appear in a VIN: they are almost always 1, 0 and 0 typed as letters
+  const fixed = v.replace(/O|Q/g, "0").replace(/I/g, "1");
+  const odd = [...new Set(v.match(/[^A-HJ-NPR-Z0-9]/g) ?? [])];
+  return (
+    <div className="vin-help" role="note">
+      <b>Як знайти й перевірити VIN</b>
+      <ul>
+        <li>Символів має бути рівно 17, зараз: <b className={v.length === 17 ? "" : "bad"}>{v.length}</b>.</li>
+        {odd.length > 0 && <li>У VIN не буває літер I, O, Q та інших знаків — схоже на {odd.map((c) => `«${c}»`).join(", ")}.
+          {fixed !== v && fixed.length === 17 && <> <button type="button" className="btn-sm" onClick={() => onFix(fixed)}>Виправити на {fixed}</button></>}</li>}
+        <li><b>У документах:</b> свідоцтво про реєстрацію (техпаспорт), рядок «E» або «VIN»; поліс ОСЦПВ; договір купівлі.</li>
+        <li><b>На авто:</b> під лобовим склом зліва (видно ззовні), на стійці водійських дверей, на кузові під капотом.</li>
+        <li>VIN в оголошенні має збігатися з VIN на авто і в документах — якщо ні, це привід насторожитися.</li>
+      </ul>
+    </div>
   );
 }

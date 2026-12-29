@@ -79,14 +79,40 @@ function Rating() {
     const pf = PRESET_FILTERS[k]; // "Бездоріжжя": all-wheel drive and 180 mm+ clearance, editable in the form
     if (pf) setF((cur) => ({ ...cur, drive: pf.drive ?? cur.drive, min_clearance: pf.min_clearance ? String(pf.min_clearance) : cur.min_clearance }));
   };
-  const dirty = (Object.keys(DEFAULT_F) as (keyof typeof f)[]).some((k) => (k === "max_price" ? showPrices && f.max_price !== DEFAULT_F.max_price : f[k] !== DEFAULT_F[k]));
-  const reset = () => setF({ ...DEFAULT_F });
+  const reset = () => { setF({ ...DEFAULT_F }); if (presets) { setPreset("family"); setW({ ...(presets.family ?? presets.balanced).w }); } };
   // one make and model chosen: the list is that model's versions, no medals for the best of them
   const oneModel = !!(f.brand && f.model);
   const sel = (id: keyof typeof f, label: string, opts: [string, string][]) => (
     <div className="field"><label htmlFor={`rt-${id}`}>{label}</label>
       <select id={`rt-${id}`} value={f[id]} onChange={(e) => setF({ ...f, [id]: e.target.value })}>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
   );
+
+  const [why, setWhy] = useState<string | null>(null); // the card whose score is explained
+  /** the score broken down: each category's mark, its weight and how many of the final points it brings */
+  const explain = (c: RatingResponse["ranked"][number]["car"]) => {
+    if (!w) return null;
+    const used = CATS.filter(([k]) => w[k] > 0 && c.scores[k] != null);
+    const wsum = used.reduce((n, [k]) => n + w[k], 0);
+    const skipped = CATS.filter(([k]) => w[k] > 0 && c.scores[k] == null).map(([, l]) => l.toLowerCase());
+    const off = CATS.filter(([k]) => w[k] === 0).map(([, l]) => l.toLowerCase());
+    const rows = used.map(([k, l]) => ({ k, l, s: c.scores[k] as number, wk: w[k], pts: wsum ? (w[k] * (c.scores[k] as number)) / wsum : 0 }))
+      .sort((a, b) => b.pts - a.pts);
+    return (
+      <div className="why-box" id={`why-${c.slug}`}>
+        <table className="why-table">
+          <thead><tr><th>Категорія</th><th className="num">Оцінка</th><th className="num">Вага</th><th>Внесок у бал</th></tr></thead>
+          <tbody>{rows.map((x) => (
+            <tr key={x.k}><td>{x.l}</td><td className="num">{x.s}</td><td className="num">{x.wk}</td>
+              <td><span className="why-bar"><i style={{ width: `${Math.min(100, x.pts * 2.5)}%` }} /></span> <b className="num">{x.pts.toFixed(1)}</b></td></tr>
+          ))}</tbody>
+          <tfoot><tr><td colSpan={3}>Разом</td><td><b className="num">{rows.reduce((n, x) => n + x.pts, 0).toFixed(0)}</b> з 100</td></tr></tfoot>
+        </table>
+        <p className="small muted">Бал — середня оцінка категорій, зважена вашими пріоритетами: категорія з вагою 10 важить удвічі більше, ніж з вагою 5.
+          {skipped.length > 0 && <> Не враховано через брак даних: {skipped.join(", ")}.</>}
+          {off.length > 0 && <> Вимкнено (вага 0): {off.join(", ")}.</>}</p>
+      </div>
+    );
+  };
 
   const card = (r: RatingResponse["ranked"][number], i: number) => {
               const c = r.car;
@@ -106,7 +132,10 @@ function Rating() {
                     <div className="row" style={{ marginTop: 10 }}>
                       <Link className="btn btn-sm" href={`/cars/${c.slug}`}>Детальніше</Link>
                       <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
+                      {r.score != null && <button type="button" className="btn-sm btn-ghost why-btn" aria-expanded={why === c.slug} aria-controls={`why-${c.slug}`}
+                        onClick={() => setWhy(why === c.slug ? null : c.slug)}>{why === c.slug ? "Сховати пояснення" : "Пояснити оцінку"}</button>}
                     </div>
+                    {why === c.slug && explain(c)}
                   </div>
                   <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span>
                     {(() => { const lead = data?.ranked[0]?.score; const gap = i > 0 && lead != null && r.score != null ? Math.round(lead) - Math.round(r.score) : null;
@@ -123,7 +152,7 @@ function Rating() {
       <div className="side-layout">
         <aside className="panel stack">
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}><h3>Обов’язкові умови</h3>
-            {dirty && <ResetFilters iconOnly label="Скинути умови" onClick={reset} />}</div>
+            <ResetFilters iconOnly label="Скинути умови" onClick={reset} /></div>
           {showPrices && <BudgetField id="rt-max" label="Максимальна ціна" value={f.max_price} onChange={(v) => setF({ ...f, max_price: v })} />}
           <ModelYearFields idPrefix="rt" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
           <GearFields idPrefix="rt" opts={opts} value={{ trans: f.trans, trans_type: f.trans_type }} onChange={(v) => setF({ ...f, ...v })} />
@@ -133,7 +162,7 @@ function Rating() {
           <div className="field"><label htmlFor="rt-clr">Кліренс від, мм</label>
             <input id="rt-clr" type="number" min={0} max={400} step={10} placeholder="Без обмеження" value={f.min_clearance}
               onChange={(e) => setF({ ...f, min_clearance: e.target.value })} /></div>
-          {dirty && <ResetFilters label="Скинути умови" onClick={reset} />}
+          <ResetFilters label="Скинути умови" onClick={reset} />
           <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} />
           <hr />
           <h3>Пріоритети</h3>

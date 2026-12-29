@@ -21,7 +21,7 @@ const SAVED = "autowise.catalog";
 const pageSize = () => (typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches ? 12 : PAGE);
 const INIT = {
   q: "", brand: "", model: "", year_from: "", year_to: "", body: "any", fuel: "any", hybrid_type: "", trans: "any", trans_type: "", drive: "any",
-  max_price: "", in_production: "", sort: "recommended", group: "1", hp_from: "", hp_to: "", max_cons: "", view: "grid",
+  max_price: "", in_production: "", sort: "recommended", group: "1", hp_from: "", hp_to: "", max_cons: "", disp_from: "", disp_to: "", view: "grid",
 };
 type F = typeof INIT;
 type Data = { total: number; count: number; versions?: number; items: Car[] };
@@ -52,7 +52,15 @@ function Catalog() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false); // the filter panel on phones
   const [hint, setHint] = useState(false); // what «Рекомендовані» means
-  const { market, setMarket, currency, showPrices } = useStore();
+  const { market, setMarket, currency, showPrices, setCompare, toast } = useStore();
+  // list view: tick several cars and compare them in one go
+  const [picked, setPicked] = useState<string[]>([]);
+  const togglePick = (slug: string) => setPicked((cur) => {
+    if (cur.includes(slug)) return cur.filter((x) => x !== slug);
+    if (cur.length >= 5) { toast("Порівнювати можна до 5 авто"); return cur; }
+    return [...cur, slug];
+  });
+  const compareNow = () => { setCompare(picked); router.push("/compare"); };
   const sentinel = useRef<HTMLDivElement>(null);
 
   // The budget is typed in the chosen currency; the API filters in US dollars.
@@ -128,6 +136,7 @@ function Catalog() {
   if (f.drive !== "any") chips.push([`${DRIVE[f.drive] ?? f.drive} привід`, { drive: "any" }]);
   if (showPrices && f.max_price) chips.push([`до ${curSign(currency)}${nf(Number(f.max_price))}`, { max_price: "" }]);
   if (f.hp_from || f.hp_to) chips.push([f.hp_from && f.hp_to ? `${f.hp_from}–${f.hp_to} к.с.` : f.hp_from ? `від ${f.hp_from} к.с.` : `до ${f.hp_to} к.с.`, { hp_from: "", hp_to: "" }]);
+  if (f.disp_from || f.disp_to) chips.push([f.disp_from && f.disp_to ? `${f.disp_from}–${f.disp_to} л` : f.disp_from ? `від ${f.disp_from} л` : `до ${f.disp_to} л`, { disp_from: "", disp_to: "" }]);
   if (f.max_cons) chips.push([`витрата до ${f.max_cons} на 100 км`, { max_cons: "" }]);
   if (f.in_production) chips.push(["Випускаються зараз", { in_production: "" }]);
   const opts = useOptions(f);
@@ -160,6 +169,13 @@ function Catalog() {
               <input id="f-hp-from" type="number" inputMode="numeric" min={0} step={10} placeholder="від" aria-label="Потужність від, к.с." value={f.hp_from} onChange={set("hp_from")} />
               <span aria-hidden="true">–</span>
               <input id="f-hp-to" type="number" inputMode="numeric" min={0} step={10} placeholder="до" aria-label="Потужність до, к.с." value={f.hp_to} onChange={set("hp_to")} />
+            </div>
+          </fieldset>
+          <fieldset className="field range-field"><legend>Об’єм двигуна, л</legend>
+            <div className="range-pair">
+              <input id="f-disp-from" type="number" inputMode="decimal" min={0} max={10} step={0.1} placeholder="від" aria-label="Об’єм двигуна від, л" value={f.disp_from} onChange={set("disp_from")} />
+              <span aria-hidden="true">–</span>
+              <input id="f-disp-to" type="number" inputMode="decimal" min={0} max={10} step={0.1} placeholder="до" aria-label="Об’єм двигуна до, л" value={f.disp_to} onChange={set("disp_to")} />
             </div>
           </fieldset>
           <div className="field"><label htmlFor="f-cons">Витрата до, на 100 км</label>
@@ -212,13 +228,33 @@ function Catalog() {
           {f.sort === "recommended" && hint && <p id="sort-hint" className="small muted" style={{ marginTop: -8 }}>Рекомендовані: за надійністю, але з різних марок і моделей, щоб перший екран не займала одна марка.</p>}
           {error && <p className="err">{error}</p>}
           <div className={`cards compact${f.view === "list" ? " list" : ""}`}>
-            {data?.items.map((c) => <CarCard key={c.slug} car={c}
-              onAll={grouped && (c.group_count ?? 1) > 1 ? () => setF({ ...INIT, sort: f.sort, brand: c.brand, model: c.model, q: c.generation, group: "0" }) : undefined} />)}
+            {data?.items.map((c) => {
+              const card = <CarCard key={c.slug} car={c}
+                onAll={grouped && (c.group_count ?? 1) > 1 ? () => setF({ ...INIT, sort: f.sort, brand: c.brand, model: c.model, q: c.generation, group: "0" }) : undefined} />;
+              if (f.view !== "list") return card;
+              const on = picked.includes(c.slug);
+              return (
+                <div key={c.slug} className={`pick-wrap${on ? " on" : ""}`}>
+                  <label className="pick-box" title={on ? "Прибрати з вибраних" : "Вибрати для порівняння"}>
+                    <input type="checkbox" checked={on} onChange={() => togglePick(c.slug)} aria-label={`Вибрати для порівняння: ${c.brand} ${c.model} ${c.name}`} />
+                    <span aria-hidden="true" />
+                  </label>
+                  {card}
+                </div>
+              );
+            })}
             {data && !data.items.length && (
               <div className="empty" style={{ gridColumn: "1/-1" }}><b>Нічого не знайдено</b><span>Послабте фільтри{showPrices ? " або збільште максимальну ціну" : ""}.</span><ResetFilters onClick={reset} />
                 <MissingCar key={`${f.brand}|${f.model}|${f.year_from}|${f.year_to}|${f.q}`} prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to, query: f.q }} /></div>
             )}
           </div>
+          {f.view === "list" && picked.length > 0 && (
+            <div className="pick-bar" role="region" aria-label="Вибрані для порівняння">
+              <span>Вибрано: <b>{picked.length}</b> з 5</span>
+              <button type="button" className="btn-ghost btn-sm" onClick={() => setPicked([])}>Скасувати</button>
+              <button type="button" className="btn-primary" disabled={picked.length < 2} onClick={compareNow}>{picked.length < 2 ? "Виберіть ще одне" : `Порівняти вибрані (${picked.length})`}</button>
+            </div>
+          )}
           {data && data.items.length < data.count && (
             <div className="list-more" ref={sentinel}>
               {typeof IntersectionObserver === "undefined"

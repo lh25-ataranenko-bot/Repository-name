@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CarCard } from "./CarCard";
+import { ResetFilters } from "./ResetFilters";
 import { api } from "@/lib/api";
 import { clearRecent, readRecent } from "@/lib/recent";
 import type { Car } from "@/lib/types";
@@ -18,7 +19,7 @@ export function RecentCars({ limit = 4 }: { limit?: number }) {
   return (
     <section className="stack" style={{ marginTop: 44 }}>
       <div className="spread"><h2>Нещодавно переглянуті</h2>
-        <button type="button" className="btn-ghost btn-sm" onClick={() => { clearRecent(); setCars([]); }}>Очистити</button></div>
+        <ResetFilters label="Очистити" onClick={() => { clearRecent(); setCars([]); }} /></div>
       <div className="cards">{cars.map((c) => <CarCard key={c.slug} car={c} />)}</div>
     </section>
   );

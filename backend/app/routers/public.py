@@ -160,6 +160,8 @@ def list_cars(
     hp_from: int | None = Query(None, ge=0, le=3000),
     hp_to: int | None = Query(None, ge=0, le=3000),
     max_cons: float | None = Query(None, ge=0, le=100),
+    disp_from: float | None = Query(None, ge=0, le=10),
+    disp_to: float | None = Query(None, ge=0, le=10),
     in_production: bool = False,
     market: Literal["all", "eu", "us"] = "all",
     sort: Literal["recommended", "reliability", "price", "hp", "acc", "cost", "tco", "newest"] = "recommended",
@@ -172,7 +174,8 @@ def list_cars(
     f = {"q": q, "q_models": q_models, "brand": brand, "model": model, "year": year, "body": body, "fuel": fuel, "trans": trans,
          "drive": drive, "max_price": max_price, "in_production": in_production, "market": market,
          "year_from": year_from, "year_to": year_to, "trans_type": trans_type, "hybrid_type": hybrid_type,
-         "min_clearance": min_clearance, "hp_from": hp_from, "hp_to": hp_to, "max_cons": max_cons}
+         "min_clearance": min_clearance, "hp_from": hp_from, "hp_to": hp_to, "max_cons": max_cons,
+         "disp_from": disp_from, "disp_to": disp_to}
     found = [c for c in cars if not passes(c, f)]
     if year:
         found = [with_year(c, year) for c in found]

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
  * The search box on «Марки»: results follow the typing (a short pause, then the list updates)
  * and the «Лише з характеристиками» box applies at once. The button still works without JavaScript.
  */
-export function ModelSearch({ q, specs }: { q: string; specs: boolean }) {
+export function ModelSearch({ q, specs, country = "" }: { q: string; specs: boolean; country?: string }) {
   const router = useRouter();
   const [text, setText] = useState(q);
   const [only, setOnly] = useState(specs);
@@ -19,7 +19,9 @@ export function ModelSearch({ q, specs }: { q: string; specs: boolean }) {
       const p = new URLSearchParams();
       if (text.trim()) p.set("q", text.trim());
       if (only) p.set("specs", "1");
+      if (country && !text.trim()) p.set("country", country); // the chosen country stays while browsing makes
       const qs = p.toString();
+      if (qs === window.location.search.slice(1)) return;
       start(() => router.replace(qs ? `/models?${qs}` : "/models", { scroll: false }));
     }, text.trim().length === 1 ? 600 : 300);
     return () => clearTimeout(t);

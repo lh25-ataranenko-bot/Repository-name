@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MissingCar } from "@/components/MissingCar";
 import { api } from "@/lib/api";
-import { BODY, span, usd, nf } from "@/lib/format";
+import { BODY, span, usd, nf, plural } from "@/lib/format";
 import { Money } from "@/components/Money";
 import { BrandMark } from "@/components/BrandMark";
 import { ModelSearch } from "@/components/ModelSearch";
@@ -63,9 +63,13 @@ async function searchModels(q: string, specs: boolean): Promise<ModelRow[]> {
 }
 
 
-export default async function Models({ searchParams }: { searchParams: Promise<{ q?: string; specs?: string }> }) {
-  const { q = "", specs } = await searchParams;
+export default async function Models({ searchParams }: { searchParams: Promise<{ q?: string; specs?: string; country?: string }> }) {
+  const { q = "", specs, country = "" } = await searchParams;
   const brands = await api<BrandRow[]>("/api/brands");
+  // countries with their number of makes, the biggest first: a row of chips above the makes
+  const countries = Object.entries(brands.reduce<Record<string, number>>((m, b) => { if (b.country) m[b.country] = (m[b.country] ?? 0) + 1; return m; }, {}))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "uk"));
+  const shownBrands = country ? brands.filter((b) => b.country === country) : brands;
   const query = q.trim();
   const found = query ? await searchModels(query, !!specs) : null;
   const totalModels = brands.reduce((n, b) => n + b.models, 0);
@@ -75,7 +79,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
       <div className="page-head art art-brands"><Eyebrow label="Довідник" stats={[[nf(brands.length), "марок"], [nf(totalModels), "моделей"]]} /><h1>Марки</h1>
         <p>Оберіть марку, щоб побачити всі її моделі й покоління. Усі моделі, що випускалися з 1990 року. Для {nf(withSpecs)} моделей у каталозі вже є модифікації з характеристиками, цінами й надійністю;
           для решти показано роки випуску й тип кузова, характеристики додаються поступово.</p></div>
-      <ModelSearch q={q} specs={!!specs} />
+      <ModelSearch q={q} specs={!!specs} country={country} />
       {found ? (
         <section className="stack">
           <div className="spread"><h2>Знайдено: {nf(found.length)}{found.length === 120 ? "+" : ""}</h2><Link href="/models">Усі марки</Link></div>
@@ -84,8 +88,16 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
           <MissingCar prefill={{ query: q }} label={found.length ? "Немає потрібної моделі? Повідомте нам" : "Не знайшли авто? Повідомте нам"} />
         </section>
       ) : (
+        <section className="stack">
+        <nav className="chips country-chips" aria-label="Країна марки">
+          <Link className="chip" href="/models" aria-current={!country ? "true" : undefined}>Усі країни <span className="muted">{nf(brands.length)}</span></Link>
+          {countries.map(([c, n]) => (
+            <Link key={c} className="chip" href={`/models?country=${encodeURIComponent(c)}`} aria-current={country === c ? "true" : undefined}>{c} <span className="muted">{n}</span></Link>
+          ))}
+        </nav>
+        {country && <p className="muted">{country}: {nf(shownBrands.length)} {plural(shownBrands.length, "марка", "марки", "марок")}. Країна — де марку засновано або де її головний офіс.</p>}
         <div className="brand-grid">
-          {brands.map((b) => (
+          {shownBrands.map((b) => (
             <div key={b.brand} className="tile-wrap"><Link className="model-tile brand-tile" href={brandHref(b.brand)}>
               <BrandMark logo={b.logo} logoDark={b.logo_dark} />
               <b>{b.brand}</b>
@@ -95,6 +107,7 @@ export default async function Models({ searchParams }: { searchParams: Promise<{
             </Link>{b.hint && <Hint className="hint-icon" info={b.hint}><span className="sr-only">Про марку {b.brand}</span></Hint>}</div>
           ))}
         </div>
+        </section>
       )}
     </>
   );

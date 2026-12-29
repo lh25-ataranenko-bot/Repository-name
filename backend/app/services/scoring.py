@@ -138,6 +138,13 @@ def passes(car: Car, f: dict[str, Any]) -> list[str]:
     lo_hp, hi_hp = f.get("hp_from"), f.get("hp_to")
     if (lo_hp or hi_hp) and car.get("hp") is not None and ((lo_hp and car["hp"] < lo_hp) or (hi_hp and car["hp"] > hi_hp)):
         reasons.append(f"потужність {car['hp']} к.с.")
+    d_lo, d_hi = f.get("disp_from"), f.get("disp_to")  # litres; the catalogue keeps cm³
+    if d_lo or d_hi:
+        cc = car.get("displacement")
+        if not cc:
+            reasons.append("немає даних про об’єм двигуна (або електромобіль)")
+        elif (d_lo and cc < d_lo * 1000 - 50) or (d_hi and cc > d_hi * 1000 + 50):
+            reasons.append(f"об’єм {cc / 1000:.1f} л")
     mx = f.get("max_cons")
     if mx:  # litres (or kWh for electric cars) per 100 km: the real figure when known, else the official one
         cons = car.get("cons_real") if car.get("cons_real") is not None else car.get("cons_pass")
