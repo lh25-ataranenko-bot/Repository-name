@@ -4,7 +4,7 @@ import { CompareLabel } from "@/components/CompareLabel";
 import { BudgetField } from "@/components/BudgetField";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Fragment, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Dial } from "@/components/ScoreBars";
 import { BrandMark } from "@/components/BrandMark";
 import { api } from "@/lib/api";
@@ -20,8 +20,7 @@ import type { CategoryKey, Meta, RatingResponse } from "@/lib/types";
 
 /** phones show the best ten first and the rest of the list as you scroll; wider screens show it all */
 const RANK_STEP = 10;
-/** gold for the best pick, silver for the rest of the top three, bronze for the top ten; each tier has a heading */
-const TIERS: Record<number, [string, string]> = { 0: ["Найкращий вибір", "gold"], 1: ["Топ-3", "silver"], 3: ["Топ-10", "bronze"] };
+/** gold for the best pick, silver for the rest of the top three, bronze for the rest of the top ten */
 const tierOf = (i: number) => (i === 0 ? "top1" : i < 3 ? "top3" : i < 10 ? "top10" : "");
 const DEFAULT_F = { max_price: 25000, brand: "", model: "", year_from: "", year_to: "", trans: "any", trans_type: "", min_clearance: "", drive: "any", fuel: "any", hybrid_type: "", body: "any" };
 
@@ -89,6 +88,31 @@ function Rating() {
       <select id={`rt-${id}`} value={f[id]} onChange={(e) => setF({ ...f, [id]: e.target.value })}>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
   );
 
+  const card = (r: RatingResponse["ranked"][number], i: number) => {
+              const c = r.car;
+              return (
+                <article key={c.slug} className={`rank-item ${oneModel ? "" : tierOf(i)}`}>
+                  <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
+                  <span className="pos">{i + 1}</span>
+                  <div style={{ minWidth: 0 }}>
+                    {!oneModel && i === 0 && <span className="best-badge">Найкращий вибір</span>}
+                    <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>
+                    <h3>{c.brand} {c.model} {c.name}</h3>
+                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
+                    <div className="mini">{CATS.map(([k, l]) => (
+                      <div key={k} title={`${l}: ${c.scores[k] ?? "немає даних"}`}><span>{l}</span><div className="bar"><i style={{ width: `${c.scores[k] ?? 0}%`, opacity: w && w[k] === 0 ? 0.35 : 1 }} /></div></div>
+                    ))}</div>
+                    <ul className="reasons">{r.reasons.map((x) => <li key={x.text} className={x.kind === "plus" ? "" : x.kind}>{fxText(x.text, currency)}</li>)}</ul>
+                    <div className="row" style={{ marginTop: 10 }}>
+                      <Link className="btn btn-sm" href={`/cars/${c.slug}`}>Детальніше</Link>
+                      <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
+                    </div>
+                  </div>
+                  <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span></div>
+                </article>
+              );
+  };
+
   return (
     <>
       <div className="page-head art art-rating"><p className="eyebrow">Рейтинги та рекомендації</p><h1>Рейтинг під ваші пріоритети</h1>
@@ -122,33 +146,22 @@ function Rating() {
         <section className="stack" style={{ minWidth: 0 }}>
           <p className="muted">{data ? `Підходить: ${data.matched} з ${data.matched + data.excluded_total}${data.matched > data.ranked.length ? `, показано найкращі ${nf(data.ranked.length)}` : ""}. Пріоритет: ${(PRESETS[preset] ?? "власні ваги").toLowerCase()}.` : "Рахуємо рейтинг…"}</p>
           <div className="rank">
-            {data?.ranked.slice(0, shown).map((r, i) => {
-              const c = r.car;
-              const tier = oneModel ? undefined : TIERS[i];
-              return (
-                <Fragment key={c.slug}>
-                {tier && <p className={`rank-tier ${tier[1]}`}><span>{tier[0]}</span></p>}
-                <article className={`rank-item ${oneModel ? "" : tierOf(i)}`}>
-                  <BrandMark logo={c.brand_logo} logoDark={c.brand_logo_dark} />
-                  <span className="pos">{i + 1}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <p className="crumb">{c.brand} › {c.model} › {c.generation}</p>
-                    <h3>{c.brand} {c.model} {c.name}</h3>
-                    <p className="small muted">{yearsOf(c)} · {FUEL[c.fuel]} · {c.transmission}{!showPrices ? "" : c.for_year ? ` · ${usd(c.price_for_year)} за авто ${c.for_year} р.` : ` · ${usd(c.price)}`}</p>
-                    <div className="mini">{CATS.map(([k, l]) => (
-                      <div key={k} title={`${l}: ${c.scores[k] ?? "немає даних"}`}><span>{l}</span><div className="bar"><i style={{ width: `${c.scores[k] ?? 0}%`, opacity: w && w[k] === 0 ? 0.35 : 1 }} /></div></div>
-                    ))}</div>
-                    <ul className="reasons">{r.reasons.map((x) => <li key={x.text} className={x.kind === "plus" ? "" : x.kind}>{fxText(x.text, currency)}</li>)}</ul>
-                    <div className="row" style={{ marginTop: 10 }}>
-                      <Link className="btn btn-sm" href={`/cars/${c.slug}`}>Детальніше</Link>
-                      <button className={`btn-sm ${compare.includes(c.slug) ? "btn-primary" : ""}`} onClick={() => toggleCompare(c.slug)}><CompareLabel on={compare.includes(c.slug)} /></button>
-                    </div>
-                  </div>
-                  <div className="score-dial">{r.score != null ? <Dial score={r.score} /> : "—"}<span className="small muted">бал з 100</span></div>
-                </article>
-                </Fragment>
-              );
-            })}
+            {(() => {
+              const list = data?.ranked.slice(0, shown) ?? [];
+              if (oneModel || list.length < 4) return list.map(card);
+              // nested frames: the top ten holds the top three, which opens with the best pick
+              return <>
+                <section className="tier tier-10" aria-label="Топ-10">
+                  <p className="rank-tier bronze"><span>Топ-10</span></p>
+                  <section className="tier tier-3" aria-label="Топ-3">
+                    <p className="rank-tier silver"><span>Топ-3</span></p>
+                    {list.slice(0, 3).map((r, i) => card(r, i))}
+                  </section>
+                  {list.slice(3, 10).map((r, i) => card(r, i + 3))}
+                </section>
+                {list.slice(10).map((r, i) => card(r, i + 10))}
+              </>;
+            })()}
             {data && !data.ranked.length && <div className="empty"><b>Жодне авто не проходить обов’язкові умови</b><span>{showPrices ? "Збільште бюджет або змініть" : "Змініть"} коробку, привід чи паливо.</span>
               <div className="row" style={{ justifyContent: "center" }}><ResetFilters label="Скинути умови" onClick={reset} />
                 <MissingCar compact prefill={{ brand: f.brand, model: f.model, year: f.year_from || f.year_to }} /></div></div>}
