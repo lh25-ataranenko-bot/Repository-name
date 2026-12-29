@@ -339,17 +339,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rank-item .pos{font-family:var(--f-display);font-size:24px;font-weight:800;color:var(--muted)}
 .rank-item.top1{border-color:var(--needle);box-shadow:0 0 0 1px var(--needle),0 12px 32px color-mix(in srgb,var(--needle) 16%,transparent)}
 .rank-item.top1 .pos{color:var(--needle)}
-.rank-item.top3{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.rank-item.top3{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 32px color-mix(in srgb,var(--accent) 16%,transparent)}
 .rank-item.top3 .pos{color:var(--accent)}
-.rank-item.top10{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}
-/* tier headings between the ranks: best pick, top three, top ten, the rest */
+.rank-item.top10{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 8px 22px color-mix(in srgb,var(--accent) 8%,transparent)}
+.rank-item.top10 .pos{color:color-mix(in srgb,var(--accent) 70%,var(--muted))}
+/* the heading over the best pick */
 .rank-tier{display:flex;align-items:center;gap:12px;margin:10px 0 -2px;font-size:13px;font-weight:700}
 .rank-tier:first-child{margin-top:0}
 .rank-tier::after{content:"";flex:1;height:1px;background:var(--line)}
 .rank-tier span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .rank-tier.gold span{border-color:var(--needle);color:var(--ink);background:color-mix(in srgb,var(--needle) 18%,var(--surface))}
-.rank-tier.silver span{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
-.rank-tier.blue span{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 .score-dial{text-align:center}
 .score-dial svg{width:84px;height:56px;display:block;margin:0 auto}
 .score-dial .arc{fill:none;stroke:var(--surface-2);stroke-width:8;stroke-linecap:round}
