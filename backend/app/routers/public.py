@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from ..config import get_settings
 from ..db import get_db
 from ..schemas import AssistantIn, AuctionIn, CheckIn, CompareIn, CustomsIn, DeliveryIn, ScenariosIn, ParseIn, RatingIn, TcoIn
-from ..services import assistant, auction, customs, delivery, fx, listing, vin
+from ..services import assistant, auction, customs, delivery, fuel, fx, listing, vin
 from ..services.calc import Credit, Env, default_inputs, price_for_year, tco
 from ..services.cache import Counter, catalog_cache
 from ..services.markets import in_market
@@ -59,6 +59,12 @@ def fx_rates() -> dict[str, Any]:
     return fx.rates()
 
 
+@router.get("/fuel")
+def fuel_prices() -> dict[str, Any]:
+    """Average fuel prices in Ukraine (UAH per litre) used in the cost figures, with their date and source."""
+    return fuel.prices()
+
+
 @router.get("/meta")
 def meta() -> dict[str, Any]:
     env = Env.default()
@@ -68,7 +74,7 @@ def meta() -> dict[str, Any]:
         # False: catalogue prices are hidden, budget filters are off and the cost calculator needs a price from the user.
         "show_prices": get_settings().show_prices,
         "env": {**env.__dict__}, "current_year": this_year(), "year_min": MIN_YEAR, "year_max": max_year(),
-        "fx": fx.rates(),
+        "fx": fx.rates(), "fuel": fuel.prices(),
     }
 
 

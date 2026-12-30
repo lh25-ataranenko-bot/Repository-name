@@ -28,6 +28,10 @@ async def lifespan(_: FastAPI):
         from .services import fx
         fx.rates()  # marks the refresh as started
         fx.refresh()
+    if settings.fuel_online:
+        from .services import fuel
+        fuel.prices()
+        fuel.refresh()
     # Load and score the catalogue once, so the first visitor does not wait for it.
     try:
         with SessionLocal() as db:

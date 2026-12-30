@@ -46,8 +46,10 @@ class Settings(BaseSettings):
     assistant_per_minute: int = 10
 
     # Default assumptions for cost calculations (editable by the user per request)
-    petrol_uah: float = 58.5
-    diesel_uah: float = 55.9
+    # Fallback fuel prices, UAH per litre (АЗС24 averages for Ukraine on 30.12.2026); the live АЗС24 averages
+    # replace them as soon as they are fetched (services/fuel.py).
+    petrol_uah: float = 74.4
+    diesel_uah: float = 86.8
     kwh_uah: float = 4.32
     # Hydrogen, UAH per kg. Ukraine has no public hydrogen stations yet: EU pump price (about €14/kg).
     h2_uah: float = 650.0
@@ -57,6 +59,9 @@ class Settings(BaseSettings):
     fx_online: bool = True
     fx_refresh_minutes: int = 60
     fx_timeout: float = 5.0
+    fuel_online: bool = True
+    fuel_refresh_minutes: int = 180
+    fuel_timeout: float = 6.0
     km_per_year: int = 15000
     # VIN decoding: NHTSA vPIC (free, no key) adds the model and engine of North American cars. Off: offline decoding only.
     vin_online: bool = True

@@ -19,7 +19,8 @@ const FIELDS: [keyof TcoInputs, string, number][] = [
   ["price", "Ціна купівлі, {c}", 100], ["cons", "Витрата на 100 км", 0.1], ["maint", "ТО, {c}/рік", 10],
   ["repair", "Ремонти, {c}/рік", 10], ["ins", "Страхування, {c}/рік", 10], ["dep_pct", "Знецінення, %/рік", 0.5],
 ];
-const DEFAULT_ENV: Env = { petrol: 58.5, diesel: 55.9, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
+const DEFAULT_ENV: Env = { petrol: 74.4, diesel: 86.8, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
+type Fuel = { petrol: number; diesel: number; lpg: number | null; date: string | null; source: string; source_name: string | null; source_url: string | null };
 
 function Tco() {
   const { compare, setCompare, toggleCompare, years, setYear, ready, currency, showPrices, fx } = useStore();
@@ -27,6 +28,13 @@ function Tco() {
   const [env, setEnv] = useState<Env>(DEFAULT_ENV);
   // the dollar rate is always the official NBU rate (the same as in the header); it cannot be typed
   useEffect(() => { if (fx.usd_uah) setEnv((e) => (e.rate === fx.usd_uah ? e : { ...e, rate: fx.usd_uah })); }, [fx.usd_uah]);
+  // average pump prices (АЗС24), unless the user typed their own
+  const [fuel, setFuel] = useState<Fuel | null>(null);
+  const [ownFuel, setOwnFuel] = useState({ petrol: false, diesel: false });
+  useEffect(() => { api<Fuel>("/api/fuel").then(setFuel).catch(() => null); }, []);
+  useEffect(() => {
+    if (fuel) setEnv((e) => ({ ...e, petrol: ownFuel.petrol ? e.petrol : fuel.petrol, diesel: ownFuel.diesel ? e.diesel : fuel.diesel }));
+  }, [fuel, ownFuel.petrol, ownFuel.diesel]);
   const [ov, setOv] = useState<Record<string, Partial<TcoInputs>>>({});
   const [loanOn, setLoanOn] = useState(false);
   const [loanIn, setLoanIn] = useState<CreditInput>({ down_payment_pct: 30, rate_pct: 18, term_months: 60 });
@@ -63,10 +71,11 @@ function Tco() {
     return (
       <div className="field"><label htmlFor={`e-${k}`}>{label}</label>
         <input id={`e-${k}`} type="number" min={0} step={money && currency === "UAH" ? 100 : step} defaultValue={shown}
-          key={money ? `${k}-${currency}` : k}
+          key={money ? `${k}-${currency}` : k === "petrol" || k === "diesel" ? `${k}-${ownFuel[k] ? "own" : env[k]}` : k}
           onChange={(e) => {
             const v = parseFloat(e.target.value);
             if (!Number.isFinite(v) || v < 0) return;
+            if (k === "petrol" || k === "diesel") setOwnFuel((o) => ({ ...o, [k]: true }));
             setEnv({ ...env, [k]: money ? toUsd(v, currency) : v });
           }} /></div>
     );
@@ -91,7 +100,10 @@ function Tco() {
           {envField("kwh", "Електроенергія, грн/кВт·год", 0.01)}{envField("h2", "Водень, грн/кг", 10)}{envField("other", `Інші витрати, ${curSign(currency)}/рік`, 10)}
         </div>
         <p className="small muted">Курс: офіційний НБУ{fx.source === "nbu" && fx.date ? ` на ${fx.date.slice(8, 10)}.${fx.date.slice(5, 7)}` : " (поки недоступний — типовий)"}, оновлюється автоматично: 1 $ = {nf(fx.usd_uah, 2)} ₴ · 1 € = {nf(fx.eur_uah, 2)} ₴</p>
-        <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Ціни на пальне типові для жовтня 2026 р., замініть на свої. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
+        <p className="small muted">{fuel?.source === "azs24"
+          ? <>Пальне: середні ціни по Україні{fuel.date ? ` на ${fuel.date.slice(8, 10)}.${fuel.date.slice(5, 7)}` : ""} (А-95 {nf(fuel.petrol, 2)} ₴, дизель {nf(fuel.diesel, 2)} ₴), оновлюються автоматично. Джерело: <a href={fuel.source_url ?? "https://azs24.com.ua/"} target="_blank" rel="noopener">АЗС24</a>. Можна вписати свою ціну.</>
+          : <>Пальне: свіжі середні ціни зараз недоступні — показано останні відомі; можна вписати свою ціну.</>}</p>
+        <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
         <div className="row" role="group" aria-label="Страхування"><span className="label">Страхування:</span>
           <button className="chip" aria-pressed={!env.kasko && !loanOn} disabled={loanOn} onClick={() => setEnv({ ...env, kasko: false })}>Лише ОСЦПВ</button>
           <button className="chip" aria-pressed={!!env.kasko || loanOn} onClick={() => setEnv({ ...env, kasko: true })}>ОСЦПВ + КАСКО</button></div>

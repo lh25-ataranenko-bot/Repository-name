@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StoreProvider>
           <Header />
           <main className="wrap view-enter">{children}</main>
-          <footer className="footer"><div className="wrap">AutoWise · Характеристики з відкритих джерел (виробники, Euro NCAP, NHTSA, Wikidata та ін.); у кожної модифікації вказані джерело, дата оновлення і статус перевірки. Оцінки й розрахунки довідкові — перед купівлею перевіряйте авто наживо. Емблеми марок належать їхнім власникам.</div></footer>
+          <footer className="footer"><div className="wrap">AutoWise · Характеристики з відкритих джерел (виробники, Euro NCAP, NHTSA, Wikidata та ін.); у кожної модифікації вказані джерело, дата оновлення і статус перевірки. Оцінки й розрахунки довідкові — перед купівлею перевіряйте авто наживо. Емблеми марок належать їхнім власникам. Курс валют — НБУ. Ціни на пальне — середні по Україні, джерело: <a href="https://azs24.com.ua/" target="_blank" rel="noopener">АЗС24 (azs24.com.ua)</a>, CC BY 4.0.</div></footer>
           <CompareTray />
           <ToTop />
           <Touch />

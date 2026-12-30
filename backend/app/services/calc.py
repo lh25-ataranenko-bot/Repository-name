@@ -36,8 +36,10 @@ class Env:
     @classmethod
     def default(cls) -> "Env":
         s = get_settings()
+        from .fuel import prices  # АЗС24 averages once fetched, the configured ones before that
         from .fx import rates  # official NBU rate once fetched, the configured one before that
-        return cls(s.petrol_uah, s.diesel_uah, s.kwh_uah, rates()["usd_uah"], s.km_per_year, 5, s.other_per_year)
+        f = prices()
+        return cls(f["petrol"], f["diesel"], s.kwh_uah, rates()["usd_uah"], s.km_per_year, 5, s.other_per_year)
 
 
 @dataclass
