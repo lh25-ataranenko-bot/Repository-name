@@ -134,9 +134,11 @@ function Catalog() {
   const reset = () => setF({ ...INIT, sort: f.sort, group: f.group, view: f.view });
 
   const grouped = f.group === "1";
-  const found = data ? (grouped
-    ? `Знайдено: ${nf(data.versions ?? data.count)} ${plural(data.versions ?? data.count, "модифікація", "модифікації", "модифікацій")} у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}`
-    : `Знайдено: ${nf(data.count)} з ${nf(data.total)}`) : "Завантаження…";
+  const nMods = data ? (grouped ? data.versions ?? data.count : data.count) : 0;
+  const found = !data ? <span className="muted">Завантаження…</span> : (
+    <><b className="found-n">{nf(nMods)}</b> <span>{plural(nMods, "модифікація", "модифікації", "модифікацій")}</span>
+      <span className="muted found-sub">{grouped ? ` у ${nf(data.count)} ${plural(data.count, "поколінні", "поколіннях", "поколіннях")}` : ` з ${nf(data.total)}`}</span></>
+  );
 
   return (
     <>
@@ -145,7 +147,6 @@ function Catalog() {
       </div>
       <div className="side-layout">
         <aside id="cat-filters" className={`panel stack filters${open ? " open" : ""}`}>
-          <div className="field"><label htmlFor="f-q">Пошук</label><input id="f-q" placeholder="Модель, покоління, код двигуна" value={f.q} onChange={set("q")} /></div>
           <ModelYearFields idPrefix="f" value={{ brand: f.brand, model: f.model, year_from: f.year_from, year_to: f.year_to }} onChange={(v) => setF({ ...f, ...v })} />
           {f.brand && f.model && <Link className="btn btn-sm" href={`/models/${encodeURIComponent(f.brand)}/${encodeURIComponent(f.model)}`}>Сторінка моделі {f.model}: усі покоління</Link>}
           {(f.year_from || f.year_to) && <p className="small muted">{f.year_from && f.year_from === f.year_to
@@ -179,7 +180,7 @@ function Catalog() {
             </div>
           )}
           <div className="spread cat-bar">
-            <p className="muted cat-found">{found}</p>
+            <p className="cat-found" aria-live="polite">{found}</p>
             <div className="row cat-tools">
               <button type="button" className="filters-toggle" aria-expanded={open} aria-controls="cat-filters" onClick={() => setOpen(!open)}>
                 {open ? "Сховати фільтри" : "Фільтри"}{chips.length > 0 && <span className="badge">{chips.length}</span>}
@@ -190,13 +191,13 @@ function Catalog() {
                 <button type="button" aria-pressed={f.view === "list"} title="Список" aria-label="Список" onClick={() => setF({ ...f, view: "list" })}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="4" rx="1.5" /><rect x="4" y="11" width="16" height="4" rx="1.5" /><rect x="4" y="17" width="16" height="3" rx="1.5" /></svg></button>
               </div>
-              <label className="check small"><input type="checkbox" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /> <span className="grp-long">Групувати за поколінням</span><span className="grp-short">Групувати</span></label>
-              <label htmlFor="f-sort" className="sort-label">Сортувати</label>
+              <label className="grp-switch" title="Показувати одну картку на покоління, решта версій — кнопками на ній"><input type="checkbox" role="switch" checked={grouped} onChange={(e) => setF({ ...f, group: e.target.checked ? "1" : "0" })} /><span className="sw" aria-hidden="true" /> <span className="grp-long">За поколіннями</span><span className="grp-short">Покоління</span></label>
+              <span className="sort-box"><label htmlFor="f-sort" className="sort-label">Сортування</label>
               <select id="f-sort" value={f.sort} onChange={set("sort")} style={{ width: "auto" }}>
                 {([["recommended", "Рекомендовані"], ["reliability", "Надійність"], ["newest", "Новіші спершу"], ...(showPrices ? [["price", "Ціна: спершу дешевші"]] : []),
                   ["cost", "Економічність (вартість 100 км)"], ["hp", "Потужність"], ["acc", "Розгін 0–100"], ["tco", showPrices ? "Вартість володіння" : "Утримання на рік"]] as [string, string][])
                   .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              </select></span>
               {f.sort === "recommended" && <button type="button" className="info-btn" aria-expanded={hint} aria-controls="sort-hint" aria-label="Що означає «Рекомендовані»" onClick={() => setHint(!hint)}>i</button>}
             </div>
           </div>
