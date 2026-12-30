@@ -50,7 +50,15 @@ class Settings(BaseSettings):
     # replace them as soon as they are fetched (services/fuel.py).
     petrol_uah: float = 74.4
     diesel_uah: float = 86.8
+    # Electricity, UAH per kWh. Household tariff fixed by the Cabinet of Ministers (resolution 1245) until
+    # 30.04.2027: 4.32 by day, 2.16 at night on a two-zone meter. Public fast (DC) charging: index of about
+    # 23.9 UAH/kWh in early December 2026 (press reviews); it changes often, so it is only a reference.
     kwh_uah: float = 4.32
+    kwh_night_uah: float = 2.16
+    kwh_public_uah: float = 23.9
+    kwh_public_date: str = "2026-12"
+    kwh_tariff_until: str = "2027-04-30"
+    kwh_mixed_home_share: float = 0.7  # "mixed": 70 % at home, 30 % at public stations
     # Hydrogen, UAH per kg. Ukraine has no public hydrogen stations yet: EU pump price (about €14/kg).
     h2_uah: float = 650.0
     usd_rate: float = 41.6

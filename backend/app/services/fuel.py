@@ -108,6 +108,23 @@ def prices() -> dict[str, Any]:
             "source": "default", "source_name": None, "source_url": None, "checked_at": None}
 
 
+def electricity() -> dict[str, Any]:
+    """Electricity prices by where an EV is charged, UAH per kWh. The household tariff is set by the state
+    (no feed needed); the public charging price is a dated reference the visitor can replace."""
+    s = get_settings()
+    home, night, public = s.kwh_uah, s.kwh_night_uah, s.kwh_public_uah
+    share = s.kwh_mixed_home_share
+    modes = [
+        {"id": "home", "label": "Вдома", "kwh": home, "note": "побутовий тариф"},
+        {"id": "night", "label": "Вдома вночі", "kwh": night, "note": "двозонний лічильник, 23:00–07:00"},
+        {"id": "mixed", "label": "Змішано", "kwh": round(share * home + (1 - share) * public, 2),
+         "note": f"{round(share * 100)} % удома, {round((1 - share) * 100)} % на швидких станціях"},
+        {"id": "public", "label": "Лише станції", "kwh": public, "note": "швидка зарядка (DC), орієнтовно"},
+    ]
+    return {"modes": modes, "default": "home", "tariff_until": s.kwh_tariff_until,
+            "public_date": s.kwh_public_date, "public_note": "середня ціна швидкої зарядки за оглядами ринку; у різних мереж відрізняється"}
+
+
 def reset() -> None:
     """Forget cached prices (tests)."""
     with _lock:

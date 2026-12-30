@@ -46,3 +46,11 @@ def test_prices_used_in_costs(client, monkeypatch):
     assert not fuel.refresh()
     assert client.get("/api/fuel").json()["petrol"] == 74.37  # the last good prices stay
     fuel.reset()
+
+
+def test_electricity_modes():
+    from app.services import fuel
+    e = fuel.electricity()
+    by = {m["id"]: m["kwh"] for m in e["modes"]}
+    assert by["home"] == 4.32 and by["night"] == 2.16 and by["public"] > by["mixed"] > by["home"]
+    assert e["tariff_until"] == "2027-04-30" and e["default"] == "home"

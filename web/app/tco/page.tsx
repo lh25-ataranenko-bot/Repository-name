@@ -20,7 +20,10 @@ const FIELDS: [keyof TcoInputs, string, number][] = [
   ["repair", "Ремонти, {c}/рік", 10], ["ins", "Страхування, {c}/рік", 10], ["dep_pct", "Знецінення, %/рік", 0.5],
 ];
 const DEFAULT_ENV: Env = { petrol: 74.4, diesel: 86.8, kwh: 4.32, h2: 650, rate: 41.6, km: 15000, years: 5, other: 250 };
-type Fuel = { petrol: number; diesel: number; lpg: number | null; date: string | null; source: string; source_name: string | null; source_url: string | null };
+type Charge = { id: string; label: string; kwh: number; note: string };
+type Fuel = { petrol: number; diesel: number; lpg: number | null; date: string | null; source: string; source_name: string | null; source_url: string | null;
+  electricity?: { modes: Charge[]; default: string; tariff_until: string; public_date: string; public_note: string } };
+const dmy = (d: string) => d.split("-").reverse().join(".");
 
 function Tco() {
   const { compare, setCompare, toggleCompare, years, setYear, ready, currency, showPrices, fx } = useStore();
@@ -31,6 +34,9 @@ function Tco() {
   // average pump prices (АЗС24), unless the user typed their own
   const [fuel, setFuel] = useState<Fuel | null>(null);
   const [ownFuel, setOwnFuel] = useState({ petrol: false, diesel: false });
+  const [charge, setCharge] = useState<string | null>("home"); // null: the user typed their own price
+  const modes = fuel?.electricity?.modes ?? [];
+  const pickCharge = (m: Charge) => { setCharge(m.id); setEnv((e) => ({ ...e, kwh: m.kwh })); };
   useEffect(() => { api<Fuel>("/api/fuel").then(setFuel).catch(() => null); }, []);
   useEffect(() => {
     if (fuel) setEnv((e) => ({ ...e, petrol: ownFuel.petrol ? e.petrol : fuel.petrol, diesel: ownFuel.diesel ? e.diesel : fuel.diesel }));
@@ -71,11 +77,12 @@ function Tco() {
     return (
       <div className="field"><label htmlFor={`e-${k}`}>{label}</label>
         <input id={`e-${k}`} type="number" min={0} step={money && currency === "UAH" ? 100 : step} defaultValue={shown}
-          key={money ? `${k}-${currency}` : k === "petrol" || k === "diesel" ? `${k}-${ownFuel[k] ? "own" : env[k]}` : k}
+          key={money ? `${k}-${currency}` : k === "petrol" || k === "diesel" ? `${k}-${ownFuel[k] ? "own" : env[k]}` : k === "kwh" ? `kwh-${charge ?? "own"}` : k}
           onChange={(e) => {
             const v = parseFloat(e.target.value);
             if (!Number.isFinite(v) || v < 0) return;
             if (k === "petrol" || k === "diesel") setOwnFuel((o) => ({ ...o, [k]: true }));
+            if (k === "kwh") setCharge(null);
             setEnv({ ...env, [k]: money ? toUsd(v, currency) : v });
           }} /></div>
     );
@@ -103,6 +110,11 @@ function Tco() {
         <p className="small muted">{fuel?.source === "azs24"
           ? <>Пальне: середні ціни по Україні{fuel.date ? ` на ${fuel.date.slice(8, 10)}.${fuel.date.slice(5, 7)}` : ""} (А-95 {nf(fuel.petrol, 2)} ₴, дизель {nf(fuel.diesel, 2)} ₴), оновлюються автоматично. Джерело: <a href={fuel.source_url ?? "https://azs24.com.ua/"} target="_blank" rel="noopener">АЗС24</a>. Можна вписати свою ціну.</>
           : <>Пальне: свіжі середні ціни зараз недоступні — показано останні відомі; можна вписати свою ціну.</>}</p>
+        {modes.length > 0 && <>
+          <div className="row" role="group" aria-label="Де заряджаєте електромобіль"><span className="label">Де заряджаєте електромобіль:</span>
+            {modes.map((m) => <button key={m.id} className="chip" aria-pressed={charge === m.id} title={m.note} onClick={() => pickCharge(m)}>{m.label} · {nf(m.kwh, 2)} ₴</button>)}</div>
+          <p className="small muted">Електрика (для електромобілів і гібридів, що заряджаються від розетки): {(modes.find((m) => m.id === charge)?.note) ?? "своя ціна"}. Побутовий тариф {nf(modes.find((m) => m.id === "home")?.kwh ?? 4.32, 2)} ₴ (вночі {nf(modes.find((m) => m.id === "night")?.kwh ?? 2.16, 2)} ₴) встановлений урядом до {dmy(fuel!.electricity!.tariff_until)}. Швидка зарядка — орієнтовно, {fuel!.electricity!.public_note} (дані за {fuel!.electricity!.public_date.slice(5, 7)}.{fuel!.electricity!.public_date.slice(0, 4)}). Можна вписати свою ціну.</p>
+        </>}
         <p className="small muted">Інші витрати: паркування, мийка, шини, податки. Водневих заправок в Україні поки немає: ціна водню — європейська (близько €14/кг).</p>
         <div className="row" role="group" aria-label="Страхування"><span className="label">Страхування:</span>
           <button className="chip" aria-pressed={!env.kasko && !loanOn} disabled={loanOn} onClick={() => setEnv({ ...env, kasko: false })}>Лише ОСЦПВ</button>

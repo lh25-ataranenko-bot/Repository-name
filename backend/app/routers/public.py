@@ -62,7 +62,7 @@ def fx_rates() -> dict[str, Any]:
 @router.get("/fuel")
 def fuel_prices() -> dict[str, Any]:
     """Average fuel prices in Ukraine (UAH per litre) used in the cost figures, with their date and source."""
-    return fuel.prices()
+    return {**fuel.prices(), "electricity": fuel.electricity()}
 
 
 @router.get("/meta")
@@ -74,7 +74,7 @@ def meta() -> dict[str, Any]:
         # False: catalogue prices are hidden, budget filters are off and the cost calculator needs a price from the user.
         "show_prices": get_settings().show_prices,
         "env": {**env.__dict__}, "current_year": this_year(), "year_min": MIN_YEAR, "year_max": max_year(),
-        "fx": fx.rates(), "fuel": fuel.prices(),
+        "fx": fx.rates(), "fuel": {**fuel.prices(), "electricity": fuel.electricity()},
     }
 
 
