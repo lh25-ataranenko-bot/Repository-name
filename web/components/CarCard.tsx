@@ -54,7 +54,10 @@ export function CarCard({ car: c, onAll }: { car: Car; onAll?: () => void }) {
       <div />
       {c.price == null && c.price_for_year == null ? (
         // prices hidden: the yearly running costs are the money figure that does not depend on the car's price
-        <div className="car-foot"><span className="price">{c.running_per_year != null ? usd(c.running_per_year) : ND}</span><span className="small muted">утримання на рік, 15 000 км</span></div>
+        <div className="car-foot run" title="Пальне чи електрика, ТО, ремонти, ОСЦПВ та інші витрати за рік при 15 000 км — типовому річному пробігу легкового авто. Свій пробіг можна задати в калькуляторі вартості володіння.">
+          <span className="small muted">Утримання за рік <span className="run-km">· 15 тис. км</span></span>
+          <span className="price">{c.running_per_year != null ? usd(c.running_per_year) : ND}</span>
+        </div>
       ) : c.for_year ? (
         <div className="car-foot"><span className="price">{c.price_for_year != null ? usd(c.price_for_year) : ND}</span><span className="small muted">оцінка для {c.for_year} р.</span></div>
       ) : (

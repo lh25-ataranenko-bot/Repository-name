@@ -1078,3 +1078,8 @@ thead th:focus-within{z-index:6}
 .country-filter .cf-head .adv-toggle{width:auto;flex:1}
 .cf-chosen{padding:0 14px 12px}
 .country-filter .country-chips .chip{cursor:pointer}
+/* yearly running costs on a card: the label above the sum, not squeezed beside it */
+.car-foot.run{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px}
+.car-foot.run .small{white-space:normal;font-size:12.5px}
+.car-foot.run .run-km{opacity:.8}
+.cards.compact .car .car-foot.run{flex-wrap:nowrap;gap:2px}
